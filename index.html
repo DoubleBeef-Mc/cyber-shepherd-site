@@ -25,9 +25,9 @@
   h2{font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;font-weight:900;margin:8px 0;line-height:1.35}
   .deck{font-size:15px;margin-bottom:14px}
   ul.facts{list-style:none;font-size:14px;background:var(--card);border:1px solid var(--line);padding:10px 16px}
-  ul.facts li{padding:5px 0;border-top:1px dotted var(--line)}
+  ul.facts li{padding:5px 0;border-top:1px dotted var(--line);display:flex;gap:4px}
   ul.facts li:first-child{border-top:none}
-  ul.facts b{display:inline-block;width:76px;color:var(--muted);font-weight:normal}
+  ul.facts .v{flex:1} ul.facts b{flex:0 0 72px;color:var(--muted);font-weight:normal}
   .pit{margin-top:14px;font-size:14px;border-left:3px solid var(--red);padding-left:12px}
   .pit b{color:var(--red)}
   .src{margin-top:12px;font-size:12px;color:var(--muted)}
@@ -58,9 +58,9 @@
   <h2>腾讯云 TokenHub：每个模型送 100 万 Token</h2>
   <p class="deck">语言模型和多模态模型每个各送 100 万，领完能用一整年。</p>
   <ul class="facts">
-    <li><b>额度</b>每模型 100 万 Token，分开算不能合并</li>
-    <li><b>门槛</b>腾讯云账号，控制台模型广场领取</li>
-    <li><b>截止</b><span class="deadline">2026 年 12 月 31 日</span>前领取，有效期一年</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">每模型 100 万 Token，分开算不能合并</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">腾讯云账号，控制台模型广场领取</span></span></li>
+    <li><b>截止</b><span class="v"><span class=\"v\"><span class="deadline">2026 年 12 月 31 日</span>前领取，有效期一年</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　领取时官方文档写会冻结一部分账户余额，国内站金额以控制台提示为准。按量计费默认不开，别顺手开通。</p>
   <p class="src">核验 2026-12-17，亲自领取成功，到期 2027-12-17。官方：<a href="https://www.tencentcloud.com/document/product/1300/80423">腾讯云文档</a></p>
@@ -71,9 +71,9 @@
   <h2>七牛云 Conatus：每天 1 亿 Token</h2>
   <p class="deck">实名就能用，每天刷新，用完就停、不扣钱。</p>
   <ul class="facts">
-    <li><b>额度</b>每天 1 亿 Token，不结转</li>
-    <li><b>门槛</b>实名认证，不用绑卡</li>
-    <li><b>截止</b><span class="deadline">2026 年 12 月 31 日</span></li>
+    <li><b>额度</b><span class="v"><span class=\"v\">每天 1 亿 Token，不结转</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">实名认证，不用绑卡</span></span></li>
+    <li><b>截止</b><span class="v"><span class=\"v\"><span class="deadline">2026 年 12 月 31 日</span></span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　升到每天 10 亿要单笔充值满 100 元，别为升档充钱。融合模型内部构成官方没公开。</p>
   <p class="src">核验 2026-12-15，公众号已发。官方：<a href="https://www.qiniu.com/ai/free-models/conatus-2026">qiniu.com 活动页</a></p>
@@ -84,9 +84,9 @@
   <h2>七牛云新用户包：「最高 2000 万」实际多少</h2>
   <p class="deck">控制台写最高可得 2000 万 Token，拆开看个人用户拿不到大头。</p>
   <ul class="facts">
-    <li><b>额度</b>注册 300 万已发放；体验 2 款模型 +300 万；个人实名 +200 万；企业实名 +1200 万</li>
-    <li><b>门槛</b>个人实名那 200 万要加企业微信领取</li>
-    <li><b>有效期</b>官方首页未标注，以控制台资源包为准</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">注册 300 万已发放；体验 2 款模型 +300 万；个人实名 +200 万；企业实名 +1200 万</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">个人实名那 200 万要加企业微信领取</span></span></li>
+    <li><b>有效期</b><span class="v"><span class=\"v\">官方首页未标注，以控制台资源包为准</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　2000 万里 1200 万要企业认证，个人拼满约 800 万。和 Conatus 每天 1 亿是两套独立额度，别混。</p>
   <p class="src">核验 2026-12-17，亲自登录控制台实测，注册 300 万已到账。官方：<a href="https://www.qiniu.com">qiniu.com</a></p>
@@ -97,9 +97,9 @@
   <h2>阿里云百炼：每个模型送 100 万 Token</h2>
   <p class="deck">68 个模型各送 100 万，实名登录控制台自动开通，90 天有效。</p>
   <ul class="facts">
-    <li><b>额度</b>每模型 100 万 Token，分开算不能合并</li>
-    <li><b>门槛</b>实名认证，地域选华北 2（北京）</li>
-    <li><b>有效期</b>开通起 90 天，到期作废</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">每模型 100 万 Token，分开算不能合并</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">实名认证，地域选华北 2（北京）</span></span></li>
+    <li><b>有效期</b><span class="v"><span class=\"v\">开通起 90 天，到期作废</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　登录控制台就自动开通倒计时，没准备好别先进。「用完即停」默认关、逐个模型开关，开通后批量打开，防用完自动按量扣费。</p>
   <p class="src">核验 2026-12-17，亲自登录实测：68 个模型有额度，老账号额度只剩 1 到 4 天。官方：<a href="https://help.aliyun.com/zh/model-studio/new-free-quota">阿里云帮助中心</a></p>
@@ -110,9 +110,9 @@
   <h2>Railway：每月 5 美元跑小网站</h2>
   <p class="deck">部署平台，跑自己的网站、机器人、定时任务。免卡，每月白给 5 美元用量。</p>
   <ul class="facts">
-    <li><b>额度</b>每月 5 美元，不结转；新账号先 30 天试用 5 美元</li>
-    <li><b>门槛</b>GitHub 登录，不用绑卡</li>
-    <li><b>规格</b>1 项目 3 服务，每服务 1 核 0.5GB</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">每月 5 美元，不结转；新账号先 30 天试用 5 美元</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">GitHub 登录，不用绑卡</span></span></li>
+    <li><b>规格</b><span class="v"><span class=\"v\">1 项目 3 服务，每服务 1 核 0.5GB</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　普通服务没流量 5 到 10 分钟就睡，访客来了才醒。静态站走 CDN 不睡不吃额度，这个站就跑在它上面。</p>
   <p class="src">核验 2026-12-17，亲自注册部署，试用 5 美元到账。官方：<a href="https://railway.com/pricing">railway.com/pricing</a></p>
@@ -123,9 +123,9 @@
   <h2>InstaBox：免费领一台云电脑</h2>
   <p class="deck">4 核 8G 的 Linux 云电脑，浏览器打开就能用。</p>
   <ul class="facts">
-    <li><b>额度</b>1 台机器，20GB 硬盘，每月 100GB 流量</li>
-    <li><b>门槛</b>Google 登录，不用绑卡</li>
-    <li><b>规格</b>4 vCPU / 8 GiB</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">1 台机器，20GB 硬盘，每月 100GB 流量</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">Google 登录，不用绑卡</span></span></li>
+    <li><b>规格</b><span class="v"><span class=\"v\">4 vCPU / 8 GiB</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　闲置 30 分钟暂停，单次最长跑 2 到 8 小时，不能一直开着。当临时工作台行，当服务器不行。</p>
   <p class="src">核验 2026-12-16，亲自开通在用，公众号已发。官方：<a href="https://instabox.sh/pricing">instabox.sh/pricing</a></p>
@@ -136,9 +136,9 @@
   <h2>Kaggle：免费双卡 GPU，每周 30 小时</h2>
   <p class="deck">两张 T4 显卡，每周 30 小时，够微调 7B 模型。</p>
   <ul class="facts">
-    <li><b>额度</b>每周约 30 GPU 小时，单次最长 12 小时</li>
-    <li><b>门槛</b>手机号验证，不用绑卡</li>
-    <li><b>规格</b>2×T4 16GB</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">每周约 30 GPU 小时，单次最长 12 小时</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">手机号验证，不用绑卡</span></span></li>
+    <li><b>规格</b><span class="v"><span class=\"v\">2×T4 16GB</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　T4 只支持 FP16 不支持 BF16，训练记得存检查点，12 小时到点就断。</p>
   <p class="src">核验 2026-12-16，公众号已发。官方：<a href="https://www.kaggle.com/docs/efficient-gpu-usage">kaggle.com/docs</a></p>
@@ -149,9 +149,9 @@
   <h2>Freesolo Gym：一次免费模型训练</h2>
   <p class="deck">把任务交给它的训练 agent，帮你训一个 Qwen 小模型，原价 75 美元一次。</p>
   <ul class="facts">
-    <li><b>额度</b>每组织 1 次免费训练</li>
-    <li><b>门槛</b>绑卡解锁免费次，自动充值默认关</li>
-    <li><b>规格</b>Qwen 0.8B 到 9B 档</li>
+    <li><b>额度</b><span class="v"><span class=\"v\">每组织 1 次免费训练</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">绑卡解锁免费次，自动充值默认关</span></span></li>
+    <li><b>规格</b><span class="v"><span class=\"v\">Qwen 0.8B 到 9B 档</span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　官方文档写有 60 美元启动金，控制台里没有领取入口，实测领不到。训完部署按 token 另收费。没有明确训练任务用不上。</p>
   <p class="src">核验 2026-12-17，亲自注册绑卡，免费次已解锁、启动金未到账。官方：<a href="https://docs.freesolo.co/platform">docs.freesolo.co</a></p>
@@ -163,9 +163,9 @@
   <h2>115 周年空间：最高 205TB，新用户领不了</h2>
   <p class="deck">注册年限每年 5TB 最高 90TB，付费支持最高 115TB，但新账号两边都要先开 VIP。</p>
   <ul class="facts">
-    <li><b>额度</b>年限空间每年 5TB 最高 90TB，付费支持空间最高 115TB</li>
-    <li><b>门槛</b>2026 年 2 月 20 日前注册免费领，之后注册领取时须是 VIP</li>
-    <li><b>截止</b><span class="deadline">2027 年 2 月 20 日</span></li>
+    <li><b>额度</b><span class="v"><span class=\"v\">年限空间每年 5TB 最高 90TB，付费支持空间最高 115TB</span></span></li>
+    <li><b>门槛</b><span class="v"><span class=\"v\">2026 年 2 月 20 日前注册免费领，之后注册领取时须是 VIP</span></span></li>
+    <li><b>截止</b><span class="v"><span class=\"v\"><span class="deadline">2027 年 2 月 20 日</span></span></span></li>
   </ul>
   <p class="pit"><b>坑</b>　新注册账号活动页直接写升级 VIP 才能领。绑手机号不支持虚拟号段，一个手机号只认首个账号。非 VIP 每月约 50GB 流量，空间再大也搬不动。</p>
   <p class="src">核验 2026-12-17，新注册账号亲自实测，活动页显示不满足领取条件。官方：<a href="https://115.com">115.com</a></p>
