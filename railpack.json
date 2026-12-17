@@ -1,7 +1,4 @@
 {
   "$schema": "https://schema.railpack.com",
-  "provider": "static",
-  "deploy": {
-    "startCommand": "npx --yes serve -l $PORT ."
-  }
+  "provider": "staticfile"
 }
