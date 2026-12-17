@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赛博牧羊人 · 羊毛汇总</title>
+<style>
+  :root{--paper:#f6f1e7;--ink:#1a1714;--muted:#6b6257;--red:#b03a2a;--line:#d8cfbc}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:0 20px 60px}
+  .wrap{max-width:760px;margin:0 auto}
+  header{border-bottom:4px solid var(--ink);padding:36px 0 18px;position:relative}
+  .kicker{color:var(--red);font-size:13px;letter-spacing:.3em;margin-bottom:8px}
+  h1{font-family:"Noto Serif SC","Songti SC",serif;font-size:40px;font-weight:900;line-height:1.2}
+  .slogan{color:var(--muted);margin-top:10px;font-size:15px}
+  .seal{position:absolute;right:0;top:36px;writing-mode:vertical-rl;background:var(--red);color:#fff;padding:10px 5px;font-family:"Noto Serif SC",serif;font-size:15px;letter-spacing:.4em}
+  .meta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding:10px 0}
+  article{border-bottom:1px solid var(--line);padding:26px 0}
+  .tag{color:var(--red);font-size:12px;letter-spacing:.2em}
+  h2{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px;font-weight:900;margin:6px 0 8px;line-height:1.35}
+  .deck{font-size:15px;margin-bottom:12px}
+  ul.facts{list-style:none;font-size:14px}
+  ul.facts li{padding:3px 0;border-top:1px dotted var(--line)}
+  ul.facts b{display:inline-block;width:72px;color:var(--muted);font-weight:normal}
+  .pit{margin-top:12px;font-size:14px}
+  .pit b{color:var(--red)}
+  .src{margin-top:10px;font-size:12px;color:var(--muted)}
+  .src a{color:var(--ink)}
+  .deadline{color:var(--red);font-weight:bold}
+  footer{padding-top:28px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 免费资源情报站</div>
+  <h1>赛博牧羊人</h1>
+  <p class="slogan">只发验过的羊毛，坑写在前面。</p>
+  <div class="seal">牧羊人</div>
+</header>
+<p class="meta">每条都核过官方条款，标了核验日期。过期标失效，不删。最后更新：2026 年 12 月 17 日。</p>
+
+<article>
+  <div class="tag">限时 · API 额度</div>
+  <h2>腾讯云 TokenHub：每个模型送 100 万 Token</h2>
+  <p class="deck">语言模型和多模态模型每个各送 100 万，领完能用一整年。</p>
+  <ul class="facts">
+    <li><b>额度</b>每模型 100 万 Token，分开算不能合并</li>
+    <li><b>门槛</b>腾讯云账号，控制台模型广场领取</li>
+    <li><b>截止</b><span class="deadline">2026 年 12 月 31 日</span>前领取，有效期一年</li>
+  </ul>
+  <p class="pit"><b>坑</b>　领取时官方文档写会冻结一部分账户余额，国内站金额以控制台提示为准。按量计费默认不开，别顺手开通。</p>
+  <p class="src">核验 2026-12-17，亲自领取成功，到期 2027-12-17。官方：<a href="https://www.tencentcloud.com/document/product/1300/80423">腾讯云文档</a></p>
+</article>
+
+<article>
+  <div class="tag">限时 · API 额度</div>
+  <h2>七牛云 Conatus：每天 1 亿 Token</h2>
+  <p class="deck">实名就能用，每天刷新，用完就停、不扣钱。</p>
+  <ul class="facts">
+    <li><b>额度</b>每天 1 亿 Token，不结转</li>
+    <li><b>门槛</b>实名认证，不用绑卡</li>
+    <li><b>截止</b><span class="deadline">2026 年 12 月 31 日</span></li>
+  </ul>
+  <p class="pit"><b>坑</b>　升到每天 10 亿要单笔充值满 100 元，别为升档充钱。融合模型内部构成官方没公开。</p>
+  <p class="src">核验 2026-12-15，公众号已发。官方：<a href="https://www.qiniu.com/ai/free-models/conatus-2026">qiniu.com 活动页</a></p>
+</article>
+
+<article>
+  <div class="tag">长期 · 部署</div>
+  <h2>Railway：每月 5 美元跑小网站</h2>
+  <p class="deck">部署平台，跑自己的网站、机器人、定时任务。免卡，每月白给 5 美元用量。</p>
+  <ul class="facts">
+    <li><b>额度</b>每月 5 美元，不结转；新账号先 30 天试用 5 美元</li>
+    <li><b>门槛</b>GitHub 登录，不用绑卡</li>
+    <li><b>规格</b>1 项目 3 服务，每服务 1 核 0.5GB</li>
+  </ul>
+  <p class="pit"><b>坑</b>　没流量 5 到 10 分钟就睡，访客来了才醒，冷启动慢。不适合常开服务。这个站就跑在它上面。</p>
+  <p class="src">核验 2026-12-17，亲自注册，试用 5 美元到账。官方：<a href="https://railway.com/pricing">railway.com/pricing</a></p>
+</article>
+
+<article>
+  <div class="tag">长期 · 云电脑</div>
+  <h2>InstaBox：免费领一台云电脑</h2>
+  <p class="deck">4 核 8G 的 Linux 云电脑，浏览器打开就能用。</p>
+  <ul class="facts">
+    <li><b>额度</b>1 台机器，20GB 硬盘，每月 100GB 流量</li>
+    <li><b>门槛</b>Google 登录，不用绑卡</li>
+    <li><b>规格</b>4 vCPU / 8 GiB</li>
+  </ul>
+  <p class="pit"><b>坑</b>　闲置 30 分钟暂停，单次最长跑 2 到 8 小时，不能一直开着。当临时工作台行，当服务器不行。</p>
+  <p class="src">核验 2026-12-16，亲自开通在用，公众号已发。官方：<a href="https://instabox.sh/pricing">instabox.sh/pricing</a></p>
+</article>
+
+<article>
+  <div class="tag">长期 · GPU</div>
+  <h2>Kaggle：免费双卡 GPU，每周 30 小时</h2>
+  <p class="deck">两张 T4 显卡，每周 30 小时，够微调 7B 模型。</p>
+  <ul class="facts">
+    <li><b>额度</b>每周约 30 GPU 小时，单次最长 12 小时</li>
+    <li><b>门槛</b>手机号验证，不用绑卡</li>
+    <li><b>规格</b>2×T4 16GB</li>
+  </ul>
+  <p class="pit"><b>坑</b>　T4 只支持 FP16 不支持 BF16，训练记得存检查点，12 小时到点就断。</p>
+  <p class="src">核验 2026-12-16，公众号已发。官方：<a href="https://www.kaggle.com/docs/efficient-gpu-usage">kaggle.com/docs</a></p>
+</article>
+
+<article>
+  <div class="tag">实测 · 训练</div>
+  <h2>Freesolo Gym：一次免费模型训练</h2>
+  <p class="deck">把任务交给它的训练 agent，帮你训一个 Qwen 小模型，原价 75 美元一次。</p>
+  <ul class="facts">
+    <li><b>额度</b>每组织 1 次免费训练</li>
+    <li><b>门槛</b>绑卡解锁免费次，自动充值默认关</li>
+    <li><b>规格</b>Qwen 0.8B 到 9B 档</li>
+  </ul>
+  <p class="pit"><b>坑</b>　官方文档写有 60 美元启动金，控制台里没有领取入口，实测领不到。训完部署按 token 另收费。没有明确训练任务用不上。</p>
+  <p class="src">核验 2026-12-17，亲自注册绑卡，免费次已解锁、启动金未到账。官方：<a href="https://docs.freesolo.co/platform">docs.freesolo.co</a></p>
+</article>
+
+<footer>
+  <p>赛博牧羊人 · 公众号同名。条目来自官方一手消息，核验后发布。额度会变，领之前以官方页面为准。</p>
+</footer>
+</div>
+</body>
+</html>
