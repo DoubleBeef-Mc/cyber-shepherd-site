@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>赛博牧羊人 · 羊毛汇总</title>
-<meta name="description" content="只发验过的 AI 免费资源，坑写在前面。每条核过官方条款，标核验日期。">
+<meta name="description" content="只发验过的 AI 免费资源，坑写在前面。每条核过官方条款，标核验日期、截止倒计时，过期标失效不删。">
 <style>
   :root{--paper:#f6f1e7;--ink:#1a1714;--muted:#6b6257;--red:#b03a2a;--line:#d8cfbc;--card:#fbf7ee}
   *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
   body{background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;padding:0 20px 70px}
   .wrap{max-width:820px;margin:0 auto}
   header{border-bottom:4px solid var(--ink);padding:44px 0 20px;position:relative}
@@ -16,12 +17,38 @@
   .slogan{color:var(--muted);margin-top:12px;font-size:15px}
   .seal{position:absolute;right:0;top:44px;writing-mode:vertical-rl;background:var(--red);color:#fff;padding:12px 6px;font-family:"Noto Serif SC",serif;font-size:16px;letter-spacing:.45em}
   .meta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  nav.filters{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 4px}
+  .stats{display:flex;gap:0;border:1px solid var(--ink);margin:18px 0 4px;flex-wrap:wrap}
+  .stats div{flex:1 1 20%;text-align:center;padding:10px 4px;border-left:1px dotted var(--line);min-width:76px}
+  .stats div:first-child{border-left:none}
+  .stats b{display:block;font-family:"Noto Serif SC",serif;font-size:24px;line-height:1.2}
+  .stats span{font-size:12px;color:var(--muted);letter-spacing:.15em}
+  .stats .hot b{color:var(--red)}
+  .toolbar{position:sticky;top:0;background:var(--paper);z-index:5;padding:14px 0 10px;border-bottom:1px solid var(--line)}
+  .searchrow{display:flex;gap:8px;flex-wrap:wrap}
+  .searchrow input[type=search]{flex:1 1 220px;background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 14px;font-size:15px;font-family:inherit;border-radius:0;outline:none}
+  .searchrow input[type=search]:focus{border-color:var(--red)}
+  .searchrow select{background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 10px;font-size:14px;font-family:inherit;border-radius:0}
+  nav.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 0;align-items:center}
+  nav.filters .flabel{font-size:12px;color:var(--muted);letter-spacing:.2em;margin-right:2px}
   nav.filters button{background:transparent;border:1px solid var(--ink);color:var(--ink);padding:5px 16px;font-size:13px;cursor:pointer;font-family:inherit;border-radius:999px}
   nav.filters button.on{background:var(--ink);color:var(--paper)}
-  article{border-bottom:1px solid var(--line);padding:30px 0}
-  .tag{color:var(--red);font-size:12px;letter-spacing:.25em}
-  .badge{display:inline-block;border:1px solid var(--red);color:var(--red);font-size:11px;padding:0 7px;margin-left:10px;letter-spacing:.1em;vertical-align:2px}
+  nav.filters button:hover{border-color:var(--red);color:var(--red)}
+  nav.filters button.on:hover{color:var(--paper)}
+  .resultline{font-size:13px;color:var(--muted);padding:10px 0 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .resultline button{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+  article{border-bottom:1px solid var(--line);padding:30px 0;scroll-margin-top:170px}
+  article:target{background:var(--card);outline:1px solid var(--line);padding-left:14px;padding-right:14px}
+  article.expired{opacity:.55}
+  article.expired h2{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+  .tag{color:var(--red);font-size:12px;letter-spacing:.25em;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .badge{border:1px solid var(--red);color:var(--red);font-size:11px;padding:0 7px;letter-spacing:.1em}
+  .status{font-size:11px;padding:0 8px;letter-spacing:.15em;border:1px solid var(--ink);color:var(--ink)}
+  .st-open{background:var(--ink);color:var(--paper)}
+  .st-claimed,.st-using{border-color:var(--red);color:var(--red)}
+  .st-pitfall{background:var(--red);border-color:var(--red);color:#fff}
+  .st-expired{background:var(--muted);border-color:var(--muted);color:#fff}
+  .countdown{color:#fff;background:var(--red);font-size:11px;padding:0 8px;letter-spacing:.1em}
+  .countdown.calm{background:transparent;color:var(--muted);border:1px solid var(--line)}
   h2{font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;font-weight:900;margin:8px 0;line-height:1.35}
   .deck{font-size:15px;margin-bottom:14px}
   ul.facts{list-style:none;font-size:14px;background:var(--card);border:1px solid var(--line);padding:10px 16px}
@@ -30,11 +57,17 @@
   ul.facts .v{flex:1} ul.facts b{flex:0 0 72px;color:var(--muted);font-weight:normal}
   .pit{margin-top:14px;font-size:14px;border-left:3px solid var(--red);padding-left:12px}
   .pit b{color:var(--red)}
-  .src{margin-top:12px;font-size:12px;color:var(--muted)}
+  .src{margin-top:12px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .src a{color:var(--ink);text-underline-offset:3px}
-  .deadline{color:var(--red);font-weight:bold}
+  .copy{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:12px;padding:2px 10px;cursor:pointer;font-family:inherit;border-radius:999px}
+  .copy:hover{border-color:var(--red);color:var(--red)}
+  .empty{display:none;text-align:center;padding:60px 0;color:var(--muted);font-family:"Noto Serif SC",serif;font-size:18px}
   footer{padding-top:32px;font-size:13px;color:var(--muted);border-top:4px solid var(--ink);margin-top:10px}
-  @media(max-width:560px){h1{font-size:34px}h2{font-size:22px}.seal{top:30px}}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:8px 22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  #top{position:fixed;right:18px;bottom:24px;background:var(--paper);border:1px solid var(--ink);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:17px;display:none;z-index:9}
+  @media(max-width:560px){h1{font-size:34px}h2{font-size:22px}.seal{top:30px}.stats b{font-size:19px}.stats div{flex:1 1 30%}article{scroll-margin-top:230px}body{padding:0 14px 60px}}
+  @media print{.toolbar,#top,#toast,.copy{display:none!important}article{display:block!important}}
 </style>
 </head>
 <body>
@@ -45,148 +78,297 @@
   <p class="slogan">只发验过的羊毛，坑写在前面。</p>
   <div class="seal">牧羊人</div>
 </header>
-<p class="meta"><span>每条都核过官方条款，标了核验日期。过期标失效，不删。</span><span>最后更新：2026 年 12 月 17 日 · 共 9 条</span></p>
-<nav class="filters">
-  <button class="on" data-f="all">全部</button>
-  <button data-f="api">API 额度</button>
-  <button data-f="gpu">GPU 与训练</button>
-  <button data-f="host">服务器与部署</button>
-</nav>
-
-<article data-cat="api">
-  <div class="tag">限时 · API 额度<span class="badge">亲自领取</span></div>
+<p class="meta"><span>每条都核过官方条款，标了核验日期。过期标失效，不删。</span><span>最后更新：2026 年 12 月 20 日 · 共 17 条</span></p>
+<div class="stats" id="stats"></div>
+<div class="toolbar">
+  <div class="searchrow">
+    <input type="search" id="q" placeholder="搜羊毛：试试 Token、GPU、免费机、绑卡…" aria-label="搜索条目">
+    <select id="sort" aria-label="排序方式">
+      <option value="default">默认排序</option>
+      <option value="deadline">截止最近优先</option>
+      <option value="verified">最新核验优先</option>
+    </select>
+  </div>
+  <nav class="filters" id="catFilters"><span class="flabel">分类</span>
+    <button class="on" data-f="all">全部</button><button data-f="api">API 额度</button><button data-f="gpu">GPU 与训练</button><button data-f="host">服务器与部署</button>
+  </nav>
+  <nav class="filters" id="statusFilters"><span class="flabel">状态</span>
+    <button class="on" data-s="all">全部状态</button><button data-s="open">可领</button><button data-s="claimed">已领 · 在用</button><button data-s="pitfall">避坑</button><button data-s="expired">已失效</button><button data-s="soon">7 天内截止</button>
+  </nav>
+  <p class="resultline"><span id="count"></span><button id="clear" type="button" hidden>清除筛选</button></p>
+</div>
+<main id="list">
+<article data-cat="api" data-status="claimed" data-deadline="2026-12-31" data-verified="2026-12-17" data-idx="0" id="e0">
+  <div class="tag">限时 · API 额度<span class="status st-claimed">已领</span><span class="badge">亲自领取</span><span class="countdown" hidden></span></div>
   <h2>腾讯云 TokenHub：每个模型送 100 万 Token</h2>
   <p class="deck">语言模型和多模态模型每个各送 100 万，领完能用一整年。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">每模型 100 万 Token，分开算不能合并</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">腾讯云账号，控制台模型广场领取</span></span></li>
-    <li><b>截止</b><span class="v"><span class=\"v\"><span class="deadline">2026 年 12 月 31 日</span>前领取，有效期一年</span></span></li>
-  </ul>
+  <ul class="facts"><li><b>额度</b><span class="v">每模型 100 万 Token，分开算不能合并</span></li><li><b>门槛</b><span class="v">腾讯云账号，控制台模型广场领取</span></li><li><b>截止</b><span class="v">2026 年 12 月 31 日前领取，有效期一年</span></li></ul>
   <p class="pit"><b>坑</b>　领取时官方文档写会冻结一部分账户余额，国内站金额以控制台提示为准。按量计费默认不开，别顺手开通。</p>
-  <p class="src">核验 2026-12-17，亲自领取成功，到期 2027-12-17。官方：<a href="https://www.tencentcloud.com/document/product/1300/80423">腾讯云文档</a></p>
+  <p class="src">核验 2026-12-17，亲自领取成功，到期 2027-12-17。官方：<a href="https://www.tencentcloud.com/document/product/1300/80423" target="_blank" rel="noopener">腾讯云文档</a>
+  <button class="copy" data-url="https://www.tencentcloud.com/document/product/1300/80423" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e0" type="button">复制本条链接</button></p>
 </article>
-
-<article data-cat="api">
-  <div class="tag">限时 · API 额度</div>
+<article data-cat="api" data-status="open" data-deadline="2026-12-31" data-verified="2026-12-15" data-idx="1" id="e1">
+  <div class="tag">限时 · API 额度<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
   <h2>七牛云 Conatus：每天 1 亿 Token</h2>
   <p class="deck">实名就能用，每天刷新，用完就停、不扣钱。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">每天 1 亿 Token，不结转</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">实名认证，不用绑卡</span></span></li>
-    <li><b>截止</b><span class="v"><span class=\"v\"><span class="deadline">2026 年 12 月 31 日</span></span></span></li>
-  </ul>
+  <ul class="facts"><li><b>额度</b><span class="v">每天 1 亿 Token，不结转</span></li><li><b>门槛</b><span class="v">实名认证，不用绑卡</span></li><li><b>截止</b><span class="v">2026 年 12 月 31 日</span></li></ul>
   <p class="pit"><b>坑</b>　升到每天 10 亿要单笔充值满 100 元，别为升档充钱。融合模型内部构成官方没公开。</p>
-  <p class="src">核验 2026-12-15，公众号已发。官方：<a href="https://www.qiniu.com/ai/free-models/conatus-2026">qiniu.com 活动页</a></p>
+  <p class="src">核验 2026-12-15，公众号已发。官方：<a href="https://www.qiniu.com/ai/free-models/conatus-2026" target="_blank" rel="noopener">qiniu.com 活动页</a>
+  <button class="copy" data-url="https://www.qiniu.com/ai/free-models/conatus-2026" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e1" type="button">复制本条链接</button></p>
 </article>
-
-<article data-cat="api">
-  <div class="tag">新人 · API 额度<span class="badge">亲自实测</span></div>
+<article data-cat="api" data-status="claimed" data-deadline="2026-12-21" data-verified="2026-12-19" data-idx="2" id="e2">
+  <div class="tag">限时 · 编程工具<span class="status st-claimed">已领</span><span class="badge">亲自领取</span><span class="countdown" hidden></span></div>
+  <h2>智谱 ZCode：周末送 1 亿 GLM-5.4 Token</h2>
+  <p class="deck">Weekend Build 活动，两批合计每账号限领一次，只能在 ZCode 客户端里花。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">1 亿 GLM-5.4 Token，客户端内使用</span></li><li><b>门槛</b><span class="v">装 ZCode 应用内领取，提供方切 Start Plan</span></li><li><b>过期</b><span class="v">2026 年 12 月 21 日 09:00 清零</span></li></ul>
+  <p class="pit"><b>坑</b>　不是 API 额度，拿不到 Key 带走用。两批合计限领一次，领过就别再蹲第二批。过期作废，先想好拿它写什么。</p>
+  <p class="src">核验 2026-12-19，亲自领取；规则据 ZCode 官方公告。官方：<a href="https://zcode.z.ai/cn" target="_blank" rel="noopener">zcode.z.ai</a>
+  <button class="copy" data-url="https://zcode.z.ai/cn" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e2" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="api" data-status="claimed" data-deadline="" data-verified="2026-12-19" data-idx="3" id="e3">
+  <div class="tag">新人 · API 积分<span class="status st-claimed">已领</span><span class="badge">亲自领取</span><span class="countdown" hidden></span></div>
+  <h2>蚂蚁 MaaS：注册最高 5000 积分</h2>
+  <p class="deck">邀请注册、免费版、支付宝 AI 福利社三处凑满 5000 积分。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">邀请 2000 + 免费版 1000 + AI 福利社 2000 积分</span></li><li><b>门槛</b><span class="v">注册账号；不用邀请链接少 2000</span></li><li><b>入口</b><span class="v">官网定价页选免费版再领 1000</span></li></ul>
+  <p class="pit"><b>坑</b>　默认 Key 删不掉，积分归零后可能转扣费。Key 千万别发给任何人，也别贴进截图。创建 Key 时选 TokenPlan 预付费。</p>
+  <p class="src">核验 2026-12-19，亲自领取，与同行日报说法一致（未留截图）。官方：<a href="https://maas.antdigital.com/pricing" target="_blank" rel="noopener">maas.antdigital.com</a>
+  <button class="copy" data-url="https://maas.antdigital.com/pricing" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e3" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="api" data-status="claimed" data-deadline="" data-verified="2026-12-19" data-idx="4" id="e4">
+  <div class="tag">免费上新 · 模型<span class="status st-claimed">已领</span><span class="badge">亲自领取</span><span class="countdown" hidden></span></div>
+  <h2>freebuff：免费 DeepSeek，每天固定额度</h2>
+  <p class="deck">手机电脑都能打开用，每天给固定免费额度，带广告。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">每天固定免费额度，刷新</span></li><li><b>门槛</b><span class="v">打开官网使用，不用绑卡</span></li><li><b>模型</b><span class="v">DeepSeek V4.1 Flash 1214（平台标注）</span></li></ul>
+  <p class="pit"><b>坑</b>　疑似量化版本，聪明程度打折，重要活儿别全押它。有广告，介意的人绕开。</p>
+  <p class="src">核验 2026-12-19，亲自领取使用。官方：<a href="https://freebuff.com/" target="_blank" rel="noopener">freebuff.com</a>
+  <button class="copy" data-url="https://freebuff.com/" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e4" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-17" data-idx="5" id="e5">
+  <div class="tag">新人 · API 额度<span class="status st-open">可领</span><span class="badge">亲自实测</span><span class="countdown" hidden></span></div>
   <h2>七牛云新用户包：「最高 2000 万」实际多少</h2>
   <p class="deck">控制台写最高可得 2000 万 Token，拆开看个人用户拿不到大头。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">注册 300 万已发放；体验 2 款模型 +300 万；个人实名 +200 万；企业实名 +1200 万</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">个人实名那 200 万要加企业微信领取</span></span></li>
-    <li><b>有效期</b><span class="v"><span class=\"v\">官方首页未标注，以控制台资源包为准</span></span></li>
-  </ul>
+  <ul class="facts"><li><b>额度</b><span class="v">注册 300 万；体验 2 款模型 +300 万；个人实名 +200 万；企业实名 +1200 万</span></li><li><b>门槛</b><span class="v">个人实名那 200 万要加企业微信领取</span></li><li><b>有效期</b><span class="v">官方首页未标注，以控制台资源包为准</span></li></ul>
   <p class="pit"><b>坑</b>　2000 万里 1200 万要企业认证，个人拼满约 800 万。和 Conatus 每天 1 亿是两套独立额度，别混。</p>
-  <p class="src">核验 2026-12-17，亲自登录控制台实测，注册 300 万已到账。官方：<a href="https://www.qiniu.com">qiniu.com</a></p>
+  <p class="src">核验 2026-12-17，亲自登录控制台实测，注册 300 万已到账。官方：<a href="https://www.qiniu.com" target="_blank" rel="noopener">qiniu.com</a>
+  <button class="copy" data-url="https://www.qiniu.com" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e5" type="button">复制本条链接</button></p>
 </article>
-
-<article data-cat="api">
-  <div class="tag">新人 · API 额度<span class="badge">亲自实测</span></div>
+<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-17" data-idx="6" id="e6">
+  <div class="tag">新人 · API 额度<span class="status st-open">可领</span><span class="badge">亲自实测</span><span class="countdown" hidden></span></div>
   <h2>阿里云百炼：每个模型送 100 万 Token</h2>
   <p class="deck">68 个模型各送 100 万，实名登录控制台自动开通，90 天有效。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">每模型 100 万 Token，分开算不能合并</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">实名认证，地域选华北 2（北京）</span></span></li>
-    <li><b>有效期</b><span class="v"><span class=\"v\">开通起 90 天，到期作废</span></span></li>
-  </ul>
+  <ul class="facts"><li><b>额度</b><span class="v">每模型 100 万 Token，分开算不能合并</span></li><li><b>门槛</b><span class="v">实名认证，地域选华北 2（北京）</span></li><li><b>有效期</b><span class="v">开通起 90 天，到期作废；同一实名主体重注册领不到第二份</span></li></ul>
   <p class="pit"><b>坑</b>　登录控制台就自动开通倒计时，没准备好别先进。「用完即停」默认关、逐个模型开关，开通后批量打开，防用完自动按量扣费。</p>
-  <p class="src">核验 2026-12-17，亲自登录实测：68 个模型有额度，老账号额度只剩 1 到 4 天。官方：<a href="https://help.aliyun.com/zh/model-studio/new-free-quota">阿里云帮助中心</a></p>
+  <p class="src">核验 2026-12-17，亲自登录实测：68 个模型有额度。官方：<a href="https://help.aliyun.com/zh/model-studio/new-free-quota" target="_blank" rel="noopener">阿里云帮助中心</a>
+  <button class="copy" data-url="https://help.aliyun.com/zh/model-studio/new-free-quota" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e6" type="button">复制本条链接</button></p>
 </article>
-
-<article data-cat="host">
-  <div class="tag">长期 · 部署<span class="badge">亲自注册</span></div>
-  <h2>Railway：每月 5 美元跑小网站</h2>
-  <p class="deck">部署平台，跑自己的网站、机器人、定时任务。免卡，每月白给 5 美元用量。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">每月 5 美元，不结转；新账号先 30 天试用 5 美元</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">GitHub 登录，不用绑卡</span></span></li>
-    <li><b>规格</b><span class="v"><span class=\"v\">1 项目 3 服务，每服务 1 核 0.5GB</span></span></li>
-  </ul>
-  <p class="pit"><b>坑</b>　普通服务没流量 5 到 10 分钟就睡，访客来了才醒。静态站走 CDN 不睡不吃额度，这个站就跑在它上面。</p>
-  <p class="src">核验 2026-12-17，亲自注册部署，试用 5 美元到账。官方：<a href="https://railway.com/pricing">railway.com/pricing</a></p>
+<article data-cat="gpu" data-status="open" data-deadline="" data-verified="2026-12-18" data-idx="7" id="e7">
+  <div class="tag">长期 · GPU<span class="status st-open">可领</span><span class="badge">亲自实测</span><span class="countdown" hidden></span></div>
+  <h2>魔搭 Notebook + AMD 开发者积分</h2>
+  <p class="deck">魔搭给 36 小时 24G 显存 GPU，AMD 中国站积分能换 Radeon Cloud，两套分开算。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">魔搭 GPU 36 小时一次性；CPU 8 核 32G 长期</span></li><li><b>积分</b><span class="v">AMD 新会员 100 分，1 分换 1 小时，每天最多换 20 分</span></li><li><b>门槛</b><span class="v">魔搭绑阿里云中国站实名；AMD 开发者计划注册</span></li></ul>
+  <p class="pit"><b>坑</b>　魔搭 GPU 按开机时长烧，关浏览器不等于关机。AMD 积分不换不过期，换出的券有期限，没训练任务别提前换。</p>
+  <p class="src">核验 2026-12-18，亲自截图确认 36 小时满额、AMD 余额 150 分。官方：<a href="https://modelscope.cn/my/mynotebook" target="_blank" rel="noopener">modelscope.cn</a>
+  <button class="copy" data-url="https://modelscope.cn/my/mynotebook" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e7" type="button">复制本条链接</button></p>
 </article>
-
-<article data-cat="host">
-  <div class="tag">长期 · 云电脑<span class="badge">在用</span></div>
-  <h2>InstaBox：免费领一台云电脑</h2>
-  <p class="deck">4 核 8G 的 Linux 云电脑，浏览器打开就能用。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">1 台机器，20GB 硬盘，每月 100GB 流量</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">Google 登录，不用绑卡</span></span></li>
-    <li><b>规格</b><span class="v"><span class=\"v\">4 vCPU / 8 GiB</span></span></li>
-  </ul>
-  <p class="pit"><b>坑</b>　闲置 30 分钟暂停，单次最长跑 2 到 8 小时，不能一直开着。当临时工作台行，当服务器不行。</p>
-  <p class="src">核验 2026-12-16，亲自开通在用，公众号已发。官方：<a href="https://instabox.sh/pricing">instabox.sh/pricing</a></p>
-</article>
-
-<article data-cat="gpu">
-  <div class="tag">长期 · GPU</div>
+<article data-cat="gpu" data-status="using" data-deadline="" data-verified="2026-12-18" data-idx="8" id="e8">
+  <div class="tag">长期 · GPU<span class="status st-using">在用</span><span class="countdown" hidden></span></div>
   <h2>Kaggle：免费双卡 GPU，每周 30 小时</h2>
-  <p class="deck">两张 T4 显卡，每周 30 小时，够微调 7B 模型。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">每周约 30 GPU 小时，单次最长 12 小时</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">手机号验证，不用绑卡</span></span></li>
-    <li><b>规格</b><span class="v"><span class=\"v\">2×T4 16GB</span></span></li>
-  </ul>
-  <p class="pit"><b>坑</b>　T4 只支持 FP16 不支持 BF16，训练记得存检查点，12 小时到点就断。</p>
-  <p class="src">核验 2026-12-16，公众号已发。官方：<a href="https://www.kaggle.com/docs/efficient-gpu-usage">kaggle.com/docs</a></p>
+  <p class="deck">两张 T4 显卡，每周 30 小时，够微调 7B 模型。另有 AI Models 每月 100 美元评测额度。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">每周约 30 GPU 小时，单次最长 12 小时</span></li><li><b>门槛</b><span class="v">手机号验证，不用绑卡</span></li><li><b>规格</b><span class="v">2×T4 16GB；TPU 每周约 20 小时</span></li></ul>
+  <p class="pit"><b>坑</b>　T4 只支持 FP16 不支持 BF16，训练记得存检查点，12 小时到点就断。AI Models 额度只能在 Benchmarks 里用，不是通用 API。</p>
+  <p class="src">核验 2026-12-18，额度截图确认未动用，公众号已发。官方：<a href="https://www.kaggle.com/docs/efficient-gpu-usage" target="_blank" rel="noopener">kaggle.com/docs</a>
+  <button class="copy" data-url="https://www.kaggle.com/docs/efficient-gpu-usage" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e8" type="button">复制本条链接</button></p>
 </article>
-
-<article data-cat="gpu">
-  <div class="tag">实测 · 训练<span class="badge">亲自绑卡</span></div>
+<article data-cat="gpu" data-status="claimed" data-deadline="" data-verified="2026-12-17" data-idx="9" id="e9">
+  <div class="tag">实测 · 训练<span class="status st-claimed">已领</span><span class="badge">亲自绑卡</span><span class="countdown" hidden></span></div>
   <h2>Freesolo Gym：一次免费模型训练</h2>
   <p class="deck">把任务交给它的训练 agent，帮你训一个 Qwen 小模型，原价 75 美元一次。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">每组织 1 次免费训练</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">绑卡解锁免费次，自动充值默认关</span></span></li>
-    <li><b>规格</b><span class="v"><span class=\"v\">Qwen 0.8B 到 9B 档</span></span></li>
-  </ul>
+  <ul class="facts"><li><b>额度</b><span class="v">每组织 1 次免费训练</span></li><li><b>门槛</b><span class="v">绑卡解锁免费次，自动充值默认关</span></li><li><b>规格</b><span class="v">Qwen 0.8B 到 9B 档</span></li></ul>
   <p class="pit"><b>坑</b>　官方文档写有 60 美元启动金，控制台里没有领取入口，实测领不到。训完部署按 token 另收费。没有明确训练任务用不上。</p>
-  <p class="src">核验 2026-12-17，亲自注册绑卡，免费次已解锁、启动金未到账。官方：<a href="https://docs.freesolo.co/platform">docs.freesolo.co</a></p>
+  <p class="src">核验 2026-12-17，亲自注册绑卡，免费次已解锁、启动金未到账。官方：<a href="https://docs.freesolo.co/platform" target="_blank" rel="noopener">docs.freesolo.co</a>
+  <button class="copy" data-url="https://docs.freesolo.co/platform" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e9" type="button">复制本条链接</button></p>
 </article>
-
-
-<article data-cat="host">
-  <div class="tag">限时 · 存储<span class="badge">亲自实测</span></div>
+<article data-cat="gpu" data-status="pitfall" data-deadline="" data-verified="2026-12-17" data-idx="10" id="e10">
+  <div class="tag">避坑 · GPU<span class="status st-pitfall">避坑</span><span class="badge">亲自实测</span><span class="countdown" hidden></span></div>
+  <h2>Modal：每月 30 美元算力，先卡在手机号</h2>
+  <p class="deck">官方每月送 30 美元计算额度能跑 GPU，但注册先过手机号验证这关。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">每月 30 美元计算额度（官方定价）</span></li><li><b>门槛</b><span class="v">绑卡；手机号验证</span></li><li><b>实测</b><span class="v">国内 177 号段被判无效，验证码没发出来</span></li></ul>
+  <p class="pit"><b>坑</b>　没走到绑卡，国内卡过不过未知。真开成了先设 workspace budget 30、spend limit 0。模型 API 按 token 另收费，不在 30 美元额度内，别顺手试。</p>
+  <p class="src">核验 2026-12-17，亲自注册卡在手机号验证。官方：<a href="https://modal.com/pricing" target="_blank" rel="noopener">modal.com/pricing</a>
+  <button class="copy" data-url="https://modal.com/pricing" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e10" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="host" data-status="using" data-deadline="" data-verified="2026-12-17" data-idx="11" id="e11">
+  <div class="tag">长期 · 部署<span class="status st-using">在用</span><span class="badge">亲自注册</span><span class="countdown" hidden></span></div>
+  <h2>Railway：每月 5 美元跑小网站</h2>
+  <p class="deck">部署平台，跑自己的网站、机器人、定时任务。免卡，每月白给 5 美元用量。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">每月 5 美元，不结转；新账号先 30 天试用 5 美元</span></li><li><b>门槛</b><span class="v">GitHub 登录，不用绑卡</span></li><li><b>规格</b><span class="v">1 项目 3 服务，每服务 1 核 0.5GB</span></li></ul>
+  <p class="pit"><b>坑</b>　普通服务没流量 5 到 10 分钟就睡，访客来了才醒。静态站走 CDN 不睡不吃额度，这个站就跑在它上面。</p>
+  <p class="src">核验 2026-12-17，亲自注册部署，试用 5 美元到账。官方：<a href="https://railway.com/pricing" target="_blank" rel="noopener">railway.com/pricing</a>
+  <button class="copy" data-url="https://railway.com/pricing" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e11" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="host" data-status="using" data-deadline="" data-verified="2026-12-16" data-idx="12" id="e12">
+  <div class="tag">长期 · 云电脑<span class="status st-using">在用</span><span class="badge">在用</span><span class="countdown" hidden></span></div>
+  <h2>InstaBox：免费领一台云电脑</h2>
+  <p class="deck">4 核 8G 的 Linux 云电脑，浏览器打开就能用。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">1 台机器，20GB 硬盘，每月 100GB 流量</span></li><li><b>门槛</b><span class="v">Google 登录，不用绑卡</span></li><li><b>规格</b><span class="v">4 vCPU / 8 GiB</span></li></ul>
+  <p class="pit"><b>坑</b>　闲置 30 分钟暂停，单次最长跑 2 到 8 小时，不能一直开着。当临时工作台行，当服务器不行。</p>
+  <p class="src">核验 2026-12-16，亲自开通在用，公众号已发。官方：<a href="https://instabox.sh/pricing" target="_blank" rel="noopener">instabox.sh/pricing</a>
+  <button class="copy" data-url="https://instabox.sh/pricing" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e12" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="host" data-status="pitfall" data-deadline="" data-verified="2026-12-18" data-idx="13" id="e13">
+  <div class="tag">避坑 · 免费主机<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
+  <h2>Altare：4G 常开免费机，国内连不上</h2>
+  <p class="deck">官方 Always Free 4G 内存 1.25 核 15G 硬盘，闲置不睡眠，听着很美。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">4GiB / 1.25 核 / 15GiB，1 台，不过期</span></li><li><b>门槛</b><span class="v">装手机 App 验证一机一号，启动前绑 Discord</span></li><li><b>实测</b><span class="v">新加坡机国内三网直连全超时，洛杉矶满规格无容量</span></li></ul>
+  <p class="pit"><b>坑</b>　连不上是节点 IP 段抽奖，换区重试是唯一合规办法。条款禁止在它上面跑代理。已有云电脑的人别折腾。</p>
+  <p class="src">核验 2026-12-18，官方条款 + 第三方实测对照，未亲自领取。官方：<a href="https://altare.gg/en/pricing" target="_blank" rel="noopener">altare.gg/pricing</a>
+  <button class="copy" data-url="https://altare.gg/en/pricing" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e13" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="host" data-status="pitfall" data-deadline="" data-verified="2026-12-18" data-idx="14" id="e14">
+  <div class="tag">避坑 · 免费主机<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
+  <h2>weeny.cloud：免绑卡真 Linux，就是会睡</h2>
+  <p class="deck">先给 7 天 4GB，之后降免费档 1 核 1GB，带 root 和 SSH，数据持久。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">免费档 1 vCPU / 1GB，每月 50GB 出站</span></li><li><b>门槛</b><span class="v">免绑卡注册</span></li><li><b>规格</b><span class="v">给 HTTPS 地址，公开应用带小徽标</span></li></ul>
+  <p class="pit"><b>坑</b>　闲置 30 分钟就睡，访问才唤醒，定时任务和机器人保不住。常开和自定义域名要付费。放小网站行，当服务器不行。</p>
+  <p class="src">核验 2026-12-18，官方免费页与定价页，未亲自领取。官方：<a href="https://weeny.cloud/free" target="_blank" rel="noopener">weeny.cloud/free</a>
+  <button class="copy" data-url="https://weeny.cloud/free" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e14" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="host" data-status="pitfall" data-deadline="" data-verified="2026-12-18" data-idx="15" id="e15">
+  <div class="tag">避坑 · 云服务器<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
+  <h2>谷歌云 e2-micro：永久免费，但公网 IP 照扣钱</h2>
+  <p class="deck">美国三区 1 台 e2-micro、30GB 标准盘，机器和盘免费。</p>
+  <ul class="facts"><li><b>额度</b><span class="v">e2-micro 1GB，美国三区限定</span></li><li><b>门槛</b><span class="v">绑卡开结算账号，新号 90 天试用时钟</span></li><li><b>隐藏费</b><span class="v">公网 IPv4 每月约 3.65 美元，免费额度每月只包 1 小时</span></li></ul>
+  <p class="pit"><b>坑</b>　建机默认高级网络层和平衡盘都会悄悄扣钱，要手动改标准层和标准盘。试用结束不升级机器会停。单为这台 1GB 机器不值得，规格不如甲骨文免费档。</p>
+  <p class="src">核验 2026-12-18，官方免费层与网络定价，未亲自开通。官方：<a href="https://cloud.google.com/free" target="_blank" rel="noopener">cloud.google.com/free</a>
+  <button class="copy" data-url="https://cloud.google.com/free" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e15" type="button">复制本条链接</button></p>
+</article>
+<article data-cat="host" data-status="pitfall" data-deadline="2027-02-20" data-verified="2026-12-17" data-idx="16" id="e16">
+  <div class="tag">限时 · 存储<span class="status st-pitfall">避坑</span><span class="badge">亲自实测</span><span class="countdown" hidden></span></div>
   <h2>115 周年空间：最高 205TB，新用户领不了</h2>
   <p class="deck">注册年限每年 5TB 最高 90TB，付费支持最高 115TB，但新账号两边都要先开 VIP。</p>
-  <ul class="facts">
-    <li><b>额度</b><span class="v"><span class=\"v\">年限空间每年 5TB 最高 90TB，付费支持空间最高 115TB</span></span></li>
-    <li><b>门槛</b><span class="v"><span class=\"v\">2026 年 2 月 20 日前注册免费领，之后注册领取时须是 VIP</span></span></li>
-    <li><b>截止</b><span class="v"><span class=\"v\"><span class="deadline">2027 年 2 月 20 日</span></span></span></li>
-  </ul>
+  <ul class="facts"><li><b>额度</b><span class="v">年限空间每年 5TB 最高 90TB，付费支持空间最高 115TB</span></li><li><b>门槛</b><span class="v">2026 年 2 月 20 日前注册免费领，之后注册领取时须是 VIP</span></li><li><b>截止</b><span class="v">2027 年 2 月 20 日</span></li></ul>
   <p class="pit"><b>坑</b>　新注册账号活动页直接写升级 VIP 才能领。绑手机号不支持虚拟号段，一个手机号只认首个账号。非 VIP 每月约 50GB 流量，空间再大也搬不动。</p>
-  <p class="src">核验 2026-12-17，新注册账号亲自实测，活动页显示不满足领取条件。官方：<a href="https://115.com">115.com</a></p>
+  <p class="src">核验 2026-12-17，新注册账号亲自实测，活动页显示不满足领取条件。官方：<a href="https://115.com" target="_blank" rel="noopener">115.com</a>
+  <button class="copy" data-url="https://115.com" type="button">复制官网链接</button>
+  <button class="copy anchor" data-anchor="e16" type="button">复制本条链接</button></p>
 </article>
-
+<p class="empty" id="empty">这片草场没有你要的羊。<br>换个词，或者清除筛选看看。</p>
+</main>
 <footer>
   <p>赛博牧羊人 · 公众号同名。条目来自官方一手消息，核验后发布。额度会变，领之前以官方页面为准。</p>
   <p style="margin-top:6px">本站跑在 Railway 免费档静态站上，羊毛用在羊毛上。</p>
 </footer>
 </div>
+<div id="toast" role="status"></div>
+<button id="top" type="button" aria-label="回到顶部">↑</button>
 <script>
-document.querySelectorAll('nav.filters button').forEach(function(b){
-  b.addEventListener('click',function(){
-    document.querySelectorAll('nav.filters button').forEach(function(x){x.classList.remove('on')});
-    b.classList.add('on');
-    var f=b.dataset.f;
-    document.querySelectorAll('article').forEach(function(a){
-      a.style.display=(f==='all'||a.dataset.cat===f)?'':'none';
+(function(){
+  var list=document.getElementById('list'),arts=[].slice.call(list.querySelectorAll('article'));
+  var q=document.getElementById('q'),sortSel=document.getElementById('sort');
+  var cat='all',status='all',today=new Date();today.setHours(0,0,0,0);
+  arts.forEach(function(a){
+    var dl=a.dataset.deadline,chip=a.querySelector('.countdown');
+    a.dataset.expired='0';a.dataset.soon='0';
+    if(dl){
+      var days=Math.round((new Date(dl+'T00:00:00')-today)/86400000);
+      chip.hidden=false;
+      if(days<0){a.dataset.expired='1';a.classList.add('expired');chip.textContent='已失效';
+        var st=a.querySelector('.status');st.textContent='已失效';st.className='status st-expired';}
+      else if(days===0){chip.textContent='今天截止';a.dataset.soon='1';}
+      else if(days<=7){chip.textContent='还剩 '+days+' 天';a.dataset.soon='1';}
+      else{chip.textContent='截止 '+dl;chip.classList.add('calm');}
+    }
+  });
+  function n(f){return arts.filter(f).length}
+  document.getElementById('stats').innerHTML=
+    '<div><b>'+arts.length+'</b><span>全部条目</span></div>'+
+    '<div><b>'+n(function(a){return a.dataset.status==='open'&&a.dataset.expired==='0'})+'</b><span>现在可领</span></div>'+
+    '<div><b>'+n(function(a){return a.dataset.status==='claimed'||a.dataset.status==='using'})+'</b><span>已领 · 在用</span></div>'+
+    '<div><b>'+n(function(a){return a.dataset.status==='pitfall'})+'</b><span>避坑条目</span></div>'+
+    '<div class="hot"><b>'+n(function(a){return a.dataset.soon==='1'})+'</b><span>7 天内截止</span></div>';
+  function statusOk(a){
+    if(status==='all')return true;
+    if(status==='expired')return a.dataset.expired==='1';
+    if(status==='soon')return a.dataset.soon==='1';
+    if(status==='claimed')return a.dataset.status==='claimed'||a.dataset.status==='using';
+    return a.dataset.status===status&&a.dataset.expired==='0';
+  }
+  function apply(){
+    var kw=q.value.trim().toLowerCase(),shown=0;
+    arts.forEach(function(a){
+      var ok=(cat==='all'||a.dataset.cat===cat)&&statusOk(a)&&(!kw||a.textContent.toLowerCase().indexOf(kw)>-1);
+      a.style.display=ok?'':'none';if(ok)shown++;
+    });
+    document.getElementById('empty').style.display=shown?'none':'block';
+    document.getElementById('count').textContent='显示 '+shown+' / '+arts.length+' 条';
+    document.getElementById('clear').hidden=!(kw||cat!=='all'||status!=='all');
+  }
+  function resort(){
+    var mode=sortSel.value,sorted=arts.slice();
+    sorted.sort(function(x,y){
+      var ex=x.dataset.expired==='1',ey=y.dataset.expired==='1';
+      if(ex!==ey)return ex?1:-1;
+      if(mode==='deadline'){
+        var dx=x.dataset.deadline||'9999',dy=y.dataset.deadline||'9999';
+        return dx<dy?-1:dx>dy?1:(+x.dataset.idx)-(+y.dataset.idx);
+      }
+      if(mode==='verified')return x.dataset.verified<y.dataset.verified?1:-1;
+      return (+x.dataset.idx)-(+y.dataset.idx);
+    });
+    sorted.forEach(function(a){list.appendChild(a)});
+    list.appendChild(document.getElementById('empty'));
+  }
+  function bind(id,attr,set){
+    document.querySelectorAll('#'+id+' button').forEach(function(b){
+      b.addEventListener('click',function(){
+        document.querySelectorAll('#'+id+' button').forEach(function(x){x.classList.remove('on')});
+        b.classList.add('on');set(b.dataset[attr]);apply();
+      });
+    });
+  }
+  bind('catFilters','f',function(v){cat=v});
+  bind('statusFilters','s',function(v){status=v});
+  q.addEventListener('input',apply);
+  sortSel.addEventListener('change',function(){resort();apply()});
+  document.getElementById('clear').addEventListener('click',function(){
+    q.value='';cat='all';status='all';
+    document.querySelectorAll('nav.filters button').forEach(function(b){
+      b.classList.toggle('on',b.dataset.f==='all'||b.dataset.s==='all');});
+    apply();
+  });
+  var toast=document.getElementById('toast'),timer;
+  function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(timer);
+    timer=setTimeout(function(){toast.classList.remove('show')},1800);}
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var text=b.dataset.url||(location.origin+location.pathname+'#'+b.dataset.anchor);
+      function done(){say('链接已复制')}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){say(text)});}
+      else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+        try{document.execCommand('copy');done();}catch(e){say(text);}t.remove();}
     });
   });
-});
+  var topBtn=document.getElementById('top');
+  addEventListener('scroll',function(){topBtn.style.display=scrollY>600?'block':'none'});
+  topBtn.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
+  resort();apply();
+})();
 </script>
 </body>
 </html>
