@@ -68,6 +68,37 @@
   #top{position:fixed;right:18px;bottom:24px;background:var(--paper);border:1px solid var(--ink);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:17px;display:none;z-index:9}
   @media(max-width:560px){h1{font-size:34px}h2{font-size:22px}.seal{top:30px}.stats b{font-size:19px}.stats div{flex:1 1 30%}article{scroll-margin-top:230px}body{padding:0 14px 60px}}
   @media print{.toolbar,#top,#toast,.copy{display:none!important}article{display:block!important}}
+
+  /* 用户功能 */
+  .userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+  .userbar .who{color:var(--muted)}
+  .ubtn{background:transparent;border:1px solid var(--ink);color:var(--ink);padding:4px 16px;font-size:13px;cursor:pointer;font-family:inherit;border-radius:999px}
+  .ubtn:hover{border-color:var(--red);color:var(--red)}
+  .ubtn.solid{background:var(--ink);color:var(--paper)}
+  .ubtn.faved{background:var(--red);border-color:var(--red);color:#fff}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .comments{border-top:1px dotted var(--line);margin-top:12px;padding-top:10px}
+  .comments h3{font-family:"Noto Serif SC",serif;font-size:15px;margin-bottom:6px}
+  .comment{font-size:14px;padding:6px 0;border-bottom:1px dotted var(--line)}
+  .comment .cname{color:var(--red);font-weight:700}
+  .comment .ctime{color:var(--muted);font-size:12px;margin-left:8px}
+  .cform{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .cform textarea,.field input,.field textarea{flex:1 1 240px;background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 12px;font-size:14px;font-family:inherit;border-radius:0;outline:none;width:100%}
+  .modal{position:fixed;inset:0;background:rgba(26,23,20,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .modal.open{display:flex}
+  .sheet{background:var(--paper);border:2px solid var(--ink);max-width:420px;width:100%;padding:26px;max-height:90vh;overflow:auto}
+  .sheet h2{font-family:"Noto Serif SC",serif;font-size:22px;margin-bottom:4px}
+  .sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .err{color:var(--red);font-size:13px;min-height:20px}
+  .submitbox{border:2px solid var(--ink);padding:22px;margin:34px 0;background:var(--card)}
+  .submitbox h2{font-family:"Noto Serif SC",serif;font-size:22px}
+  .submitbox p{color:var(--muted);font-size:14px;margin:6px 0 14px}
+  .adminbox{border:2px solid var(--red);padding:22px;margin:34px 0}
+  .pendingitem{border-bottom:1px dotted var(--line);padding:10px 0;font-size:14px}
+  @media(max-width:560px){h1{font-size:34px}.sheet{padding:20px}}
 </style>
 </head>
 <body>
@@ -79,6 +110,16 @@
   <div class="seal">牧羊人</div>
 </header>
 <p class="meta"><span>每条都核过官方条款，标了核验日期。过期标失效，不删。</span><span>最后更新：2026 年 12 月 21 日 · 共 20 条</span></p>
+
+<div class="userbar" id="userbar">
+  <span class="who" id="who">收藏、评论、投稿线索，先注册个账号。不发邮件，不用验证邮箱。</span>
+  <span>
+    <button class="ubtn" id="btnFavFilter" type="button" hidden>只看我的收藏</button>
+    <button class="ubtn" id="btnSubmit" type="button">投稿线索</button>
+    <button class="ubtn solid" id="btnAuth" type="button">登录 / 注册</button>
+    <button class="ubtn" id="btnLogout" type="button" hidden>退出</button>
+  </span>
+</div>
 <div class="stats" id="stats"></div>
 <div class="toolbar">
   <div class="searchrow">
@@ -300,6 +341,38 @@
 </article>
 <p class="empty" id="empty">这片草场没有你要的羊。<br>换个词，或者清除筛选看看。</p>
 </main>
+<section class="submitbox" id="submitBox" hidden>
+  <h2>投稿一条羊毛线索</h2>
+  <p>看到没收录的免费额度，贴过来。核过官方条款才会上站，标题党数字会被拆穿，邀请码拉新不收。</p>
+  <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="比如：某厂商新用户送多少额度"></div>
+  <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
+  <div class="field"><label>说明（额度、门槛、截止，知道多少写多少）</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
+  <div class="field"><label>验证码：<span id="subCapQ"></span></label><input id="subCapA" inputmode="numeric" placeholder="填答案"></div>
+  <p class="err" id="subErr"></p>
+  <button class="ubtn solid" id="subSend" type="button">提交，等核验</button>
+  <div id="myBox"></div>
+</section>
+<section class="adminbox" id="adminBox" hidden>
+  <h2 style="font-family:'Noto Serif SC',serif">待审核</h2>
+  <div id="pendingList"></div>
+</section>
+<div class="modal" id="authModal">
+  <div class="sheet">
+    <h2 id="authTitle">登录</h2>
+    <p class="sub">邮箱加密码就行。不发验证邮件，密码忘了找不回，自己记牢。</p>
+    <div class="tabs">
+      <button class="ubtn solid" id="tabLogin" type="button">登录</button>
+      <button class="ubtn" id="tabRegister" type="button">注册</button>
+    </div>
+    <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email"></div>
+    <div class="field"><label>密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
+    <div class="field" id="capField" hidden><label>验证码：<span id="capQ"></span></label><input id="capA" inputmode="numeric" placeholder="填答案"></div>
+    <p class="err" id="authErr"></p>
+    <button class="ubtn solid" id="authGo" type="button">登录</button>
+    <button class="ubtn" id="authClose" type="button">关掉</button>
+  </div>
+</div>
+
 <footer>
   <p>赛博牧羊人 · 公众号同名。条目来自官方一手消息，核验后发布。额度会变，领之前以官方页面为准。</p>
   <p style="margin-top:6px">本站跑在 Railway 免费档静态站上，羊毛用在羊毛上。</p>
@@ -400,6 +473,142 @@
   addEventListener('scroll',function(){topBtn.style.display=scrollY>600?'block':'none'});
   topBtn.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
   resort();apply();
+})();
+</script>
+<script>
+(function(){
+  var user=null,favs=new Set(),mode='login',capId=null,subCapId=null,favOnly=false,apiOk=true;
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function api(path,opts){
+    opts=opts||{};opts.headers={'Content-Type':'application/json'};
+    return fetch(path,opts).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'出错了');return j})});
+  }
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2200)}
+  function refreshCaptcha(){return api('/api/captcha').then(function(c){capId=c.id;$('capQ').textContent=c.q;$('capA').value=''})}
+  function refreshSubCaptcha(){return api('/api/captcha').then(function(c){subCapId=c.id;$('subCapQ').textContent=c.q;$('subCapA').value=''})}
+
+  function renderAuth(){
+    if(user){
+      $('who').textContent='已登录：'+user.email+(user.admin?'（管理员）':'');
+      $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;
+      $('submitBox').hidden=false;refreshSubCaptcha();loadMine();
+      if(user.admin){$('adminBox').hidden=false;loadPending()}
+    }else{
+      $('who').textContent=apiOk?'收藏、评论、投稿线索，先注册个账号。不发邮件，不用验证邮箱。':'用户功能还没开通，条目照常看。';
+      $('btnAuth').hidden=!apiOk;$('btnLogout').hidden=true;$('btnFavFilter').hidden=true;
+      $('submitBox').hidden=true;$('adminBox').hidden=true;
+    }
+    document.querySelectorAll('.favbtn').forEach(function(b){
+      var on=favs.has(b.dataset.entry);
+      b.classList.toggle('faved',on);b.textContent=on?'已收藏':'收藏';
+    });
+  }
+  function loadMe(){
+    return api('/api/me').then(function(r){user=r.user;favs=new Set(r.favorites||[]);renderAuth()})
+      .catch(function(){apiOk=false;renderAuth()});
+  }
+  function loadMine(){
+    api('/api/my').then(function(r){
+      var h='';
+      if(r.submissions.length)h+='<h3 style="margin-top:18px;font-family:\'Noto Serif SC\',serif">我的投稿</h3>'+r.submissions.map(function(s){
+        return '<div class="pendingitem">'+esc(s.title)+' · '+({pending:'待核验',approved:'已通过',rejected:'未通过'}[s.status]||s.status)+'</div>'}).join('');
+      if(r.comments.length)h+='<h3 style="margin-top:18px;font-family:\'Noto Serif SC\',serif">我的评论</h3>'+r.comments.map(function(c){
+        return '<div class="pendingitem">'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join('');
+      $('myBox').innerHTML=h;
+    }).catch(function(){});
+  }
+  function loadPending(){
+    api('/api/admin/pending').then(function(r){
+      var h='';
+      r.submissions.forEach(function(s){h+='<div class="pendingitem">投稿：<b>'+esc(s.title)+'</b> '+esc(s.email)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a><br>'+esc(s.note)+
+        '<div class="actions"><button class="ubtn" data-review="submission:'+s.id+':approved">通过</button><button class="ubtn" data-review="submission:'+s.id+':rejected">驳回</button></div></div>'});
+      r.comments.forEach(function(c){h+='<div class="pendingitem">评论（'+esc(c.entry_id)+'）：'+esc(c.body)+' · '+esc(c.email)+
+        '<div class="actions"><button class="ubtn" data-review="comment:'+c.id+':approved">通过</button><button class="ubtn" data-review="comment:'+c.id+':rejected">驳回</button></div></div>'});
+      $('pendingList').innerHTML=h||'<p>没有待审核的。</p>';
+      document.querySelectorAll('[data-review]').forEach(function(b){b.addEventListener('click',function(){
+        var p=b.dataset.review.split(':');
+        api('/api/admin/review',{method:'POST',body:JSON.stringify({kind:p[0],id:+p[1],decision:p[2]})}).then(function(){toast('已处理');loadPending()});
+      })});
+    }).catch(function(){});
+  }
+
+  // 每条加收藏 + 评论区
+  document.querySelectorAll('#list article').forEach(function(a){
+    var entry=a.id;
+    var box=document.createElement('div');
+    box.innerHTML='<div class="actions"><button class="ubtn favbtn" data-entry="'+entry+'" type="button">收藏</button>'+
+      '<button class="ubtn cmtbtn" type="button">评论</button></div>'+
+      '<div class="comments" hidden><h3>评论</h3><div class="clist">加载中…</div>'+
+      '<div class="cform"><textarea rows="2" maxlength="500" placeholder="说点实测情况，坑也可以。提交后审核显示。"></textarea>'+
+      '<button class="ubtn solid csend" type="button">发表</button></div></div>';
+    a.appendChild(box);
+    var cbox=box.querySelector('.comments'),clist=box.querySelector('.clist');
+    function loadComments(){
+      api('/api/comments?entry='+entry).then(function(r){
+        clist.innerHTML=r.comments.length?r.comments.map(function(c){
+          return '<div class="comment"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+new Date(c.created).toLocaleDateString()+'</span><br>'+esc(c.body)+'</div>'}).join('')
+          :'<p style="color:var(--muted);font-size:14px">还没人评论。</p>';
+      }).catch(function(){clist.textContent='评论加载不了。'});
+    }
+    box.querySelector('.cmtbtn').addEventListener('click',function(){cbox.hidden=!cbox.hidden;if(!cbox.hidden)loadComments()});
+    box.querySelector('.csend').addEventListener('click',function(){
+      if(!user){openAuth();return}
+      var ta=box.querySelector('textarea');
+      api('/api/comments',{method:'POST',body:JSON.stringify({entry:entry,body:ta.value})})
+        .then(function(r){ta.value='';toast(r.status==='approved'?'已发表':'已提交，审核后显示');loadComments();loadMine()})
+        .catch(function(e){toast(e.message)});
+    });
+    box.querySelector('.favbtn').addEventListener('click',function(){
+      if(!user){openAuth();return}
+      api('/api/favorites',{method:'POST',body:JSON.stringify({entry:entry})}).then(function(r){
+        if(r.favorited)favs.add(entry);else favs.delete(entry);renderAuth();toast(r.favorited?'已收藏':'已取消收藏');
+      }).catch(function(e){toast(e.message)});
+    });
+  });
+
+  $('btnFavFilter').addEventListener('click',function(){
+    favOnly=!favOnly;this.classList.toggle('solid',favOnly);
+    this.textContent=favOnly?'看全部条目':'只看我的收藏';
+    document.querySelectorAll('#list article').forEach(function(a){
+      a.style.display=(!favOnly||favs.has(a.id))?'':'none'});
+    if(!favOnly)$('q').dispatchEvent(new Event('input'));
+  });
+  $('btnSubmit').addEventListener('click',function(){
+    if(!user){openAuth();return}
+    $('submitBox').scrollIntoView({behavior:'smooth'});
+  });
+  $('subSend').addEventListener('click',function(){
+    api('/api/submissions',{method:'POST',body:JSON.stringify({title:$('subTitle').value,url:$('subUrl').value,note:$('subNote').value,captchaId:subCapId,captchaAns:$('subCapA').value})})
+      .then(function(){$('subTitle').value=$('subUrl').value=$('subNote').value='';$('subErr').textContent='';toast('已提交，等核验');refreshSubCaptcha();loadMine()})
+      .catch(function(e){$('subErr').textContent=e.message;refreshSubCaptcha()});
+  });
+
+  function setMode(m){
+    mode=m;$('authTitle').textContent=m==='login'?'登录':'注册';
+    $('authGo').textContent=m==='login'?'登录':'注册';
+    $('tabLogin').classList.toggle('solid',m==='login');
+    $('tabRegister').classList.toggle('solid',m==='register');
+    $('capField').hidden=m==='login';$('authErr').textContent='';
+    if(m==='register')refreshCaptcha();
+  }
+  function openAuth(){$('authModal').classList.add('open');setMode('login')}
+  $('btnAuth').addEventListener('click',openAuth);
+  $('authClose').addEventListener('click',function(){$('authModal').classList.remove('open')});
+  $('authModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+  $('tabLogin').addEventListener('click',function(){setMode('login')});
+  $('tabRegister').addEventListener('click',function(){setMode('register')});
+  $('authGo').addEventListener('click',function(){
+    var body={email:$('authEmail').value,password:$('authPass').value};
+    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value}
+    api('/api/'+mode,{method:'POST',body:JSON.stringify(body)})
+      .then(function(){$('authModal').classList.remove('open');toast(mode==='login'?'登录成功':'注册成功');loadMe()})
+      .catch(function(e){$('authErr').textContent=e.message;if(mode==='register')refreshCaptcha()});
+  });
+  $('btnLogout').addEventListener('click',function(){
+    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();renderAuth();toast('已退出')});
+  });
+  loadMe();
 })();
 </script>
 </body>

@@ -1,8 +1,7 @@
 {
   "name": "cyber-shepherd-site",
-  "version": "1.0.0",
   "private": true,
-  "scripts": {
-    "start": "npx --yes serve -l $PORT ."
-  }
+  "version": "1.0.0",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.js" }
 }
