@@ -98,6 +98,12 @@
   .submitbox p{color:var(--muted);font-size:14px;margin:6px 0 14px}
   .adminbox{border:2px solid var(--red);padding:22px;margin:34px 0}
   .pendingitem{border-bottom:1px dotted var(--line);padding:10px 0;font-size:14px}
+  .verifybar[hidden]{display:none}
+  .verifybar{border:1px solid var(--red);padding:12px 16px;margin-top:10px;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .verifybar input{background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:6px 10px;font-size:14px;font-family:inherit;width:130px;letter-spacing:.2em}
+  .verifybar .vmsg{color:var(--muted);flex:1 1 220px}
+  .linkbtn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
+  .linkbtn:hover{color:var(--red)}
   @media(max-width:560px){h1{font-size:34px}.sheet{padding:20px}}
 </style>
 </head>
@@ -112,13 +118,19 @@
 <p class="meta"><span>每条都核过官方条款，标了核验日期。过期标失效，不删。</span><span>最后更新：2026 年 12 月 21 日 · 共 20 条</span></p>
 
 <div class="userbar" id="userbar">
-  <span class="who" id="who">收藏、评论、投稿线索，先注册个账号。不发邮件，不用验证邮箱。</span>
+  <span class="who" id="who">收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。</span>
   <span>
     <button class="ubtn" id="btnFavFilter" type="button" hidden>只看我的收藏</button>
     <button class="ubtn" id="btnSubmit" type="button">投稿线索</button>
     <button class="ubtn solid" id="btnAuth" type="button">登录 / 注册</button>
     <button class="ubtn" id="btnLogout" type="button" hidden>退出</button>
   </span>
+</div>
+<div class="verifybar" id="verifyBar" hidden>
+  <span class="vmsg" id="verifyMsg">邮箱还没验证。6 位验证码已发到注册邮箱（15 分钟内有效），填完才能评论和投稿，收藏不受影响。</span>
+  <input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" aria-label="邮箱验证码">
+  <button class="ubtn solid" id="btnVerify" type="button">验证</button>
+  <button class="ubtn" id="btnResend" type="button">重发验证码</button>
 </div>
 <div class="stats" id="stats"></div>
 <div class="toolbar">
@@ -359,17 +371,19 @@
 <div class="modal" id="authModal">
   <div class="sheet">
     <h2 id="authTitle">登录</h2>
-    <p class="sub">邮箱加密码就行。不发验证邮件，密码忘了找不回，自己记牢。</p>
+    <p class="sub" id="authSub">注册后验证码发到邮箱，验证完才能评论和投稿。密码忘了可以用邮箱找回。</p>
     <div class="tabs">
       <button class="ubtn solid" id="tabLogin" type="button">登录</button>
       <button class="ubtn" id="tabRegister" type="button">注册</button>
     </div>
     <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email"></div>
-    <div class="field"><label>密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
+    <div class="field" id="passField"><label id="passLabel">密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
+    <div class="field" id="codeField" hidden><label>邮箱里的 6 位验证码</label><input id="authCode" inputmode="numeric" maxlength="6" placeholder="6 位数字"></div>
     <div class="field" id="capField" hidden><label>验证码：<span id="capQ"></span></label><input id="capA" inputmode="numeric" placeholder="填答案"></div>
     <p class="err" id="authErr"></p>
     <button class="ubtn solid" id="authGo" type="button">登录</button>
     <button class="ubtn" id="authClose" type="button">关掉</button>
+    <p style="margin-top:12px"><button class="linkbtn" id="btnForgot" type="button">忘记密码，用邮箱找回</button></p>
   </div>
 </div>
 
@@ -477,7 +491,7 @@
 </script>
 <script>
 (function(){
-  var user=null,favs=new Set(),mode='login',capId=null,subCapId=null,favOnly=false,apiOk=true;
+  var user=null,favs=new Set(),mode='login',capId=null,subCapId=null,favOnly=false,apiOk=true,mailConfigured=true,resendTimer=null;
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function api(path,opts){
@@ -490,14 +504,17 @@
 
   function renderAuth(){
     if(user){
-      $('who').textContent='已登录：'+user.email+(user.admin?'（管理员）':'');
+      $('who').textContent='已登录：'+user.email+(user.admin?'（管理员）':'')+(user.verified?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;
       $('submitBox').hidden=false;refreshSubCaptcha();loadMine();
       if(user.admin){$('adminBox').hidden=false;loadPending()}
+      $('verifyBar').hidden=!!user.verified;
+      if(!user.verified&&!mailConfigured)
+        $('verifyMsg').textContent='邮箱还没验证，但站长还没配好发信，验证码暂时发不出来。收藏能用，评论和投稿要等发信配好。';
     }else{
-      $('who').textContent=apiOk?'收藏、评论、投稿线索，先注册个账号。不发邮件，不用验证邮箱。':'用户功能还没开通，条目照常看。';
+      $('who').textContent=apiOk?'收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。':'用户功能还没开通，条目照常看。';
       $('btnAuth').hidden=!apiOk;$('btnLogout').hidden=true;$('btnFavFilter').hidden=true;
-      $('submitBox').hidden=true;$('adminBox').hidden=true;
+      $('submitBox').hidden=true;$('adminBox').hidden=true;$('verifyBar').hidden=true;
     }
     document.querySelectorAll('.favbtn').forEach(function(b){
       var on=favs.has(b.dataset.entry);
@@ -505,7 +522,7 @@
     });
   }
   function loadMe(){
-    return api('/api/me').then(function(r){user=r.user;favs=new Set(r.favorites||[]);renderAuth()})
+    return api('/api/me').then(function(r){user=r.user;mailConfigured=r.mailConfigured!==false;favs=new Set(r.favorites||[]);renderAuth()})
       .catch(function(){apiOk=false;renderAuth()});
   }
   function loadMine(){
@@ -585,12 +602,22 @@
   });
 
   function setMode(m){
-    mode=m;$('authTitle').textContent=m==='login'?'登录':'注册';
-    $('authGo').textContent=m==='login'?'登录':'注册';
+    mode=m;
+    var titles={login:'登录',register:'注册',forgot:'找回密码',reset:'设新密码'};
+    var gos={login:'登录',register:'注册',forgot:'发重置验证码',reset:'确认新密码'};
+    $('authTitle').textContent=titles[m];$('authGo').textContent=gos[m];
     $('tabLogin').classList.toggle('solid',m==='login');
     $('tabRegister').classList.toggle('solid',m==='register');
-    $('capField').hidden=m==='login';$('authErr').textContent='';
-    if(m==='register')refreshCaptcha();
+    $('passField').hidden=m==='forgot';
+    $('passLabel').textContent=m==='reset'?'新密码（至少 8 位）':'密码（至少 8 位）';
+    $('codeField').hidden=m!=='reset';
+    $('capField').hidden=!(m==='register'||m==='forgot');
+    $('btnForgot').hidden=m!=='login';
+    $('authSub').textContent=m==='forgot'?'填注册邮箱，重置验证码发过去，15 分钟内有效。'
+      :m==='reset'?'填邮箱里的 6 位验证码和新密码。'
+      :'注册后验证码发到邮箱，验证完才能评论和投稿。密码忘了可以用邮箱找回。';
+    $('authErr').textContent='';
+    if(m==='register'||m==='forgot')refreshCaptcha();
   }
   function openAuth(){$('authModal').classList.add('open');setMode('login')}
   $('btnAuth').addEventListener('click',openAuth);
@@ -598,12 +625,48 @@
   $('authModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
   $('tabLogin').addEventListener('click',function(){setMode('login')});
   $('tabRegister').addEventListener('click',function(){setMode('register')});
+  $('btnForgot').addEventListener('click',function(){setMode('forgot')});
   $('authGo').addEventListener('click',function(){
-    var body={email:$('authEmail').value,password:$('authPass').value};
+    var email=$('authEmail').value;
+    if(mode==='forgot'){
+      api('/api/password/forgot',{method:'POST',body:JSON.stringify({email:email,captchaId:capId,captchaAns:$('capA').value})})
+        .then(function(r){toast(r.message||'验证码已发');setMode('reset')})
+        .catch(function(e){$('authErr').textContent=e.message;refreshCaptcha()});
+      return;
+    }
+    if(mode==='reset'){
+      api('/api/password/reset',{method:'POST',body:JSON.stringify({email:email,code:$('authCode').value,newPassword:$('authPass').value})})
+        .then(function(){$('authModal').classList.remove('open');toast('密码已重置，已登录');loadMe()})
+        .catch(function(e){$('authErr').textContent=e.message});
+      return;
+    }
+    var body={email:email,password:$('authPass').value};
     if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value}
     api('/api/'+mode,{method:'POST',body:JSON.stringify(body)})
-      .then(function(){$('authModal').classList.remove('open');toast(mode==='login'?'登录成功':'注册成功');loadMe()})
+      .then(function(r){
+        $('authModal').classList.remove('open');
+        if(mode==='register')toast(r.warning||'注册成功，验证码已发到邮箱，填上方验证框');
+        else toast(r.verified?'登录成功':'登录成功，邮箱还没验证');
+        loadMe();
+      })
       .catch(function(e){$('authErr').textContent=e.message;if(mode==='register')refreshCaptcha()});
+  });
+  $('btnVerify').addEventListener('click',function(){
+    api('/api/verify',{method:'POST',body:JSON.stringify({code:$('verifyCode').value})})
+      .then(function(){toast('邮箱验证完成');loadMe()})
+      .catch(function(e){toast(e.message)});
+  });
+  $('btnResend').addEventListener('click',function(){
+    var btn=this;
+    api('/api/verify/resend',{method:'POST',body:'{}'})
+      .then(function(){
+        toast('验证码已重发，15 分钟内有效');
+        var left=60;btn.disabled=true;btn.textContent='重发（'+left+' 秒）';
+        clearInterval(resendTimer);
+        resendTimer=setInterval(function(){left--;if(left<=0){clearInterval(resendTimer);btn.disabled=false;btn.textContent='重发验证码'}
+          else btn.textContent='重发（'+left+' 秒）'},1000);
+      })
+      .catch(function(e){toast(e.message)});
   });
   $('btnLogout').addEventListener('click',function(){
     api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();renderAuth();toast('已退出')});
