@@ -1,12 +1,13 @@
 # 赛博牧羊人羊毛汇总站
 
-单 Node 服务（零依赖）：静态页 + 用户 API，SQLite 存数据。
+单 Node 服务（零依赖）：静态页 + API，SQLite 存数据。线上 https://cyber-shepherd.com
 
-- `index.html` 条目页（收藏/评论/投稿/邮箱验证前端内联）
-- `server.js` 后端：注册/登录（邮箱+密码，scrypt 哈希，会话 cookie）、邮箱验证（6 位验证码，哈希存储，15 分钟过期）、找回密码、收藏、评论（先审后显）、投稿（待审核）、管理员审核
-- 未验证账号（发信配好、验证强制时）：可收藏，不能评论/投稿（私人行为放行，公开/待审内容拦截防垃圾）
-- 环境变量：`PORT`（平台注入）、`DB_PATH`（数据库文件路径，线上指到卷，如 `/data/app.db`）、`ADMIN_EMAIL`（管理员邮箱，该账号登录后可见待审核区）、`NODE_ENV=production`（cookie 加 Secure）、`RESEND_API_KEY` + `MAIL_FROM`（发信，如 `赛博牧羊人 <noreply@你的域名>`）
-- 没配发信密钥时：非 production 验证码打服务端日志并强制验证（测试模式）；production 验证暂缓（2026-12-21 站长决定先不买域名、无验证上线）：注册/收藏/评论/投稿照常，评论投稿仍先审，密码忘了找不回。以后配好 `RESEND_API_KEY` + `MAIL_FROM` 验证自动恢复强制，此前未验证账号届时需补验证才能评论/投稿。
-- 发信走 Resend：需自有域名在 Resend 做 SPF/DKIM 验证（测试域名 onboarding@resend.dev 只能发给账号本人，不能给用户发验证信）
+- `index.html` 前端（条目列表/四层标签筛选/详情页/我的主页/后台管理，全部内联）
+- `server.js` 后端：条目数据库（永久 slug，详情页 `/deal/<slug>`）、注册/登录（昵称+邮箱+密码，scrypt 哈希）、邮箱验证、找回密码、收藏、评论（先审后显，可点赞/回复/删自己的）、投稿（待审核，通过计贡献榜，可转条目草稿署名）、站内动态（最新核验/即将截止/收藏提醒）、管理员后台（批量审核、条目新增/编辑/下线/删除二次确认、导出备份 JSON）
+- 条目种子：原 21 条写死在 server.js 的 SEED 里，首次启动导入数据库，之后以后台编辑为准，改 SEED 不影响已上线库。老收藏/评论的 e0-e20 编号启动时自动迁移到 slug。
+- 标签四层：状态（可领/即将截止自动算 7 天内/已失效/避坑）/ 类型 / 门槛 / 用法，层内多选为或、层间为且。
+- 未验证账号（发信配好、验证强制时）：可收藏，不能评论/投稿。
+- 环境变量：`PORT`、`DB_PATH`（线上 `/data/app.db`）、`ADMIN_EMAIL`、`NODE_ENV=production`、`RESEND_API_KEY` + `MAIL_FROM`（如 `赛博牧羊人 <noreply@cyber-shepherd.com>`）
+- 没配发信密钥时：非 production 验证码打服务端日志并强制验证；production 验证暂缓，注册/收藏/评论/投稿照常，密码忘了找不回。配好 `RESEND_API_KEY` + `MAIL_FROM` 后验证自动恢复强制。
 - 本地跑：`node server.js`，打开 http://localhost:3000
-- Railway：服务启动命令 `node server.js`，挂 Volume 到 `/data`，设 `DB_PATH=/data/app.db`
+- Railway：启动命令 `node server.js`，Volume 挂 `/data`，`DB_PATH=/data/app.db`

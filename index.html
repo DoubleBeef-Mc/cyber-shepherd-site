@@ -14,40 +14,52 @@
   header{border-bottom:4px solid var(--ink);padding:44px 0 20px;position:relative}
   .kicker{color:var(--red);font-size:13px;letter-spacing:.35em;margin-bottom:10px}
   h1{font-family:"Noto Serif SC","Songti SC",serif;font-size:46px;font-weight:900;line-height:1.15}
+  h1 a{color:inherit;text-decoration:none}
   .slogan{color:var(--muted);margin-top:12px;font-size:15px}
   .seal{position:absolute;right:0;top:44px;writing-mode:vertical-rl;background:var(--red);color:#fff;padding:12px 6px;font-family:"Noto Serif SC",serif;font-size:16px;letter-spacing:.45em}
   .meta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  .stats{display:flex;gap:0;border:1px solid var(--ink);margin:18px 0 4px;flex-wrap:wrap}
+  .stats{display:flex;border:1px solid var(--ink);margin:18px 0 4px;flex-wrap:wrap}
   .stats div{flex:1 1 20%;text-align:center;padding:10px 4px;border-left:1px dotted var(--line);min-width:76px}
   .stats div:first-child{border-left:none}
   .stats b{display:block;font-family:"Noto Serif SC",serif;font-size:24px;line-height:1.2}
   .stats span{font-size:12px;color:var(--muted);letter-spacing:.15em}
   .stats .hot b{color:var(--red)}
+  .board{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0 2px}
+  .board .col{flex:1 1 240px;border:1px solid var(--line);background:var(--card);padding:12px 16px}
+  .board h3{font-family:"Noto Serif SC",serif;font-size:15px;margin-bottom:6px}
+  .board li{list-style:none;font-size:13.5px;padding:3px 0;border-top:1px dotted var(--line)}
+  .board li:first-of-type{border-top:none}
+  .board a{color:var(--ink);text-underline-offset:3px}
+  .board .dim{color:var(--muted);font-size:12px}
   .toolbar{position:sticky;top:0;background:var(--paper);z-index:5;padding:14px 0 10px;border-bottom:1px solid var(--line)}
   .searchrow{display:flex;gap:8px;flex-wrap:wrap}
   .searchrow input[type=search]{flex:1 1 220px;background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 14px;font-size:15px;font-family:inherit;border-radius:0;outline:none}
-  .searchrow input[type=search]:focus{border-color:var(--red)}
   .searchrow select{background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 10px;font-size:14px;font-family:inherit;border-radius:0}
-  nav.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 0;align-items:center}
-  nav.filters .flabel{font-size:12px;color:var(--muted);letter-spacing:.2em;margin-right:2px}
-  nav.filters button{background:transparent;border:1px solid var(--ink);color:var(--ink);padding:5px 16px;font-size:13px;cursor:pointer;font-family:inherit;border-radius:999px}
+  nav.filters{display:flex;gap:6px;flex-wrap:wrap;padding:9px 0 0;align-items:center}
+  nav.filters .flabel{font-size:12px;color:var(--muted);letter-spacing:.2em;margin-right:2px;flex:0 0 34px}
+  nav.filters button{background:transparent;border:1px solid var(--ink);color:var(--ink);padding:3px 13px;font-size:13px;cursor:pointer;font-family:inherit;border-radius:999px}
   nav.filters button.on{background:var(--ink);color:var(--paper)}
   nav.filters button:hover{border-color:var(--red);color:var(--red)}
   nav.filters button.on:hover{color:var(--paper)}
   .resultline{font-size:13px;color:var(--muted);padding:10px 0 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   .resultline button{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
-  article{border-bottom:1px solid var(--line);padding:30px 0;scroll-margin-top:170px}
-  article:target{background:var(--card);outline:1px solid var(--line);padding-left:14px;padding-right:14px}
+  article{border-bottom:1px solid var(--line);padding:28px 0;scroll-margin-top:200px}
   article.expired{opacity:.55}
   article.expired h2{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
-  .tag{color:var(--red);font-size:12px;letter-spacing:.25em;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tag{color:var(--red);font-size:12px;letter-spacing:.12em;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .status{font-size:11px;padding:0 8px;letter-spacing:.15em;border:1px solid var(--ink);color:var(--ink)}
   .st-open{background:var(--ink);color:var(--paper)}
   .st-pitfall{background:var(--red);border-color:var(--red);color:#fff}
   .st-expired{background:var(--muted);border-color:var(--muted);color:#fff}
+  .chip{font-size:11.5px;padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--card);cursor:pointer;font-family:inherit;letter-spacing:0}
+  .chip:hover{border-color:var(--red);color:var(--red)}
+  .chip.gate{color:var(--ink)}
+  .chip.usage{border-style:dashed}
   .countdown{color:#fff;background:var(--red);font-size:11px;padding:0 8px;letter-spacing:.1em}
   .countdown.calm{background:transparent;color:var(--muted);border:1px solid var(--line)}
   h2{font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;font-weight:900;margin:8px 0;line-height:1.35}
+  h2 a{color:inherit;text-decoration:none}
+  h2 a:hover{color:var(--red)}
   .deck{font-size:15px;margin-bottom:14px}
   ul.facts{list-style:none;font-size:14px;background:var(--card);border:1px solid var(--line);padding:10px 16px}
   ul.facts li{padding:5px 0;border-top:1px dotted var(--line);display:flex;gap:4px}
@@ -61,27 +73,27 @@
   .copy:hover{border-color:var(--red);color:var(--red)}
   .empty{display:none;text-align:center;padding:60px 0;color:var(--muted);font-family:"Noto Serif SC",serif;font-size:18px}
   footer{padding-top:32px;font-size:13px;color:var(--muted);border-top:4px solid var(--ink);margin-top:10px}
-  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:8px 22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:8px 22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%)}
   #top{position:fixed;right:18px;bottom:24px;background:var(--paper);border:1px solid var(--ink);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:17px;display:none;z-index:9}
-  @media(max-width:560px){h1{font-size:34px}h2{font-size:22px}.seal{top:30px}.stats b{font-size:19px}.stats div{flex:1 1 30%}article{scroll-margin-top:230px}body{padding:0 14px 60px}}
-  @media print{.toolbar,#top,#toast,.copy{display:none!important}article{display:block!important}}
-
-  /* 用户功能 */
   .userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
   .userbar .who{color:var(--muted)}
   .ubtn{background:transparent;border:1px solid var(--ink);color:var(--ink);padding:4px 16px;font-size:13px;cursor:pointer;font-family:inherit;border-radius:999px}
   .ubtn:hover{border-color:var(--red);color:var(--red)}
   .ubtn.solid{background:var(--ink);color:var(--paper)}
   .ubtn.faved{background:var(--red);border-color:var(--red);color:#fff}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .comments{border-top:1px dotted var(--line);margin-top:12px;padding-top:10px}
+  .ubtn.danger{border-color:var(--red);color:var(--red)}
+  .ubtn.small{padding:1px 10px;font-size:12px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .comments{border-top:1px dotted var(--line);margin-top:14px;padding-top:10px}
   .comments h3{font-family:"Noto Serif SC",serif;font-size:15px;margin-bottom:6px}
-  .comment{font-size:14px;padding:6px 0;border-bottom:1px dotted var(--line)}
+  .comment{font-size:14px;padding:7px 0;border-bottom:1px dotted var(--line)}
+  .comment.reply{margin-left:26px;border-left:2px solid var(--line);padding-left:12px}
   .comment .cname{color:var(--red);font-weight:700}
   .comment .ctime{color:var(--muted);font-size:12px;margin-left:8px}
+  .comment .cops{margin-top:2px;display:flex;gap:12px}
   .cform{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .cform textarea,.field input,.field textarea{flex:1 1 240px;background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 12px;font-size:14px;font-family:inherit;border-radius:0;outline:none;width:100%}
+  .cform textarea,.field input,.field textarea,.field select{flex:1 1 240px;background:var(--card);border:1px solid var(--ink);color:var(--ink);padding:8px 12px;font-size:14px;font-family:inherit;border-radius:0;outline:none;width:100%}
   .modal{position:fixed;inset:0;background:rgba(26,23,20,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
   .modal.open{display:flex}
   .sheet{background:var(--paper);border:2px solid var(--ink);max-width:420px;width:100%;padding:26px;max-height:90vh;overflow:auto}
@@ -95,6 +107,7 @@
   .submitbox h2{font-family:"Noto Serif SC",serif;font-size:22px}
   .submitbox p{color:var(--muted);font-size:14px;margin:6px 0 14px}
   .adminbox{border:2px solid var(--red);padding:22px;margin:34px 0}
+  .adminbox h2{font-family:"Noto Serif SC",serif;font-size:22px}
   .pendingitem{border-bottom:1px dotted var(--line);padding:10px 0;font-size:14px}
   .verifybar[hidden]{display:none}
   .verifybar{border:1px solid var(--red);padding:12px 16px;margin-top:10px;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -102,22 +115,27 @@
   .verifybar .vmsg{color:var(--muted);flex:1 1 220px}
   .linkbtn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
   .linkbtn:hover{color:var(--red)}
-  @media(max-width:560px){h1{font-size:34px}.sheet{padding:20px}}
+  .viewhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:22px 0 6px}
+  .viewhead h2{margin:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:560px){h1{font-size:34px}h2{font-size:22px}.seal{top:30px}.stats b{font-size:19px}.stats div{flex:1 1 30%}body{padding:0 14px 60px}.sheet{padding:20px}.grid2{grid-template-columns:1fr}}
+  @media print{.toolbar,#top,#toast,.copy,.userbar,.board{display:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="kicker">AI 免费资源情报站</div>
-  <h1>赛博牧羊人</h1>
+  <h1><a href="/" id="homeLink">赛博牧羊人</a></h1>
   <p class="slogan">只发验过的羊毛，坑写在前面。</p>
   <div class="seal">牧羊人</div>
 </header>
-<p class="meta"><span>每条都核过官方条款，标了核验日期。过期标失效，不删。</span><span>最后更新：2026 年 12 月 22 日 · 共 21 条</span></p>
+<p class="meta"><span>每条都核过官方条款，标了核验日期。过期标失效，不删。</span><span id="metaLine">加载中…</span></p>
 
 <div class="userbar" id="userbar">
-  <span class="who" id="who">收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。</span>
+  <span class="who" id="who">收藏、评论、投稿线索，先注册个账号。</span>
   <span>
+    <button class="ubtn" id="btnProfile" type="button" hidden>我的主页</button>
     <button class="ubtn" id="btnFavFilter" type="button" hidden>只看我的收藏</button>
     <button class="ubtn" id="btnSubmit" type="button">投稿线索</button>
     <button class="ubtn solid" id="btnAuth" type="button">登录 / 注册</button>
@@ -125,245 +143,51 @@
   </span>
 </div>
 <div class="verifybar" id="verifyBar" hidden>
-  <span class="vmsg" id="verifyMsg">邮箱还没验证。6 位验证码已发到注册邮箱（15 分钟内有效），填完才能评论和投稿，收藏不受影响。</span>
+  <span class="vmsg">邮箱还没验证。6 位验证码已发到注册邮箱（15 分钟内有效），填完才能评论和投稿，收藏不受影响。</span>
   <input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" aria-label="邮箱验证码">
   <button class="ubtn solid" id="btnVerify" type="button">验证</button>
   <button class="ubtn" id="btnResend" type="button">重发验证码</button>
 </div>
-<div class="stats" id="stats"></div>
-<div class="toolbar">
-  <div class="searchrow">
-    <input type="search" id="q" placeholder="搜羊毛：试试 Token、GPU、免费机、绑卡…" aria-label="搜索条目">
-    <select id="sort" aria-label="排序方式">
-      <option value="default">默认排序</option>
-      <option value="deadline">截止最近优先</option>
-      <option value="verified">最新核验优先</option>
-    </select>
+
+<div id="homeView">
+  <div class="stats" id="stats"></div>
+  <div class="board" id="board" hidden>
+    <div class="col"><h3>站内动态 · 最新核验</h3><ul id="freshList"></ul></div>
+    <div class="col"><h3>即将截止</h3><ul id="soonList"></ul></div>
+    <div class="col"><h3>投稿贡献榜</h3><ul id="leaderList"></ul></div>
   </div>
-  <nav class="filters" id="catFilters"><span class="flabel">分类</span>
-    <button class="on" data-f="all">全部</button><button data-f="api">API 额度</button><button data-f="gpu">GPU 与训练</button><button data-f="host">服务器与部署</button>
-  </nav>
-  <nav class="filters" id="statusFilters"><span class="flabel">状态</span>
-    <button class="on" data-s="all">全部状态</button><button data-s="open">可领</button><button data-s="pitfall">避坑</button><button data-s="expired">已失效</button><button data-s="soon">7 天内截止</button>
-  </nav>
-  <p class="resultline"><span id="count"></span><button id="clear" type="button" hidden>清除筛选</button></p>
+  <div class="toolbar">
+    <div class="searchrow">
+      <input type="search" id="q" placeholder="搜羊毛：试试 Token、GPU、免费机、绑卡…" aria-label="搜索条目">
+      <select id="sort" aria-label="排序方式">
+        <option value="default">默认排序</option>
+        <option value="deadline">截止最近优先</option>
+        <option value="verified">最新核验优先</option>
+      </select>
+    </div>
+    <nav class="filters" id="fStatus"><span class="flabel">状态</span></nav>
+    <nav class="filters" id="fType"><span class="flabel">类型</span></nav>
+    <nav class="filters" id="fGate"><span class="flabel">门槛</span></nav>
+    <nav class="filters" id="fUsage"><span class="flabel">用法</span></nav>
+    <p class="resultline"><span id="count"></span><button id="clear" type="button" hidden>清除筛选</button></p>
+  </div>
+  <main id="list"><p class="empty" style="display:block">正在赶羊…</p></main>
+  <p class="empty" id="empty">这片草场没有你要的羊。<br>换个词，或者清除筛选看看。</p>
 </div>
-<main id="list">
-<article data-cat="api" data-status="open" data-deadline="2026-12-31" data-deadline-type="claim" data-verified="2026-12-17" data-idx="0" id="e0">
-  <div class="tag">限时 · API 额度<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>腾讯云 TokenHub：每个模型送 100 万 Token</h2>
-  <p class="deck">语言模型和多模态模型每个各送 100 万，领完能用一整年。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每模型 100 万 Token，分开算不能合并</span></li><li><b>门槛</b><span class="v">腾讯云账号，控制台模型广场领取</span></li><li><b>截止</b><span class="v">2026 年 12 月 31 日前领取，有效期一年</span></li></ul>
-  <p class="pit"><b>坑</b>　领取时官方文档写会冻结一部分账户余额，国内站金额以控制台提示为准。按量计费默认不开，别顺手开通。</p>
-  <p class="src">核验 2026-12-17，实测领取成功，额度领取后一年有效。官方：<a href="https://www.tencentcloud.com/document/product/1300/80423" target="_blank" rel="noopener">腾讯云文档</a>
-  <button class="copy" data-url="https://www.tencentcloud.com/document/product/1300/80423" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e0" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="2026-12-31" data-verified="2026-12-15" data-idx="1" id="e1">
-  <div class="tag">限时 · API 额度<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>七牛云 Conatus：每天 1 亿 Token</h2>
-  <p class="deck">实名就能用，每天刷新，用完就停、不扣钱。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每天 1 亿 Token，不结转</span></li><li><b>门槛</b><span class="v">实名认证，不用绑卡</span></li><li><b>截止</b><span class="v">2026 年 12 月 31 日</span></li></ul>
-  <p class="pit"><b>坑</b>　升到每天 10 亿要单笔充值满 100 元，别为升档充钱。融合模型内部构成官方没公开。</p>
-  <p class="src">核验 2026-12-15。官方：<a href="https://www.qiniu.com/ai/free-models/conatus-2026" target="_blank" rel="noopener">qiniu.com 活动页</a>
-  <button class="copy" data-url="https://www.qiniu.com/ai/free-models/conatus-2026" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e1" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="expired" data-deadline="2026-12-21" data-verified="2026-12-19" data-idx="2" id="e2">
-  <div class="tag">限时 · 编程工具<span class="status st-expired">已失效</span><span class="countdown" hidden></span></div>
-  <h2>智谱 ZCode：周末送 1 亿 GLM-5.4 Token</h2>
-  <p class="deck">Weekend Build 活动，两批合计每账号限领一次，只能在 ZCode 客户端里花。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">1 亿 GLM-5.4 Token，客户端内使用</span></li><li><b>门槛</b><span class="v">装 ZCode 应用内领取，提供方切 Start Plan</span></li><li><b>过期</b><span class="v">2026 年 12 月 21 日 09:00 清零</span></li></ul>
-  <p class="pit"><b>坑</b>　不是 API 额度，拿不到 Key 带走用。两批合计限领一次，领过就别再蹲第二批。过期作废，先想好拿它写什么。</p>
-  <p class="src">核验 2026-12-19，实测确认；规则据 ZCode 官方公告。官方：<a href="https://zcode.z.ai/cn" target="_blank" rel="noopener">zcode.z.ai</a>
-  <button class="copy" data-url="https://zcode.z.ai/cn" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e2" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-19" data-idx="3" id="e3">
-  <div class="tag">新人 · API 积分<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>蚂蚁 MaaS：注册最高 5000 积分</h2>
-  <p class="deck">邀请注册、免费版、支付宝 AI 福利社三处凑满 5000 积分。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">邀请 2000 + 免费版 1000 + AI 福利社 2000 积分</span></li><li><b>门槛</b><span class="v">注册账号；不用邀请链接少 2000</span></li><li><b>入口</b><span class="v">官网定价页选免费版再领 1000</span></li></ul>
-  <p class="pit"><b>坑</b>　默认 Key 删不掉，积分归零后可能转扣费。Key 千万别发给任何人，也别贴进截图。创建 Key 时选 TokenPlan 预付费。</p>
-  <p class="src">核验 2026-12-19，实测确认。官方：<a href="https://maas.antdigital.com/pricing" target="_blank" rel="noopener">maas.antdigital.com</a>
-  <button class="copy" data-url="https://maas.antdigital.com/pricing" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e3" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-19" data-idx="4" id="e4">
-  <div class="tag">免费上新 · 模型<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>freebuff：免费 DeepSeek，每天固定额度</h2>
-  <p class="deck">手机电脑都能打开用，每天给固定免费额度，带广告。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每天固定免费额度，刷新</span></li><li><b>门槛</b><span class="v">打开官网使用，不用绑卡</span></li><li><b>模型</b><span class="v">DeepSeek V4.1 Flash 1214（平台标注）</span></li></ul>
-  <p class="pit"><b>坑</b>　疑似量化版本，聪明程度打折，重要活儿别全押它。有广告，介意的人绕开。</p>
-  <p class="src">核验 2026-12-19，实测确认。官方：<a href="https://freebuff.com/" target="_blank" rel="noopener">freebuff.com</a>
-  <button class="copy" data-url="https://freebuff.com/" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e4" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-17" data-idx="5" id="e5">
-  <div class="tag">新人 · API 额度<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>七牛云新用户包：「最高 2000 万」实际多少</h2>
-  <p class="deck">控制台写最高可得 2000 万 Token，拆开看个人用户拿不到大头。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">注册 300 万；体验 2 款模型 +300 万；个人实名 +200 万；企业实名 +1200 万</span></li><li><b>门槛</b><span class="v">个人实名那 200 万要加企业微信领取</span></li><li><b>有效期</b><span class="v">官方首页未标注，以控制台资源包为准</span></li></ul>
-  <p class="pit"><b>坑</b>　2000 万里 1200 万要企业认证，个人拼满约 800 万。和 Conatus 每天 1 亿是两套独立额度，别混。</p>
-  <p class="src">核验 2026-12-17，控制台实测，注册 300 万到账。官方：<a href="https://www.qiniu.com" target="_blank" rel="noopener">qiniu.com</a>
-  <button class="copy" data-url="https://www.qiniu.com" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e5" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-17" data-idx="6" id="e6">
-  <div class="tag">新人 · API 额度<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>阿里云百炼：每个模型送 100 万 Token</h2>
-  <p class="deck">68 个模型各送 100 万，实名登录控制台自动开通，90 天有效。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每模型 100 万 Token，分开算不能合并</span></li><li><b>门槛</b><span class="v">实名认证，地域选华北 2（北京）</span></li><li><b>有效期</b><span class="v">开通起 90 天，到期作废；同一实名主体重注册领不到第二份</span></li></ul>
-  <p class="pit"><b>坑</b>　登录控制台就自动开通倒计时，没准备好别先进。「用完即停」默认关、逐个模型开关，开通后批量打开，防用完自动按量扣费。</p>
-  <p class="src">核验 2026-12-17，控制台实测：68 个模型有额度。官方：<a href="https://help.aliyun.com/zh/model-studio/new-free-quota" target="_blank" rel="noopener">阿里云帮助中心</a>
-  <button class="copy" data-url="https://help.aliyun.com/zh/model-studio/new-free-quota" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e6" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="gpu" data-status="open" data-deadline="" data-verified="2026-12-18" data-idx="7" id="e7">
-  <div class="tag">长期 · GPU<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>魔搭 Notebook + AMD 开发者积分</h2>
-  <p class="deck">魔搭给 36 小时 24G 显存 GPU，AMD 中国站积分能换 Radeon Cloud，两套分开算。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">魔搭 GPU 36 小时一次性；CPU 8 核 32G 长期</span></li><li><b>积分</b><span class="v">AMD 新会员 100 分，1 分换 1 小时，每天最多换 20 分</span></li><li><b>门槛</b><span class="v">魔搭绑阿里云中国站实名；AMD 开发者计划注册</span></li></ul>
-  <p class="pit"><b>坑</b>　魔搭 GPU 按开机时长烧，关浏览器不等于关机。AMD 积分不换不过期，换出的券有期限，没训练任务别提前换。</p>
-  <p class="src">核验 2026-12-18，实测确认 GPU 36 小时满额。官方：<a href="https://modelscope.cn/my/mynotebook" target="_blank" rel="noopener">modelscope.cn</a>
-  <button class="copy" data-url="https://modelscope.cn/my/mynotebook" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e7" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="gpu" data-status="open" data-deadline="" data-verified="2026-12-18" data-idx="8" id="e8">
-  <div class="tag">长期 · GPU<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>Kaggle：免费双卡 GPU，每周 30 小时</h2>
-  <p class="deck">两张 T4 显卡，每周 30 小时，够微调 7B 模型。另有 AI Models 每月 100 美元评测额度。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每周约 30 GPU 小时，单次最长 12 小时</span></li><li><b>门槛</b><span class="v">手机号验证，不用绑卡</span></li><li><b>规格</b><span class="v">2×T4 16GB；TPU 每周约 20 小时</span></li></ul>
-  <p class="pit"><b>坑</b>　T4 只支持 FP16 不支持 BF16，训练记得存检查点，12 小时到点就断。AI Models 额度只能在 Benchmarks 里用，不是通用 API。</p>
-  <p class="src">核验 2026-12-18，官方文档与额度页核验。官方：<a href="https://www.kaggle.com/docs/efficient-gpu-usage" target="_blank" rel="noopener">kaggle.com/docs</a>
-  <button class="copy" data-url="https://www.kaggle.com/docs/efficient-gpu-usage" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e8" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="gpu" data-status="open" data-deadline="" data-verified="2026-12-17" data-idx="9" id="e9">
-  <div class="tag">实测 · 训练<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>Freesolo Gym：一次免费模型训练</h2>
-  <p class="deck">把任务交给它的训练 agent，帮你训一个 Qwen 小模型，原价 75 美元一次。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每组织 1 次免费训练</span></li><li><b>门槛</b><span class="v">绑卡解锁免费次，自动充值默认关</span></li><li><b>规格</b><span class="v">Qwen 0.8B 到 9B 档</span></li></ul>
-  <p class="pit"><b>坑</b>　官方文档写有 60 美元启动金，控制台里没有领取入口，实测领不到。训完部署按 token 另收费。没有明确训练任务用不上。</p>
-  <p class="src">核验 2026-12-17，实测绑卡后免费次解锁，启动金未到账。官方：<a href="https://docs.freesolo.co/platform" target="_blank" rel="noopener">docs.freesolo.co</a>
-  <button class="copy" data-url="https://docs.freesolo.co/platform" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e9" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="gpu" data-status="pitfall" data-deadline="" data-verified="2026-12-17" data-idx="10" id="e10">
-  <div class="tag">避坑 · GPU<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
-  <h2>Modal：每月 30 美元算力，先卡在手机号</h2>
-  <p class="deck">官方每月送 30 美元计算额度能跑 GPU，但注册先过手机号验证这关。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每月 30 美元计算额度（官方定价）</span></li><li><b>门槛</b><span class="v">绑卡；手机号验证</span></li><li><b>实测</b><span class="v">国内 177 号段被判无效，验证码没发出来</span></li></ul>
-  <p class="pit"><b>坑</b>　没走到绑卡，国内卡过不过未知。真开成了先设 workspace budget 30、spend limit 0。模型 API 按 token 另收费，不在 30 美元额度内，别顺手试。</p>
-  <p class="src">核验 2026-12-17，实测注册卡在手机号验证。官方：<a href="https://modal.com/pricing" target="_blank" rel="noopener">modal.com/pricing</a>
-  <button class="copy" data-url="https://modal.com/pricing" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e10" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="host" data-status="open" data-deadline="" data-verified="2026-12-17" data-idx="11" id="e11">
-  <div class="tag">长期 · 部署<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>Railway：每月 5 美元跑小网站</h2>
-  <p class="deck">部署平台，跑自己的网站、机器人、定时任务。免卡，每月白给 5 美元用量。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每月 5 美元，不结转；新账号先 30 天试用 5 美元</span></li><li><b>门槛</b><span class="v">GitHub 登录，不用绑卡</span></li><li><b>规格</b><span class="v">1 项目 3 服务，每服务 1 核 0.5GB</span></li></ul>
-  <p class="pit"><b>坑</b>　普通服务没流量 5 到 10 分钟就睡，访客来了才醒。静态站走 CDN 不睡不吃额度，这个站就跑在它上面。</p>
-  <p class="src">核验 2026-12-17，实测注册部署。官方：<a href="https://railway.com/pricing" target="_blank" rel="noopener">railway.com/pricing</a>
-  <button class="copy" data-url="https://railway.com/pricing" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e11" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="host" data-status="open" data-deadline="" data-verified="2026-12-16" data-idx="12" id="e12">
-  <div class="tag">长期 · 云电脑<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>InstaBox：免费领一台云电脑</h2>
-  <p class="deck">4 核 8G 的 Linux 云电脑，浏览器打开就能用。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">1 台机器，20GB 硬盘，每月 100GB 流量</span></li><li><b>门槛</b><span class="v">Google 登录，不用绑卡</span></li><li><b>规格</b><span class="v">4 vCPU / 8 GiB</span></li></ul>
-  <p class="pit"><b>坑</b>　闲置 30 分钟暂停，单次最长跑 2 到 8 小时，不能一直开着。当临时工作台行，当服务器不行。</p>
-  <p class="src">核验 2026-12-16，实测开通。官方：<a href="https://instabox.sh/pricing" target="_blank" rel="noopener">instabox.sh/pricing</a>
-  <button class="copy" data-url="https://instabox.sh/pricing" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e12" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="host" data-status="pitfall" data-deadline="" data-verified="2026-12-18" data-idx="13" id="e13">
-  <div class="tag">避坑 · 免费主机<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
-  <h2>Altare：4G 常开免费机，国内连不上</h2>
-  <p class="deck">官方 Always Free 4G 内存 1.25 核 15G 硬盘，闲置不睡眠，听着很美。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">4GiB / 1.25 核 / 15GiB，1 台，不过期</span></li><li><b>门槛</b><span class="v">装手机 App 验证一机一号，启动前绑 Discord</span></li><li><b>实测</b><span class="v">新加坡机国内三网直连全超时，洛杉矶满规格无容量</span></li></ul>
-  <p class="pit"><b>坑</b>　连不上是节点 IP 段抽奖，换区重试是唯一合规办法。条款禁止在它上面跑代理。已有云电脑的人别折腾。</p>
-  <p class="src">核验 2026-12-18，官方条款 + 第三方实测对照，未实测领取。官方：<a href="https://altare.gg/en/pricing" target="_blank" rel="noopener">altare.gg/pricing</a>
-  <button class="copy" data-url="https://altare.gg/en/pricing" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e13" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="host" data-status="pitfall" data-deadline="" data-verified="2026-12-18" data-idx="14" id="e14">
-  <div class="tag">避坑 · 免费主机<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
-  <h2>weeny.cloud：免绑卡真 Linux，就是会睡</h2>
-  <p class="deck">先给 7 天 4GB，之后降免费档 1 核 1GB，带 root 和 SSH，数据持久。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">免费档 1 vCPU / 1GB，每月 50GB 出站</span></li><li><b>门槛</b><span class="v">免绑卡注册</span></li><li><b>规格</b><span class="v">给 HTTPS 地址，公开应用带小徽标</span></li></ul>
-  <p class="pit"><b>坑</b>　闲置 30 分钟就睡，访问才唤醒，定时任务和机器人保不住。常开和自定义域名要付费。放小网站行，当服务器不行。</p>
-  <p class="src">核验 2026-12-18，官方免费页与定价页，未实测领取。官方：<a href="https://weeny.cloud/free" target="_blank" rel="noopener">weeny.cloud/free</a>
-  <button class="copy" data-url="https://weeny.cloud/free" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e14" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="host" data-status="pitfall" data-deadline="" data-verified="2026-12-18" data-idx="15" id="e15">
-  <div class="tag">避坑 · 云服务器<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
-  <h2>谷歌云 e2-micro：永久免费，但公网 IP 照扣钱</h2>
-  <p class="deck">美国三区 1 台 e2-micro、30GB 标准盘，机器和盘免费。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">e2-micro 1GB，美国三区限定</span></li><li><b>门槛</b><span class="v">绑卡开结算账号，新号 90 天试用时钟</span></li><li><b>隐藏费</b><span class="v">公网 IPv4 每月约 3.65 美元，免费额度每月只包 1 小时</span></li></ul>
-  <p class="pit"><b>坑</b>　建机默认高级网络层和平衡盘都会悄悄扣钱，要手动改标准层和标准盘。试用结束不升级机器会停。单为这台 1GB 机器不值得，规格不如甲骨文免费档。</p>
-  <p class="src">核验 2026-12-18，官方免费层与网络定价，未实测开通。官方：<a href="https://cloud.google.com/free" target="_blank" rel="noopener">cloud.google.com/free</a>
-  <button class="copy" data-url="https://cloud.google.com/free" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e15" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="host" data-status="pitfall" data-deadline="2027-02-20" data-verified="2026-12-17" data-idx="16" id="e16">
-  <div class="tag">限时 · 存储<span class="status st-pitfall">避坑</span><span class="countdown" hidden></span></div>
-  <h2>115 周年空间：最高 205TB，新用户领不了</h2>
-  <p class="deck">注册年限每年 5TB 最高 90TB，付费支持最高 115TB，但新账号两边都要先开 VIP。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">年限空间每年 5TB 最高 90TB，付费支持空间最高 115TB</span></li><li><b>门槛</b><span class="v">2026 年 2 月 20 日前注册免费领，之后注册领取时须是 VIP</span></li><li><b>截止</b><span class="v">2027 年 2 月 20 日</span></li></ul>
-  <p class="pit"><b>坑</b>　新注册账号活动页直接写升级 VIP 才能领。绑手机号不支持虚拟号段，一个手机号只认首个账号。非 VIP 每月约 50GB 流量，空间再大也搬不动。</p>
-  <p class="src">核验 2026-12-17，新注册账号实测，活动页显示不满足领取条件。官方：<a href="https://115.com" target="_blank" rel="noopener">115.com</a>
-  <button class="copy" data-url="https://115.com" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e16" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-20" data-idx="17" id="e17">
-  <div class="tag">免费 · AI 助手<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>腾讯 Marvis：每天 1000 万 Token，系统级 AI 管家</h2>
-  <p class="deck">能管文件、浏览器和已装应用，和 WorkBuddy 同类，实测可用。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">每人每天 1000 万 Token，按账号算、多端共用（媒体与官方新闻口径）</span></li><li><b>门槛</b><span class="v">官网免费下载，QQ 或微信登录，无邀请码</span></li><li><b>规格</b><span class="v">Windows 建议 6 核 16GB 起，Mac 需 M1 以上</span></li></ul>
-  <p class="pit"><b>提醒</b>　额度只能在 Marvis 客户端内消耗，拿不到 API Key，接不了自己的项目。它要系统级权限，文件和浏览器登录态都归它管，日常号和发布号别混。效率模式走云端，文件内容会上传，敏感资料切本地模式。官方文档没写死长期免费，以后可能改基础配额加收费。</p>
-  <p class="src">核验 2026-12-20，实测试用；每日额度为媒体与官方新闻口径，官方文档未写死长期政策，以客户端显示为准。官方：<a href="https://marvis.qq.com" target="_blank" rel="noopener">marvis.qq.com</a>
-  <button class="copy" data-url="https://marvis.qq.com" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e17" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="2026-12-31" data-verified="2026-12-20" data-idx="18" id="e18">
-  <div class="tag">限时 · API 额度<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>微信小程序成长计划：10 亿混元 Token 加 10 万张生图</h2>
-  <p class="deck">数字很大，但只能在小程序里花。没有小程序项目的人，领了也花不出去。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">10 亿 Token + 10 万张生图，申请成功起 6 个月有效</span></li><li><b>门槛</b><span class="v">要有小程序账号，微信公众平台「行业能力 → 小程序成长计划」报名，一个小程序只能参加一次</span></li><li><b>截止</b><span class="v">2026 年 12 月 31 日前报名；6 个月时钟从申请算，月底再领更划算</span></li></ul>
-  <p class="pit"><b>坑</b>　只能从小程序基础库、云函数/云托管和 CloudBase 控制台调用，拿不到通用 API Key。官方文档写明 12 月 24 日起收紧调用来源治理，非允许来源不再扣免费额度，网上反代外用的路子基本堵死，别按反代预期领。还有账号绑定不可逆：小程序没绑腾讯云账号时报名会默认新建一个，领后不能换，已有腾讯云账号的先绑好再报名。</p>
-  <p class="src">核验 2026-12-20，官方文档核验，未实测领取。官方：<a href="https://docs.cloudbase.net/en/ai/ai-inspire-plan" target="_blank" rel="noopener">腾讯云开发 CloudBase 文档</a>
-  <button class="copy" data-url="https://docs.cloudbase.net/en/ai/ai-inspire-plan" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e18" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-21" data-idx="19" id="e19">
-  <div class="tag">新人礼 · AI 办公助手<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>商汤小浣熊：新人最高 10000 积分</h2>
-  <p class="deck">商汤的 AI 办公助手，做文档、PPT、数据分析，新人积分按步骤领。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">不付费最高 10000 积分：注册 3000 + 桌面端首登 3000 + 移动端首登 3000 + 7 日内活跃 3 天 1000，奖励积分 1 年有效</span></li><li><b>门槛</b><span class="v">必须通过已有用户的邀请链接完成首次注册，先自己注册就绑不上、领不到</span></li><li><b>免费版</b><span class="v">每日 300 积分，0 点重置不累计，仅标准模型</span></li></ul>
-  <p class="pit"><b>坑</b>　顺序不能错，邀请链接要在注册之前用。积分只能在小浣熊产品内消耗，拿不到通用 API。网上说的「2.5 亿 Token」是非官方估算，官方没公布积分换 Token 的换算，别按那个数字预期。和 WorkBuddy、Marvis 功能重叠，已有同类工具的人按需领。</p>
-  <p class="src">核验 2026-12-21，官方任务页核验，实测确认。官方：<a href="https://xiaohuanxiong.com/events/tasks" target="_blank" rel="noopener">xiaohuanxiong.com/events/tasks</a>
-  <button class="copy" data-url="https://xiaohuanxiong.com/events/tasks" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e19" type="button">复制本条链接</button></p>
-</article>
-<article data-cat="api" data-status="open" data-deadline="" data-verified="2026-12-22" data-idx="20" id="e20">
-  <div class="tag">免费 · 编程工具<span class="status st-open">可领</span><span class="countdown" hidden></span></div>
-  <h2>JetBrains Junie Lite：免费编码智能体，近乎不限量</h2>
-  <p class="deck">JetBrains 编码智能体 Junie 的免费档，在 IDE 里或命令行里帮你写代码，免绑卡。</p>
-  <ul class="facts"><li><b>额度</b><span class="v">官方不公布数字，正常使用「近乎不限量」，撞到模型容量上限直接停、不降级</span></li><li><b>门槛</b><span class="v">任一 JetBrains 账号（含免费账号）登录 Junie，首次请求自动开通，免绑卡、免报名</span></li><li><b>入口</b><span class="v">JetBrains Air（IDE 内）或 Junie CLI，CLI 里 /model 手选 Junie Lite</span></li></ul>
-  <p class="pit"><b>坑</b>　只能在 Junie 里用，拿不到 API Key 带走接自己的项目，AI Assistant 里也没有这档。有效期官方口径有冲突：现行文档写常驻免费、不过期，第三方转述曾写到 2026 年 12 月 31 日，官方站内没核到那句，12 月 31 日后我们复查。底层模型官方可不通知更换，别把工作流绑在具体模型上。和 WorkBuddy、Marvis 有重叠，只缺一个写代码的再装。</p>
-  <p class="src">核验 2026-12-22，官方文档核验。官方：<a href="https://junie.jetbrains.com/docs/junie-lite.html" target="_blank" rel="noopener">junie.jetbrains.com/docs/junie-lite</a>
-  <button class="copy" data-url="https://junie.jetbrains.com/docs/junie-lite.html" type="button">复制官网链接</button>
-  <button class="copy anchor" data-anchor="e20" type="button">复制本条链接</button></p>
-</article>
-<p class="empty" id="empty">这片草场没有你要的羊。<br>换个词，或者清除筛选看看。</p>
-</main>
+
+<div id="detailView" hidden>
+  <div class="viewhead"><button class="ubtn" id="btnBack" type="button">← 回列表</button></div>
+  <div id="detailBox"></div>
+</div>
+
+<div id="profileView" hidden>
+  <div class="viewhead"><h2>我的主页</h2><button class="ubtn" id="btnProfileBack" type="button">← 回列表</button></div>
+  <div id="profileBox"></div>
+</div>
+
 <section class="submitbox" id="submitBox" hidden>
   <h2>投稿一条羊毛线索</h2>
-  <p>看到没收录的免费额度，贴过来。核过官方条款才会上站，标题党数字会被拆穿，邀请码拉新不收。</p>
+  <p>看到没收录的免费额度，贴过来。核过官方条款才会上站，标题党数字会被拆穿，邀请码拉新不收。通过后记在你的贡献榜上。</p>
   <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="比如：某厂商新用户送多少额度"></div>
   <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
   <div class="field"><label>说明（额度、门槛、截止，知道多少写多少）</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
@@ -372,10 +196,52 @@
   <button class="ubtn solid" id="subSend" type="button">提交，等核验</button>
   <div id="myBox"></div>
 </section>
+
 <section class="adminbox" id="adminBox" hidden>
-  <h2 style="font-family:'Noto Serif SC',serif">待审核</h2>
+  <h2>站长后台</h2>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">待审核</h3>
+  <div class="actions">
+    <button class="ubtn small" id="batchApprove" type="button">勾选的批量通过</button>
+    <button class="ubtn small danger" id="batchReject" type="button">勾选的批量驳回</button>
+    <a class="ubtn small" href="/api/admin/export" style="text-decoration:none">导出备份 JSON</a>
+  </div>
   <div id="pendingList"></div>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">条目管理</h3>
+  <div class="actions"><button class="ubtn small solid" id="btnNewEntry" type="button">新增条目</button></div>
+  <div id="entryAdminList"></div>
+  <div id="entryEditor" hidden>
+    <h3 style="font-family:'Noto Serif SC',serif;margin-top:18px" id="editorTitle">编辑条目</h3>
+    <div class="grid2">
+      <div class="field"><label>slug（永久地址，建好别改）</label><input id="edSlug" placeholder="如 tokenhub"></div>
+      <div class="field"><label>状态</label><select id="edStatus"><option value="open">可领</option><option value="pitfall">避坑</option><option value="expired">已失效</option></select></div>
+    </div>
+    <div class="field"><label>标题</label><input id="edTitle" maxlength="120"></div>
+    <div class="field"><label>一句话说明</label><input id="edDeck" maxlength="300"></div>
+    <div class="field"><label>事实行（每行一条，格式：标签|内容）</label><textarea id="edFacts" rows="4"></textarea></div>
+    <div class="grid2">
+      <div class="field"><label>坑/提醒标签</label><input id="edPitLabel" maxlength="10" value="坑"></div>
+      <div class="field"><label>用法</label><input id="edUsage" placeholder="有API Key / 仅客户端内 / 网页直接用 / 需自己部署"></div>
+    </div>
+    <div class="field"><label>坑/提醒正文</label><textarea id="edPit" rows="3" maxlength="1000"></textarea></div>
+    <div class="field"><label>核验说明</label><input id="edSrc" maxlength="300"></div>
+    <div class="field"><label>官方链接</label><input id="edUrl" maxlength="500" placeholder="https://…"></div>
+    <div class="grid2">
+      <div class="field"><label>类型标签（逗号分隔）</label><input id="edTypes" placeholder="Token额度"></div>
+      <div class="field"><label>门槛标签（逗号分隔）</label><input id="edGates" placeholder="免绑卡,限时"></div>
+      <div class="field"><label>截止日期</label><input id="edDeadline" placeholder="2026-12-31，可空"></div>
+      <div class="field"><label>截止类型</label><select id="edDeadlineType"><option value="">到期失效</option><option value="claim">领取截止</option></select></div>
+      <div class="field"><label>核验日期</label><input id="edVerified" placeholder="2026-12-22"></div>
+      <div class="field"><label>排序（小在前）</label><input id="edSort" inputmode="numeric"></div>
+    </div>
+    <label style="font-size:14px"><input type="checkbox" id="edPublished" checked> 上线显示（取消勾选 = 下线）</label>
+    <p class="err" id="edErr"></p>
+    <div class="actions">
+      <button class="ubtn solid" id="edSave" type="button">保存条目</button>
+      <button class="ubtn" id="edCancel" type="button">取消</button>
+    </div>
+  </div>
 </section>
+
 <div class="modal" id="authModal">
   <div class="sheet">
     <h2 id="authTitle">登录</h2>
@@ -384,6 +250,7 @@
       <button class="ubtn solid" id="tabLogin" type="button">登录</button>
       <button class="ubtn" id="tabRegister" type="button">注册</button>
     </div>
+    <div class="field" id="nickField" hidden><label>昵称（评论区显示，可空）</label><input id="authNick" maxlength="20" placeholder="比如：赶羊的"></div>
     <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email"></div>
     <div class="field" id="passField"><label id="passLabel">密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
     <div class="field" id="codeField" hidden><label>邮箱里的 6 位验证码</label><input id="authCode" inputmode="numeric" maxlength="6" placeholder="6 位数字"></div>
@@ -404,195 +271,311 @@
 <button id="top" type="button" aria-label="回到顶部">↑</button>
 <script>
 (function(){
-  var list=document.getElementById('list'),arts=[].slice.call(list.querySelectorAll('article'));
-  var q=document.getElementById('q'),sortSel=document.getElementById('sort');
-  var cat='all',status='all',today=new Date();today.setHours(0,0,0,0);
-  arts.forEach(function(a){
-    var dl=a.dataset.deadline,chip=a.querySelector('.countdown');
-    a.dataset.expired='0';a.dataset.soon='0';
-    if(dl){
-      var days=Math.round((new Date(dl+'T00:00:00')-today)/86400000);
-      chip.hidden=false;
-      if(days<0){a.dataset.expired='1';a.classList.add('expired');chip.textContent=a.dataset.deadlineType==='claim'?'领取已截止':'已失效';
-        var st=a.querySelector('.status');st.textContent='已失效';st.className='status st-expired';}
-      else if(days===0){chip.textContent=a.dataset.deadlineType==='claim'?'今天截止领取':'今天截止';a.dataset.soon='1';}
-      else if(days<=7){chip.textContent=(a.dataset.deadlineType==='claim'?'领取还剩 ':'还剩 ')+days+' 天';a.dataset.soon='1';}
-      else{chip.textContent='截止 '+dl;chip.classList.add('calm');}
-    }
-  });
-  function n(f){return arts.filter(f).length}
-  document.getElementById('stats').innerHTML=
-    '<div><b>'+arts.length+'</b><span>全部条目</span></div>'+
-    '<div><b>'+n(function(a){return a.dataset.status==='open'&&a.dataset.expired==='0'})+'</b><span>现在可领</span></div>'+
-    '<div><b>'+n(function(a){return a.dataset.expired==='1'})+'</b><span>已失效</span></div>'+
-    '<div><b>'+n(function(a){return a.dataset.status==='pitfall'})+'</b><span>避坑条目</span></div>'+
-    '<div class="hot"><b>'+n(function(a){return a.dataset.soon==='1'})+'</b><span>7 天内截止</span></div>';
-  function statusOk(a){
-    if(status==='all')return true;
-    if(status==='expired')return a.dataset.expired==='1';
-    if(status==='soon')return a.dataset.soon==='1';
-    return a.dataset.status===status&&a.dataset.expired==='0';
-  }
-  function apply(){
-    var kw=q.value.trim().toLowerCase(),shown=0;
-    arts.forEach(function(a){
-      var ok=(cat==='all'||a.dataset.cat===cat)&&statusOk(a)&&(!kw||a.textContent.toLowerCase().indexOf(kw)>-1);
-      a.style.display=ok?'':'none';if(ok)shown++;
-    });
-    document.getElementById('empty').style.display=shown?'none':'block';
-    document.getElementById('count').textContent='显示 '+shown+' / '+arts.length+' 条';
-    document.getElementById('clear').hidden=!(kw||cat!=='all'||status!=='all');
-  }
-  function resort(){
-    var mode=sortSel.value,sorted=arts.slice();
-    sorted.sort(function(x,y){
-      var ex=x.dataset.expired==='1',ey=y.dataset.expired==='1';
-      if(ex!==ey)return ex?1:-1;
-      if(mode==='deadline'){
-        var dx=x.dataset.deadline||'9999',dy=y.dataset.deadline||'9999';
-        return dx<dy?-1:dx>dy?1:(+x.dataset.idx)-(+y.dataset.idx);
-      }
-      if(mode==='verified')return x.dataset.verified<y.dataset.verified?1:-1;
-      return (+x.dataset.idx)-(+y.dataset.idx);
-    });
-    sorted.forEach(function(a){list.appendChild(a)});
-    list.appendChild(document.getElementById('empty'));
-  }
-  function bind(id,attr,set){
-    document.querySelectorAll('#'+id+' button').forEach(function(b){
-      b.addEventListener('click',function(){
-        document.querySelectorAll('#'+id+' button').forEach(function(x){x.classList.remove('on')});
-        b.classList.add('on');set(b.dataset[attr]);apply();
-      });
-    });
-  }
-  bind('catFilters','f',function(v){cat=v});
-  bind('statusFilters','s',function(v){status=v});
-  q.addEventListener('input',apply);
-  sortSel.addEventListener('change',function(){resort();apply()});
-  document.getElementById('clear').addEventListener('click',function(){
-    q.value='';cat='all';status='all';
-    document.querySelectorAll('nav.filters button').forEach(function(b){
-      b.classList.toggle('on',b.dataset.f==='all'||b.dataset.s==='all');});
-    apply();
-  });
-  var toast=document.getElementById('toast'),timer;
-  function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(timer);
-    timer=setTimeout(function(){toast.classList.remove('show')},1800);}
-  document.querySelectorAll('.copy').forEach(function(b){
-    b.addEventListener('click',function(){
-      var text=b.dataset.url||(location.origin+location.pathname+'#'+b.dataset.anchor);
-      function done(){say('链接已复制')}
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){say(text)});}
-      else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
-        try{document.execCommand('copy');done();}catch(e){say(text);}t.remove();}
-    });
-  });
-  var topBtn=document.getElementById('top');
-  addEventListener('scroll',function(){topBtn.style.display=scrollY>600?'block':'none'});
-  topBtn.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
-  resort();apply();
-})();
-</script>
-<script>
-(function(){
-  var user=null,favs=new Set(),mode='login',capId=null,subCapId=null,favOnly=false,apiOk=true,mailConfigured=true,verifyEnforced=true,resendTimer=null;
   function $(id){return document.getElementById(id)}
-  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function api(path,opts){
     opts=opts||{};opts.headers={'Content-Type':'application/json'};
-    return fetch(path,opts).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'出错了');return j})});
+    return fetch(path,opts).then(function(r){
+      if(path==='/api/admin/export')return r;
+      return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'出错了');return j});
+    });
   }
-  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2200)}
+  var toastTimer=null;
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2400)}
+
+  var entries=[],user=null,favs=new Set(),apiOk=true,verifyEnforced=true,favOnly=false;
+  var sel={status:new Set(),type:new Set(),gate:new Set(),usage:new Set()};
+  var today=new Date();today.setHours(0,0,0,0);
+  function daysLeft(e){if(!e.deadline)return null;return Math.round((new Date(e.deadline+'T00:00:00')-today)/86400000)}
+  function isExpired(e){var d=daysLeft(e);return e.status==='expired'||(d!==null&&d<0)}
+  function isSoon(e){var d=daysLeft(e);return !isExpired(e)&&d!==null&&d>=0&&d<=7}
+  function statusOf(e){if(isExpired(e))return'expired';return e.status}
+  var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止'};
+
+  function countdownHtml(e){
+    var d=daysLeft(e);if(d===null)return'';
+    if(d<0)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取已截止':'已失效')+'</span>';
+    if(d===0)return'<span class="countdown">'+(e.deadlineType==='claim'?'今天截止领取':'今天截止')+'</span>';
+    if(d<=7)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取还剩 ':'还剩 ')+d+' 天</span>';
+    return'<span class="countdown calm">截止 '+esc(e.deadline)+'</span>';
+  }
+  function chipsHtml(e){
+    var h='';
+    e.types.forEach(function(t){h+='<button class="chip" data-chip="type:'+esc(t)+'" type="button">'+esc(t)+'</button>'});
+    e.gates.forEach(function(t){h+='<button class="chip gate" data-chip="gate:'+esc(t)+'" type="button">'+esc(t)+'</button>'});
+    if(e.usage)h+='<button class="chip usage" data-chip="usage:'+esc(e.usage)+'" type="button">'+esc(e.usage)+'</button>';
+    return h;
+  }
+  function entryHtml(e,detail){
+    var st=statusOf(e);
+    var h='<article class="'+(st==='expired'?'expired':'')+'" id="deal-'+esc(e.slug)+'">';
+    h+='<div class="tag"><span class="status st-'+st+'">'+STATUS_LABEL[st]+'</span>'+(isSoon(e)?'<span class="status" style="border-color:var(--red);color:var(--red)">即将截止</span>':'')+countdownHtml(e)+chipsHtml(e)+'</div>';
+    h+='<h2>'+(detail?esc(e.title):'<a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a>')+'</h2>';
+    if(e.deck)h+='<p class="deck">'+esc(e.deck)+'</p>';
+    if(e.facts&&e.facts.length)h+='<ul class="facts">'+e.facts.map(function(f){return'<li><b>'+esc(f[0])+'</b><span class="v">'+esc(f[1])+'</span></li>'}).join('')+'</ul>';
+    if(e.pit)h+='<p class="pit"><b>'+esc(e.pitLabel||'坑')+'</b>　'+esc(e.pit)+'</p>';
+    h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' 官方：<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.url.replace(/^https?:\/\//,''))+'</a>':'');
+    if(e.url)h+=' <button class="copy" data-copy="'+esc(e.url)+'" type="button">复制官网链接</button>';
+    h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
+    h+='<div class="actions"><button class="ubtn favbtn'+(favs.has(e.slug)?' faved':'')+'" data-fav="'+esc(e.slug)+'" type="button">'+(favs.has(e.slug)?'已收藏':'收藏')+'</button>';
+    if(!detail)h+='<a class="ubtn" style="text-decoration:none" href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">详情与评论</a>';
+    h+='</div>';
+    if(detail)h+='<div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
+      '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="说点实测情况，坑也可以。提交后审核显示。"></textarea>'+
+      '<button class="ubtn solid" id="csend" type="button">发表</button></div><p class="err" id="cerr"></p></div>';
+    return h+'</article>';
+  }
+  function bindEntryActions(root){
+    root.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+      var text=b.dataset.copy;
+      function done(){toast('链接已复制')}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){toast(text)});
+      else toast(text);
+    })});
+    root.querySelectorAll('[data-fav]').forEach(function(b){b.addEventListener('click',function(){
+      if(!user){openAuth();return}
+      api('/api/favorites',{method:'POST',body:JSON.stringify({entry:b.dataset.fav})}).then(function(r){
+        if(r.favorited)favs.add(b.dataset.fav);else favs.delete(b.dataset.fav);
+        toast(r.favorited?'已收藏':'已取消收藏');renderList();if(!$('detailView').hidden)renderDetail(currentSlug,false);
+      }).catch(function(e){toast(e.message)});
+    })});
+    root.querySelectorAll('[data-chip]').forEach(function(b){b.addEventListener('click',function(){
+      var p=b.dataset.chip.split(':');toggleFilter(p[0],p.slice(1).join(':'));
+      showView('home');window.scrollTo({top:0,behavior:'smooth'});
+    })});
+    root.querySelectorAll('[data-deal]').forEach(function(a){a.addEventListener('click',function(ev){
+      ev.preventDefault();history.pushState({},'', '/deal/'+a.dataset.deal);renderDetail(a.dataset.deal,true);
+    })});
+  }
+
+  // ---- 筛选 ----
+  function buildFilters(){
+    function fill(id,layer,values,labels){
+      var nav=$(id);nav.querySelectorAll('button').forEach(function(b){b.remove()});
+      values.forEach(function(v){
+        var b=document.createElement('button');b.type='button';b.textContent=(labels&&labels[v])||v;
+        b.className=sel[layer].has(v)?'on':'';
+        b.addEventListener('click',function(){toggleFilter(layer,v)});
+        nav.appendChild(b);
+      });
+    }
+    fill('fStatus','status',['open','soon','pitfall','expired'],STATUS_LABEL);
+    var types=[],gates=[],usages=[];
+    entries.forEach(function(e){
+      e.types.forEach(function(t){if(types.indexOf(t)<0)types.push(t)});
+      e.gates.forEach(function(t){if(gates.indexOf(t)<0)gates.push(t)});
+      if(e.usage&&usages.indexOf(e.usage)<0)usages.push(e.usage);
+    });
+    fill('fType','type',types);fill('fGate','gate',gates);fill('fUsage','usage',usages);
+  }
+  function toggleFilter(layer,v){
+    if(sel[layer].has(v))sel[layer].delete(v);else sel[layer].add(v);
+    buildFilters();renderList();
+  }
+  function match(e){
+    var kw=$('q').value.trim().toLowerCase();
+    if(favOnly&&!favs.has(e.slug))return false;
+    if(sel.status.size){
+      var ok=false;
+      sel.status.forEach(function(s){
+        if(s==='soon'&&isSoon(e))ok=true;
+        else if(s===statusOf(e))ok=true;
+      });
+      if(!ok)return false;
+    }
+    if(sel.type.size&&!e.types.some(function(t){return sel.type.has(t)}))return false;
+    if(sel.gate.size&&!e.gates.some(function(t){return sel.gate.has(t)}))return false;
+    if(sel.usage.size&&!sel.usage.has(e.usage))return false;
+    if(kw){
+      var hay=(e.title+' '+e.deck+' '+e.pit+' '+e.types.join(' ')+' '+e.gates.join(' ')+' '+e.usage+' '+e.facts.map(function(f){return f.join(' ')}).join(' ')).toLowerCase();
+      if(hay.indexOf(kw)<0)return false;
+    }
+    return true;
+  }
+  function renderList(){
+    var mode=$('sort').value;
+    var shown=entries.filter(match).sort(function(a,b){
+      var ea=isExpired(a),eb=isExpired(b);
+      if(ea!==eb)return ea?1:-1;
+      if(mode==='deadline'){var da=a.deadline||'9999',db=b.deadline||'9999';return da<db?-1:da>db?1:a.sort-b.sort}
+      if(mode==='verified')return (a.verified||'')<(b.verified||'')?1:-1;
+      return a.sort-b.sort;
+    });
+    $('list').innerHTML=shown.map(function(e){return entryHtml(e,false)}).join('');
+    bindEntryActions($('list'));
+    $('empty').style.display=shown.length?'none':'block';
+    $('count').textContent='显示 '+shown.length+' / '+entries.length+' 条';
+    var anyFilter=$('q').value.trim()||sel.status.size||sel.type.size||sel.gate.size||sel.usage.size||favOnly;
+    $('clear').hidden=!anyFilter;
+    var n=function(f){return entries.filter(f).length};
+    $('stats').innerHTML=
+      '<div><b>'+entries.length+'</b><span>全部条目</span></div>'+
+      '<div><b>'+n(function(e){return statusOf(e)==='open'})+'</b><span>现在可领</span></div>'+
+      '<div><b>'+n(function(e){return isExpired(e)})+'</b><span>已失效</span></div>'+
+      '<div><b>'+n(function(e){return statusOf(e)==='pitfall'})+'</b><span>避坑条目</span></div>'+
+      '<div class="hot"><b>'+n(isSoon)+'</b><span>7 天内截止</span></div>';
+    var latest=entries.map(function(e){return e.verified}).filter(Boolean).sort().pop()||'';
+    $('metaLine').textContent='最后核验：'+latest+' · 共 '+entries.length+' 条';
+  }
+  $('q').addEventListener('input',renderList);
+  $('sort').addEventListener('change',renderList);
+  $('clear').addEventListener('click',function(){
+    $('q').value='';sel={status:new Set(),type:new Set(),gate:new Set(),usage:new Set()};
+    favOnly=false;$('btnFavFilter').classList.remove('solid');$('btnFavFilter').textContent='只看我的收藏';
+    buildFilters();renderList();
+  });
+
+  // ---- 视图 ----
+  var currentSlug=null;
+  function showView(v){
+    $('homeView').hidden=v!=='home';
+    $('detailView').hidden=v!=='detail';
+    $('profileView').hidden=v!=='profile';
+  }
+  function renderDetail(slug,scroll){
+    var e=entries.filter(function(x){return x.slug===slug})[0];
+    if(!e){toast('这条不存在或已下线');showView('home');return}
+    currentSlug=slug;showView('detail');
+    document.title=e.title+' · 赛博牧羊人';
+    $('detailBox').innerHTML=entryHtml(e,true);
+    bindEntryActions($('detailBox'));
+    loadComments(slug);
+    $('csend').addEventListener('click',function(){postComment(slug,null)});
+    if(scroll)window.scrollTo(0,0);
+  }
+  $('btnBack').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home')});
+  $('homeLink').addEventListener('click',function(ev){ev.preventDefault();history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home')});
+  addEventListener('popstate',function(){route()});
+  function route(){
+    var m=location.pathname.match(/^\/deal\/([a-z0-9-]+)$/);
+    if(m&&entries.length)renderDetail(m[1],false);
+    else if(location.hash.indexOf('#e')===0){showView('home')} // 老锚点兼容：回列表
+    else showView('home');
+  }
+
+  // ---- 评论 ----
+  function commentHtml(c,slug){
+    var h='<div class="comment'+(c.parentId?' reply':'')+'" id="cmt-'+c.id+'"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+new Date(c.created).toLocaleDateString()+'</span><br>'+esc(c.body);
+    h+='<div class="cops"><button class="linkbtn" data-like="'+c.id+'" type="button">'+(c.liked?'♥':'♡')+' '+c.likes+'</button>';
+    if(!c.parentId)h+='<button class="linkbtn" data-reply="'+c.id+'" type="button">回复</button>';
+    if(c.mine||(user&&user.admin))h+='<button class="linkbtn" data-delc="'+c.id+'" type="button">删除</button>';
+    h+='</div><div class="replybox" hidden><div class="cform"><textarea rows="2" maxlength="500" placeholder="回复 '+esc(c.name)+'，审核后显示"></textarea><button class="ubtn solid" data-replysend="'+c.id+'" type="button">发表回复</button></div></div></div>';
+    return h;
+  }
+  function loadComments(slug){
+    api('/api/comments?entry='+encodeURIComponent(slug)).then(function(r){
+      var box=$('clist');if(!box)return;
+      if(!r.comments.length){box.innerHTML='<p style="color:var(--muted);font-size:14px">还没人评论。</p>';return}
+      var tops=r.comments.filter(function(c){return!c.parentId});
+      var replies=r.comments.filter(function(c){return c.parentId});
+      var h='';
+      tops.forEach(function(c){h+=commentHtml(c,slug);replies.filter(function(x){return x.parentId===c.id}).forEach(function(x){h+=commentHtml(x,slug)})});
+      replies.filter(function(x){return!tops.some(function(c){return c.id===x.parentId})}).forEach(function(x){h+=commentHtml(x,slug)});
+      box.innerHTML=h;
+      box.querySelectorAll('[data-like]').forEach(function(b){b.addEventListener('click',function(){
+        if(!user){openAuth();return}
+        api('/api/comments/like',{method:'POST',body:JSON.stringify({id:+b.dataset.like})}).then(function(){loadComments(slug)}).catch(function(e){toast(e.message)});
+      })});
+      box.querySelectorAll('[data-reply]').forEach(function(b){b.addEventListener('click',function(){
+        var rb=b.closest('.comment').querySelector('.replybox');rb.hidden=!rb.hidden;
+      })});
+      box.querySelectorAll('[data-replysend]').forEach(function(b){b.addEventListener('click',function(){
+        var ta=b.closest('.replybox').querySelector('textarea');
+        postComment(slug,+b.dataset.replysend,ta.value);
+      })});
+      box.querySelectorAll('[data-delc]').forEach(function(b){b.addEventListener('click',function(){
+        if(!confirm('删掉这条评论？'))return;
+        api('/api/comments',{method:'DELETE',body:JSON.stringify({id:+b.dataset.delc})}).then(function(){toast('已删除');loadComments(slug)}).catch(function(e){toast(e.message)});
+      })});
+    }).catch(function(){var box=$('clist');if(box)box.textContent='评论加载不了。'});
+  }
+  function postComment(slug,parentId,body){
+    if(!user){openAuth();return}
+    var text=body!==undefined?body:$('cbody').value;
+    api('/api/comments',{method:'POST',body:JSON.stringify({entry:slug,body:text,parentId:parentId||undefined})})
+      .then(function(r){if($('cbody'))$('cbody').value='';toast(r.status==='approved'?'已发表':'已提交，审核后显示');loadComments(slug)})
+      .catch(function(e){if($('cerr'))$('cerr').textContent=e.message;toast(e.message)});
+  }
+
+  // ---- 动态与贡献榜 ----
+  function loadBoard(){
+    Promise.all([api('/api/activity'),api('/api/leaderboard')]).then(function(rs){
+      var a=rs[0],lb=rs[1];
+      $('freshList').innerHTML=a.fresh.map(function(e){return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">核验 '+esc(e.verified)+'</span></li>'}).join('')||'<li class="dim">暂无</li>';
+      var soon=a.soon.slice();
+      $('soonList').innerHTML=(a.favSoon&&a.favSoon.length?'<li style="color:var(--red)">你收藏的要截止了：'+a.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
+        (soon.map(function(e){var d=daysLeft(e);return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">'+(d===0?'今天截止':'还剩 '+d+' 天')+'</span></li>'}).join('')||'<li class="dim">7 天内没有要截止的</li>');
+      $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+' <span class="dim">通过 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">还没有投稿通过，第一名等你。</li>';
+      $('board').hidden=false;
+      bindEntryActions($('board'));
+    }).catch(function(){});
+  }
+
+  // ---- 账号 ----
+  var mode='login',capId=null,subCapId=null,resendTimer=null;
   function refreshCaptcha(){return api('/api/captcha').then(function(c){capId=c.id;$('capQ').textContent=c.q;$('capA').value=''})}
   function refreshSubCaptcha(){return api('/api/captcha').then(function(c){subCapId=c.id;$('subCapQ').textContent=c.q;$('subCapA').value=''})}
-
   function renderAuth(){
     if(user){
-      $('who').textContent='已登录：'+user.email+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
-      $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;
+      $('who').textContent='已登录：'+user.nickname+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
+      $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       $('submitBox').hidden=false;refreshSubCaptcha();loadMine();
-      if(user.admin){$('adminBox').hidden=false;loadPending()}
+      if(user.admin){$('adminBox').hidden=false;loadPending();loadAdminEntries()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能还没开通，条目照常看。':(verifyEnforced?'收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。':'收藏、评论、投稿线索，先注册个账号。密码忘了暂时找不回，记好密码。');
-      $('btnAuth').hidden=!apiOk;$('btnLogout').hidden=true;$('btnFavFilter').hidden=true;
+      $('btnAuth').hidden=!apiOk;$('btnLogout').hidden=true;$('btnFavFilter').hidden=true;$('btnProfile').hidden=true;
       $('submitBox').hidden=true;$('adminBox').hidden=true;$('verifyBar').hidden=true;
     }
-    document.querySelectorAll('.favbtn').forEach(function(b){
-      var on=favs.has(b.dataset.entry);
-      b.classList.toggle('faved',on);b.textContent=on?'已收藏':'收藏';
-    });
+    renderList();loadBoard();
   }
   function loadMe(){
-    return api('/api/me').then(function(r){user=r.user;mailConfigured=r.mailConfigured!==false;verifyEnforced=r.verifyEnforced!==false;favs=new Set(r.favorites||[]);renderAuth()})
+    return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;favs=new Set(r.favorites||[]);renderAuth()})
       .catch(function(){apiOk=false;renderAuth()});
   }
+  function statusText(s){return{pending:'待核验',approved:'已通过',rejected:'未通过'}[s]||s}
   function loadMine(){
     api('/api/my').then(function(r){
       var h='';
       if(r.submissions.length)h+='<h3 style="margin-top:18px;font-family:\'Noto Serif SC\',serif">我的投稿</h3>'+r.submissions.map(function(s){
-        return '<div class="pendingitem">'+esc(s.title)+' · '+({pending:'待核验',approved:'已通过',rejected:'未通过'}[s.status]||s.status)+'</div>'}).join('');
+        return'<div class="pendingitem">'+esc(s.title)+' · '+statusText(s.status)+'</div>'}).join('');
       if(r.comments.length)h+='<h3 style="margin-top:18px;font-family:\'Noto Serif SC\',serif">我的评论</h3>'+r.comments.map(function(c){
-        return '<div class="pendingitem">'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join('');
+        return'<div class="pendingitem">'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join('');
       $('myBox').innerHTML=h;
     }).catch(function(){});
   }
-  function loadPending(){
-    api('/api/admin/pending').then(function(r){
-      var h='';
-      r.submissions.forEach(function(s){h+='<div class="pendingitem">投稿：<b>'+esc(s.title)+'</b> '+esc(s.email)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a><br>'+esc(s.note)+
-        '<div class="actions"><button class="ubtn" data-review="submission:'+s.id+':approved">通过</button><button class="ubtn" data-review="submission:'+s.id+':rejected">驳回</button></div></div>'});
-      r.comments.forEach(function(c){h+='<div class="pendingitem">评论（'+esc(c.entry_id)+'）：'+esc(c.body)+' · '+esc(c.email)+
-        '<div class="actions"><button class="ubtn" data-review="comment:'+c.id+':approved">通过</button><button class="ubtn" data-review="comment:'+c.id+':rejected">驳回</button></div></div>'});
-      $('pendingList').innerHTML=h||'<p>没有待审核的。</p>';
-      document.querySelectorAll('[data-review]').forEach(function(b){b.addEventListener('click',function(){
-        var p=b.dataset.review.split(':');
-        api('/api/admin/review',{method:'POST',body:JSON.stringify({kind:p[0],id:+p[1],decision:p[2]})}).then(function(){toast('已处理');loadPending()});
-      })});
-    }).catch(function(){});
+  // ---- 我的主页 ----
+  function renderProfile(){
+    if(!user){openAuth();return}
+    showView('profile');window.scrollTo(0,0);
+    $('profileBox').innerHTML='<p style="color:var(--muted)">加载中…</p>';
+    api('/api/my').then(function(r){
+      var h='<div class="board"><div class="col"><h3>'+esc(user.nickname)+'</h3><ul>'+
+        '<li>收藏 '+r.favorites.length+' 条</li><li>评论 '+r.comments.length+' 条</li>'+
+        '<li>投稿 '+r.submissions.length+' 条，通过 '+r.approvedSubmissions+' 条</li></ul>'+
+        '<div class="field" style="margin-top:10px"><label>改昵称</label><input id="nickInput" maxlength="20" value="'+esc(user.rawNickname||'')+'" placeholder="评论区显示的名字"></div>'+
+        '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button></div></div>';
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的收藏</h3>';
+      h+=r.favorites.length?r.favorites.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">还没收藏，看到顺眼的羊毛点收藏。</p>';
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的评论</h3>';
+      h+=r.comments.length?r.comments.map(function(c){return'<div class="pendingitem"><a href="/deal/'+esc(c.entry_id)+'" data-deal="'+esc(c.entry_id)+'">'+esc(c.entry_id)+'</a>：'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join(''):'<p style="color:var(--muted)">还没评论过。</p>';
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的投稿</h3>';
+      h+=r.submissions.length?r.submissions.map(function(s){return'<div class="pendingitem">'+esc(s.title)+' · '+statusText(s.status)+'<br><span style="color:var(--muted);font-size:12px">'+esc(s.url)+'</span></div>'}).join(''):'<p style="color:var(--muted)">还没投稿，看到新羊毛贴到下面投稿框。</p>';
+      $('profileBox').innerHTML=h;
+      bindEntryActions($('profileBox'));
+      $('nickSave').addEventListener('click',function(){
+        api('/api/me',{method:'PATCH',body:JSON.stringify({nickname:$('nickInput').value})}).then(function(rr){
+          user.nickname=rr.nickname;user.rawNickname=$('nickInput').value.trim();toast('昵称已保存');renderAuth();renderProfile();
+        }).catch(function(e){toast(e.message)});
+      });
+    }).catch(function(e){$('profileBox').innerHTML='<p class="err">'+esc(e.message)+'</p>'});
   }
-
-  // 每条加收藏 + 评论区
-  document.querySelectorAll('#list article').forEach(function(a){
-    var entry=a.id;
-    var box=document.createElement('div');
-    box.innerHTML='<div class="actions"><button class="ubtn favbtn" data-entry="'+entry+'" type="button">收藏</button>'+
-      '<button class="ubtn cmtbtn" type="button">评论</button></div>'+
-      '<div class="comments" hidden><h3>评论</h3><div class="clist">加载中…</div>'+
-      '<div class="cform"><textarea rows="2" maxlength="500" placeholder="说点实测情况，坑也可以。提交后审核显示。"></textarea>'+
-      '<button class="ubtn solid csend" type="button">发表</button></div></div>';
-    a.appendChild(box);
-    var cbox=box.querySelector('.comments'),clist=box.querySelector('.clist');
-    function loadComments(){
-      api('/api/comments?entry='+entry).then(function(r){
-        clist.innerHTML=r.comments.length?r.comments.map(function(c){
-          return '<div class="comment"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+new Date(c.created).toLocaleDateString()+'</span><br>'+esc(c.body)+'</div>'}).join('')
-          :'<p style="color:var(--muted);font-size:14px">还没人评论。</p>';
-      }).catch(function(){clist.textContent='评论加载不了。'});
-    }
-    box.querySelector('.cmtbtn').addEventListener('click',function(){cbox.hidden=!cbox.hidden;if(!cbox.hidden)loadComments()});
-    box.querySelector('.csend').addEventListener('click',function(){
-      if(!user){openAuth();return}
-      var ta=box.querySelector('textarea');
-      api('/api/comments',{method:'POST',body:JSON.stringify({entry:entry,body:ta.value})})
-        .then(function(r){ta.value='';toast(r.status==='approved'?'已发表':'已提交，审核后显示');loadComments();loadMine()})
-        .catch(function(e){toast(e.message)});
-    });
-    box.querySelector('.favbtn').addEventListener('click',function(){
-      if(!user){openAuth();return}
-      api('/api/favorites',{method:'POST',body:JSON.stringify({entry:entry})}).then(function(r){
-        if(r.favorited)favs.add(entry);else favs.delete(entry);renderAuth();toast(r.favorited?'已收藏':'已取消收藏');
-      }).catch(function(e){toast(e.message)});
-    });
-  });
-
+  $('btnProfile').addEventListener('click',renderProfile);
+  $('btnProfileBack').addEventListener('click',function(){showView('home')});
   $('btnFavFilter').addEventListener('click',function(){
     favOnly=!favOnly;this.classList.toggle('solid',favOnly);
     this.textContent=favOnly?'看全部条目':'只看我的收藏';
-    document.querySelectorAll('#list article').forEach(function(a){
-      a.style.display=(!favOnly||favs.has(a.id))?'':'none'});
-    if(!favOnly)$('q').dispatchEvent(new Event('input'));
+    showView('home');renderList();
   });
   $('btnSubmit').addEventListener('click',function(){
     if(!user){openAuth();return}
@@ -604,6 +587,108 @@
       .catch(function(e){$('subErr').textContent=e.message;refreshSubCaptcha()});
   });
 
+  // ---- 后台 ----
+  function loadPending(){
+    api('/api/admin/pending').then(function(r){
+      var h='';
+      r.submissions.forEach(function(s){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="submission" value="'+s.id+'"> 投稿：<b>'+esc(s.title)+'</b></label> '+esc(s.nickname||s.email)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a><br>'+esc(s.note)+
+        '<div class="actions"><button class="ubtn small" data-review="submission:'+s.id+':approved">通过</button><button class="ubtn small danger" data-review="submission:'+s.id+':rejected">驳回</button><button class="ubtn small solid" data-toentry="'+s.id+'">转条目草稿</button></div></div>'});
+      r.comments.forEach(function(c){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="comment" value="'+c.id+'"> 评论（'+esc(c.entry_id)+'）</label>：'+esc(c.body)+' · '+esc(c.nickname||c.email)+
+        '<div class="actions"><button class="ubtn small" data-review="comment:'+c.id+':approved">通过</button><button class="ubtn small danger" data-review="comment:'+c.id+':rejected">驳回</button></div></div>'});
+      $('pendingList').innerHTML=h||'<p>没有待审核的。</p>';
+      $('pendingList').querySelectorAll('[data-review]').forEach(function(b){b.addEventListener('click',function(){
+        var p=b.dataset.review.split(':');
+        api('/api/admin/review',{method:'POST',body:JSON.stringify({kind:p[0],id:+p[1],decision:p[2]})}).then(function(){toast('已处理');loadPending();loadBoard()});
+      })});
+      $('pendingList').querySelectorAll('[data-toentry]').forEach(function(b){b.addEventListener('click',function(){
+        var slug=prompt('新条目 slug（小写字母数字连字符，永久地址）：','');
+        if(slug===null)return;
+        api('/api/admin/submissions/'+b.dataset.toentry+'/to-entry',{method:'POST',body:JSON.stringify({slug:slug.trim()})})
+          .then(function(r){toast('已转草稿：'+r.entry.slug+'，去条目管理补全再上线');loadPending();loadAdminEntries()})
+          .catch(function(e){toast(e.message)});
+      })});
+    }).catch(function(){});
+  }
+  function batch(decision){
+    var byKind={comment:[],submission:[]};
+    document.querySelectorAll('.pendcheck:checked').forEach(function(c){byKind[c.dataset.kind].push(+c.value)});
+    var jobs=[];
+    ['comment','submission'].forEach(function(k){
+      if(byKind[k].length)jobs.push(api('/api/admin/review-batch',{method:'POST',body:JSON.stringify({kind:k,ids:byKind[k],decision:decision})}));
+    });
+    if(!jobs.length){toast('先勾选要处理的');return}
+    Promise.all(jobs).then(function(){toast('批量处理完成');loadPending();loadBoard()}).catch(function(e){toast(e.message)});
+  }
+  $('batchApprove').addEventListener('click',function(){batch('approved')});
+  $('batchReject').addEventListener('click',function(){batch('rejected')});
+
+  var adminEntries=[],editingSlug=null;
+  function loadAdminEntries(){
+    api('/api/admin/entries').then(function(r){
+      adminEntries=r.entries;
+      $('entryAdminList').innerHTML=adminEntries.map(function(e){
+        return'<div class="pendingitem"><b>'+esc(e.title)+'</b> <span style="color:var(--muted);font-size:12px">/'+esc(e.slug)+' · '+STATUS_LABEL[statusOf(e)]+(e.published?' · 已上线':' · 已下线')+'</span>'+
+        '<div class="actions"><button class="ubtn small" data-edit="'+esc(e.slug)+'">编辑</button>'+
+        '<button class="ubtn small" data-togglepub="'+esc(e.slug)+'">'+(e.published?'下线':'上线')+'</button>'+
+        '<button class="ubtn small danger" data-delentry="'+esc(e.slug)+'">删除</button></div></div>';
+      }).join('')||'<p>没有条目。</p>';
+      $('entryAdminList').querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){openEditor(b.dataset.edit)})});
+      $('entryAdminList').querySelectorAll('[data-togglepub]').forEach(function(b){b.addEventListener('click',function(){
+        var e=adminEntries.filter(function(x){return x.slug===b.dataset.togglepub})[0];
+        if(e.published&&!confirm('下线「'+e.title+'」？读者就看不到了，收藏评论保留。'))return;
+        api('/api/admin/entries/'+e.slug,{method:'PUT',body:JSON.stringify({published:!e.published})})
+          .then(function(){toast(e.published?'已下线':'已上线');loadAdminEntries();loadEntries()}).catch(function(err){toast(err.message)});
+      })});
+      $('entryAdminList').querySelectorAll('[data-delentry]').forEach(function(b){b.addEventListener('click',function(){
+        var e=adminEntries.filter(function(x){return x.slug===b.dataset.delentry})[0];
+        if(!confirm('删除条目「'+e.title+'」？这一步不可恢复。'))return;
+        if(!confirm('再确认一次：真的删？一般下线就够了。'))return;
+        api('/api/admin/entries/'+e.slug,{method:'DELETE',body:JSON.stringify({confirm:true})})
+          .then(function(){toast('已删除');loadAdminEntries();loadEntries()}).catch(function(err){toast(err.message)});
+      })});
+    }).catch(function(){});
+  }
+  function openEditor(slug){
+    editingSlug=slug||null;
+    var e=slug?adminEntries.filter(function(x){return x.slug===slug})[0]:null;
+    $('editorTitle').textContent=e?'编辑条目 /'+e.slug:'新增条目';
+    $('edSlug').value=e?e.slug:'';$('edSlug').disabled=!!e;
+    $('edTitle').value=e?e.title:'';$('edDeck').value=e?e.deck:'';
+    $('edFacts').value=e?e.facts.map(function(f){return f[0]+'|'+f[1]}).join('\n'):'';
+    $('edPitLabel').value=e?(e.pitLabel||'坑'):'坑';$('edPit').value=e?e.pit:'';
+    $('edSrc').value=e?e.src:'';$('edUrl').value=e?e.url:'';
+    $('edStatus').value=e?e.status:'open';$('edUsage').value=e?e.usage:'';
+    $('edTypes').value=e?e.types.join(','):'';$('edGates').value=e?e.gates.join(','):'';
+    $('edDeadline').value=e?e.deadline:'';$('edDeadlineType').value=e?(e.deadlineType||''):'';
+    $('edVerified').value=e?e.verified:new Date().toISOString().slice(0,10);
+    $('edSort').value=e?e.sort:(adminEntries.length?Math.max.apply(null,adminEntries.map(function(x){return x.sort}))+1:0);
+    $('edPublished').checked=e?e.published:true;
+    $('edErr').textContent='';$('entryEditor').hidden=false;
+    $('entryEditor').scrollIntoView({behavior:'smooth'});
+  }
+  $('btnNewEntry').addEventListener('click',function(){openEditor(null)});
+  $('edCancel').addEventListener('click',function(){$('entryEditor').hidden=true});
+  $('edSave').addEventListener('click',function(){
+    var facts=$('edFacts').value.split('\n').map(function(line){
+      var i=line.indexOf('|');if(i<0)return[line.trim(),''];
+      return[line.slice(0,i).trim(),line.slice(i+1).trim()];
+    }).filter(function(f){return f[0]||f[1]});
+    var body={
+      title:$('edTitle').value,deck:$('edDeck').value,facts:facts,
+      pitLabel:$('edPitLabel').value,pit:$('edPit').value,src:$('edSrc').value,url:$('edUrl').value,
+      status:$('edStatus').value,usage:$('edUsage').value,
+      types:$('edTypes').value.split(/[,，]/),gates:$('edGates').value.split(/[,，]/),
+      deadline:$('edDeadline').value.trim(),deadlineType:$('edDeadlineType').value,
+      verified:$('edVerified').value.trim(),sort:+$('edSort').value||0,published:$('edPublished').checked,
+    };
+    var req=editingSlug
+      ?api('/api/admin/entries/'+editingSlug,{method:'PUT',body:JSON.stringify(body)})
+      :api('/api/admin/entries',{method:'POST',body:JSON.stringify(Object.assign({slug:$('edSlug').value.trim()},body))});
+    req.then(function(){toast('条目已保存');$('entryEditor').hidden=true;loadAdminEntries();loadEntries()})
+      .catch(function(e){$('edErr').textContent=e.message});
+  });
+
+  // ---- 登录弹窗 ----
   function setMode(m){
     mode=m;
     var titles={login:'登录',register:'注册',forgot:'找回密码',reset:'设新密码'};
@@ -611,6 +696,7 @@
     $('authTitle').textContent=titles[m];$('authGo').textContent=gos[m];
     $('tabLogin').classList.toggle('solid',m==='login');
     $('tabRegister').classList.toggle('solid',m==='register');
+    $('nickField').hidden=m!=='register';
     $('passField').hidden=m==='forgot';
     $('passLabel').textContent=m==='reset'?'新密码（至少 8 位）':'密码（至少 8 位）';
     $('codeField').hidden=m!=='reset';
@@ -644,7 +730,7 @@
       return;
     }
     var body={email:email,password:$('authPass').value};
-    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value}
+    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value;body.nickname=$('authNick').value}
     api('/api/'+mode,{method:'POST',body:JSON.stringify(body)})
       .then(function(r){
         $('authModal').classList.remove('open');
@@ -656,25 +742,31 @@
   });
   $('btnVerify').addEventListener('click',function(){
     api('/api/verify',{method:'POST',body:JSON.stringify({code:$('verifyCode').value})})
-      .then(function(){toast('邮箱验证完成');loadMe()})
-      .catch(function(e){toast(e.message)});
+      .then(function(){toast('邮箱验证完成');loadMe()}).catch(function(e){toast(e.message)});
   });
   $('btnResend').addEventListener('click',function(){
     var btn=this;
-    api('/api/verify/resend',{method:'POST',body:'{}'})
-      .then(function(){
-        toast('验证码已重发，15 分钟内有效');
-        var left=60;btn.disabled=true;btn.textContent='重发（'+left+' 秒）';
-        clearInterval(resendTimer);
-        resendTimer=setInterval(function(){left--;if(left<=0){clearInterval(resendTimer);btn.disabled=false;btn.textContent='重发验证码'}
-          else btn.textContent='重发（'+left+' 秒）'},1000);
-      })
-      .catch(function(e){toast(e.message)});
+    api('/api/verify/resend',{method:'POST',body:'{}'}).then(function(){
+      toast('验证码已重发，15 分钟内有效');
+      var left=60;btn.disabled=true;btn.textContent='重发（'+left+' 秒）';
+      clearInterval(resendTimer);
+      resendTimer=setInterval(function(){left--;if(left<=0){clearInterval(resendTimer);btn.disabled=false;btn.textContent='重发验证码'}else btn.textContent='重发（'+left+' 秒）'},1000);
+    }).catch(function(e){toast(e.message)});
   });
   $('btnLogout').addEventListener('click',function(){
-    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();renderAuth();toast('已退出')});
+    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();favOnly=false;showView('home');renderAuth();toast('已退出')});
   });
-  loadMe();
+  addEventListener('scroll',function(){$('top').style.display=scrollY>600?'block':'none'});
+  $('top').addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
+
+  function loadEntries(){
+    return api('/api/entries').then(function(r){
+      entries=r.entries;buildFilters();renderList();route();
+    }).catch(function(){
+      $('list').innerHTML='<p class="empty" style="display:block">条目加载不了，刷新试试。</p>';
+    });
+  }
+  loadEntries().then(loadMe);
 })();
 </script>
 </body>
