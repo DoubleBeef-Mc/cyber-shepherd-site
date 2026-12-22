@@ -198,6 +198,20 @@
   .comment{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line2);color:#d8d3c6}
   .comment.reply{margin-left:26px;border-left:2px solid rgba(53,224,212,.3);padding-left:14px}
   .comment .cname{color:var(--gold2);font-weight:700}
+  .lvl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--cyan);
+    border:1px solid rgba(53,224,212,.45);background:rgba(53,224,212,.07);border-radius:999px;padding:1px 8px;margin-left:7px;vertical-align:1px}
+  .lvl.lv4,.lvl.lv5{color:var(--gold2);border-color:rgba(201,168,106,.55);background:rgba(201,168,106,.08)}
+  .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .badge{border:1px solid rgba(201,168,106,.55);background:rgba(201,168,106,.07);border-radius:14px;padding:12px 16px;min-width:104px}
+  .badge b{display:block;font-family:var(--serif);font-size:16px;color:var(--gold2);letter-spacing:.08em}
+  .badge span{font-size:12px;color:var(--muted)}
+  .badge.off{border-color:var(--line);background:transparent;opacity:.45}
+  .badge.off b{color:#aeb6c4}
+  .pointslog li{display:flex;justify-content:space-between;gap:16px}
+  .pointslog .plus{color:var(--green);font-family:var(--mono)}
+  .pointslog .minus{color:var(--orange2);font-family:var(--mono)}
+  .dimnote{font-size:12px;color:var(--faint);margin-top:8px}
+  .prio{color:var(--amber);font-weight:700;font-size:12px;border:1px solid rgba(255,180,84,.5);border-radius:999px;padding:1px 9px;margin-left:6px}
   .comment .ctime{color:var(--faint);font-size:12px;margin-left:8px;font-family:var(--mono)}
   .comment .cops{margin-top:3px;display:flex;gap:14px}
   .cform{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:flex-start}
@@ -372,7 +386,7 @@
 
 <section class="submitbox" id="submitBox" hidden>
   <h2>投稿线索</h2>
-  <p>贴官方链接，核验后上站。</p>
+  <p>贴官方链接，核验后上站，上线 +50 分。</p>
   <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="标题"></div>
   <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
   <div class="field"><label>说明</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
@@ -484,6 +498,7 @@
   function fmtDate(s){if(!s)return'';var p=String(s).split('-');if(p.length!==3)return s;var y=+p[0];return (y===today.getFullYear()?'':y+'年')+(+p[1])+'月'+(+p[2])+'日'}
   function statusOf(e){if(isExpired(e))return'expired';if(isClaimClosed(e))return'claimclosed';return e.status}
   var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止',claimclosed:'领取已截止'};
+  function lvlHtml(st){return st?'<span class="lvl lv'+st.level+'">Lv'+st.level+' '+esc(st.levelName||st.name)+'</span>':''}
   // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
   var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署'],
     gate:['免绑卡','需绑卡','需实名','需邀请','新人专属','限时'],
@@ -524,7 +539,7 @@
       :'<button class="linkbtn" data-report="'+esc(e.slug)+'" type="button">举报失效</button>';
     h+='</div>';
     if(detail)h+='<div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
-      '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="写评论，审核后显示"></textarea>'+
+      '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="写评论"></textarea>'+
       '<button class="ubtn solid" id="csend" type="button">发表</button></div><p class="err" id="cerr"></p></div>';
     return h+'</article>';
   }
@@ -552,7 +567,8 @@
           x.classList.toggle('claimed',r.claimed);x.textContent=r.claimed?'领过了 ✓':'我领了';
         });
         document.querySelectorAll('[data-claimcount="'+slug+'"]').forEach(function(x){x.textContent=r.count+' 人领过'});
-        toast(r.claimed?'打卡成功，'+r.count+' 人领过这条':'已取消打卡');
+        if(r.standing&&user)user.standing=r.standing;
+        toast(r.claimed?('打卡成功'+(r.awarded?'，+2 分':'')+'，'+r.count+' 人领过这条'):'已取消打卡');
       }).catch(function(e){toast(e.message)});
     })});
     root.querySelectorAll('[data-report]').forEach(function(b){b.addEventListener('click',function(){
@@ -698,11 +714,11 @@
 
   // ---- 评论 ----
   function commentHtml(c,slug){
-    var h='<div class="comment'+(c.parentId?' reply':'')+'" id="cmt-'+c.id+'"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+fmtDate(new Date(c.created).toISOString().slice(0,10))+'</span><br>'+esc(c.body);
+    var h='<div class="comment'+(c.parentId?' reply':'')+'" id="cmt-'+c.id+'"><span class="cname">'+esc(c.name)+'</span>'+lvlHtml(c.standing)+'<span class="ctime">'+fmtDate(new Date(c.created).toISOString().slice(0,10))+'</span><br>'+esc(c.body);
     h+='<div class="cops"><button class="linkbtn" data-like="'+c.id+'" type="button">'+(c.liked?'♥':'♡')+' '+c.likes+'</button>';
     if(!c.parentId)h+='<button class="linkbtn" data-reply="'+c.id+'" type="button">回复</button>';
     if(c.mine||(user&&user.admin))h+='<button class="linkbtn" data-delc="'+c.id+'" type="button">删除</button>';
-    h+='</div><div class="replybox" hidden><div class="cform"><textarea rows="2" maxlength="500" placeholder="回复 '+esc(c.name)+'，审核后显示"></textarea><button class="ubtn solid" data-replysend="'+c.id+'" type="button">发表回复</button></div></div></div>';
+    h+='</div><div class="replybox" hidden><div class="cform"><textarea rows="2" maxlength="500" placeholder="回复 '+esc(c.name)+'"></textarea><button class="ubtn solid" data-replysend="'+c.id+'" type="button">发表回复</button></div></div></div>';
     return h;
   }
   function loadComments(slug){
@@ -748,7 +764,7 @@
       var soon=a.soon.slice();
       $('soonList').innerHTML=(a.favSoon&&a.favSoon.length?'<li style="color:var(--red)">你收藏的要截止了：'+a.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
         (soon.map(function(e){var d=daysLeft(e);return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">'+(d===0?'今天截止':'还剩 '+d+' 天')+'</span></li>'}).join('')||'<li class="dim">7 天内没有要截止的</li>');
-      $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+' <span class="dim">通过 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">暂无</li>';
+      $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+lvlHtml(l)+' <span class="dim">'+l.points+' 分 · 投稿 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">暂无</li>';
       $('board').hidden=false;
       bindEntryActions($('board'));
     }).catch(function(){});
@@ -760,7 +776,7 @@
   function refreshSubCaptcha(){return api('/api/captcha').then(function(c){subCapId=c.id;$('subCapQ').textContent=c.q;$('subCapA').value=''})}
   function renderAuth(){
     if(user){
-      $('who').textContent='已登录：'+user.nickname+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
+      $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       refreshSubCaptcha();loadMine();
       if(user.admin){loadPending();loadAdminEntries();loadReports();loadImports()}
@@ -795,11 +811,21 @@
     showView('profile');window.scrollTo(0,0);
     $('profileBox').innerHTML='<p style="color:var(--muted)">加载中…</p>';
     api('/api/my').then(function(r){
-      var h='<div class="board"><div class="col"><h3>'+esc(user.nickname)+'</h3><ul>'+
+      var st=r.standing||user.standing;
+      if(st)user.standing=st;
+      var h='<div class="board"><div class="col"><h3>'+esc(user.nickname)+lvlHtml(st)+'</h3><ul>'+
+        (st?'<li>积分 '+st.points+(st.next?'，距 Lv'+st.next.level+' '+esc(st.next.name)+' 还差 '+st.next.need+' 分':'，已满级')+'</li>':'')+
         '<li>收藏 '+r.favorites.length+' 条</li><li>领取打卡 '+(r.claims?r.claims.length:0)+' 条</li><li>评论 '+r.comments.length+' 条</li>'+
-        '<li>投稿 '+r.submissions.length+' 条，通过 '+r.approvedSubmissions+' 条</li></ul>'+
+        '<li>投稿 '+r.submissions.length+' 条，上线 '+r.approvedSubmissions+' 条</li></ul>'+
+        '<p class="dimnote">投稿上线 +50 · 举报确认 +20 · 打卡 +2 · 评论获赞 +1 · 每日登录 +1。积分上线前的不追溯。</p>'+
         '<div class="field" style="margin-top:10px"><label>改昵称</label><input id="nickInput" maxlength="20" value="'+esc(user.rawNickname||'')+'" placeholder="评论区显示的名字"></div>'+
         '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button></div></div>';
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">徽章</h3><div class="badges">'+
+        (r.badges||[]).map(function(b){return'<div class="badge'+(b.earned?'':' off')+'"><b>'+esc(b.name)+'</b><span>'+esc(b.cond)+(b.earned?'':' · '+b.cur+'/'+b.goal)+'</span></div>'}).join('')+'</div>';
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">积分明细</h3>';
+      h+=(r.pointsLog&&r.pointsLog.length)?'<div class="board"><div class="col"><ul class="pointslog">'+r.pointsLog.map(function(x){
+        return'<li><span>'+esc(x.label||x.reason)+' <span class="dim">'+fmtDate(new Date(x.created).toISOString().slice(0,10))+'</span></span><span class="'+(x.delta>0?'plus':'minus')+'">'+(x.delta>0?'+':'')+x.delta+'</span></li>'}).join('')+'</ul></div></div>'
+        :'<p style="color:var(--muted)">暂无积分。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的收藏</h3>';
       h+=r.favorites.length?r.favorites.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">暂无收藏。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的领取打卡</h3>';
@@ -886,9 +912,9 @@
   function loadPending(){
     api('/api/admin/pending').then(function(r){
       var h='';
-      r.submissions.forEach(function(s){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="submission" value="'+s.id+'"> 投稿：<b>'+esc(s.title)+'</b></label> '+esc(s.nickname||s.email)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a><br>'+esc(s.note)+
+      r.submissions.forEach(function(s){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="submission" value="'+s.id+'"> 投稿：<b>'+esc(s.title)+'</b></label>'+(s.priority?'<span class="prio">优先审</span>':'')+' '+esc(s.nickname||s.email)+lvlHtml(s.standing)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a><br>'+esc(s.note)+
         '<div class="actions"><button class="ubtn small" data-review="submission:'+s.id+':approved">通过</button><button class="ubtn small danger" data-review="submission:'+s.id+':rejected">驳回</button><button class="ubtn small solid" data-toentry="'+s.id+'">转条目草稿</button></div></div>'});
-      r.comments.forEach(function(c){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="comment" value="'+c.id+'"> 评论（'+esc(entryTitle(c.entry_id))+'）</label>：'+esc(c.body)+' · '+esc(c.nickname||c.email)+
+      r.comments.forEach(function(c){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="comment" value="'+c.id+'"> 评论（'+esc(entryTitle(c.entry_id))+'）</label>：'+esc(c.body)+' · '+esc(c.nickname||c.email)+lvlHtml(c.standing)+
         '<div class="actions"><button class="ubtn small" data-review="comment:'+c.id+':approved">通过</button><button class="ubtn small danger" data-review="comment:'+c.id+':rejected">驳回</button></div></div>'});
       $('pendingList').innerHTML=h||'<p>没有待审核的。</p>';
       $('pendingList').querySelectorAll('[data-review]').forEach(function(b){b.addEventListener('click',function(){
