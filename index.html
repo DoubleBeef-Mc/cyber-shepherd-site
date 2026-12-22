@@ -222,6 +222,9 @@
   <h2>站长后台</h2>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">失效举报</h3>
   <div id="reportList"></div>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">扫描进站待审</h3>
+  <p style="font-size:13px;color:var(--muted)">每日扫描核验后自动导入的条目，先预览，可编辑，确认无误再通过上线；驳回的不上线。</p>
+  <div id="importList"></div>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">待审核</h3>
   <div class="actions">
     <button class="ubtn small" id="batchApprove" type="button">勾选的批量通过</button>
@@ -574,7 +577,7 @@
       $('who').textContent='已登录：'+user.nickname+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       $('submitBox').hidden=false;refreshSubCaptcha();loadMine();
-      if(user.admin){$('adminBox').hidden=false;loadPending();loadAdminEntries();loadReports()}
+      if(user.admin){$('adminBox').hidden=false;loadPending();loadAdminEntries();loadReports();loadImports()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能还没开通，条目照常看。':(verifyEnforced?'收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。':'收藏、评论、投稿线索，先注册个账号。密码忘了暂时找不回，记好密码。');
@@ -665,6 +668,30 @@
       })});
     }).catch(function(){});
   }
+  function loadImports(){
+    api('/api/admin/pending').then(function(r){
+      var list=r.importEntries||[];
+      $('importList').innerHTML=list.length?list.map(function(e){
+        var tags=[STATUS_LABEL[statusOf(e)]].concat(e.types||[],e.gates||[],e.usage?[e.usage]:[]).join(' · ');
+        var facts=(e.facts||[]).map(function(f){return esc(f[0])+'：'+esc(f[1])}).join('<br>');
+        return'<div class="pendingitem"><b>'+esc(e.title)+'</b> <span style="color:var(--muted);font-size:12px">/'+esc(e.slug)+(e.deadline?' · 截止 '+esc(e.deadline):'')+' · 核验 '+esc(e.verified||'')+'</span>'+
+        '<br>'+esc(e.deck)+(facts?'<br>'+facts:'')+(e.pit?'<br>'+esc(e.pitLabel||'坑')+'：'+esc(e.pit):'')+
+        '<br><span style="font-size:13px;color:var(--muted)">'+esc(tags)+'</span>'+
+        '<br><a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.url)+'</a>'+
+        '<div class="actions"><button class="ubtn small" data-importedit="'+esc(e.slug)+'">编辑</button>'+
+        '<button class="ubtn small solid" data-importreview="approve:'+esc(e.slug)+'">通过上线</button>'+
+        '<button class="ubtn small danger" data-importreview="reject:'+esc(e.slug)+'">驳回</button></div></div>';
+      }).join(''):'<p>没有待审的扫描条目。</p>';
+      $('importList').querySelectorAll('[data-importedit]').forEach(function(b){b.addEventListener('click',function(){openEditor(b.dataset.importedit)})});
+      $('importList').querySelectorAll('[data-importreview]').forEach(function(b){b.addEventListener('click',function(){
+        var pp=b.dataset.importreview.split(':');
+        if(pp[0]==='reject'&&!confirm('驳回这条？不会上线，记录保留在条目管理里标「已驳回」。'))return;
+        api('/api/admin/import-entries/'+pp[1]+'/'+pp[0],{method:'POST',body:'{}'})
+          .then(function(){toast(pp[0]==='approve'?'已通过上线':'已驳回，不上线');loadImports();loadAdminEntries();loadEntries()})
+          .catch(function(e){toast(e.message)});
+      })});
+    }).catch(function(){});
+  }
   function loadPending(){
     api('/api/admin/pending').then(function(r){
       var h='';
@@ -704,7 +731,7 @@
     api('/api/admin/entries').then(function(r){
       adminEntries=r.entries;
       $('entryAdminList').innerHTML=adminEntries.map(function(e){
-        return'<div class="pendingitem"><b>'+esc(e.title)+'</b> <span style="color:var(--muted);font-size:12px">/'+esc(e.slug)+' · '+STATUS_LABEL[statusOf(e)]+(e.published?' · 已上线':' · 已下线')+'</span>'+
+        return'<div class="pendingitem"><b>'+esc(e.title)+'</b> <span style="color:var(--muted);font-size:12px">/'+esc(e.slug)+' · '+STATUS_LABEL[statusOf(e)]+(e.reviewState==='pending'?' · 待审':e.reviewState==='rejected'?' · 已驳回':e.published?' · 已上线':' · 已下线')+'</span>'+
         '<div class="actions"><button class="ubtn small" data-edit="'+esc(e.slug)+'">编辑</button>'+
         '<button class="ubtn small" data-togglepub="'+esc(e.slug)+'">'+(e.published?'下线':'上线')+'</button>'+
         '<button class="ubtn small danger" data-delentry="'+esc(e.slug)+'">删除</button></div></div>';
@@ -761,7 +788,7 @@
     var req=editingSlug
       ?api('/api/admin/entries/'+editingSlug,{method:'PUT',body:JSON.stringify(body)})
       :api('/api/admin/entries',{method:'POST',body:JSON.stringify(Object.assign({slug:$('edSlug').value.trim()},body))});
-    req.then(function(){toast('条目已保存');$('entryEditor').hidden=true;loadAdminEntries();loadEntries()})
+    req.then(function(){toast('条目已保存');$('entryEditor').hidden=true;loadAdminEntries();loadEntries();loadImports()})
       .catch(function(e){$('edErr').textContent=e.message});
   });
 

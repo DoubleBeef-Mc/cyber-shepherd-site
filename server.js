@@ -1,7 +1,8 @@
 // 赛博牧羊人汇总站后端：零依赖 Node 服务
 // 静态页 + API（条目/标签/注册/邮箱验证/收藏/评论点赞回复/投稿/后台管理/贡献榜/站内动态
 // /领取打卡/失效举报/RSS/sitemap/OG/PWA），SQLite 存数据。
-// 环境变量：PORT、DB_PATH（卷路径，如 /data/app.db）、ADMIN_EMAIL、RESEND_API_KEY + MAIL_FROM。
+// 环境变量：PORT、DB_PATH（卷路径，如 /data/app.db）、ADMIN_EMAIL、RESEND_API_KEY + MAIL_FROM、
+// IMPORT_TOKEN（每日扫描导入接口的 Bearer 密钥，未配置时接口禁用返回 503）。
 // 没配发信密钥时：非 production 打日志走测试模式并强制验证；production 验证暂缓，
 // 配好 RESEND_API_KEY + MAIL_FROM 后验证自动恢复强制。
 const http = require('http');
@@ -17,6 +18,7 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const MAIL_FROM = process.env.MAIL_FROM || '';
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 const IS_PROD = process.env.NODE_ENV === 'production';
+const IMPORT_TOKEN = process.env.IMPORT_TOKEN || '';
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://cyber-shepherd.com').replace(/\/$/, '');
 const MAIL_CONFIGURED = !!(RESEND_API_KEY && MAIL_FROM);
 const VERIFY_ENFORCED = MAIL_CONFIGURED || !IS_PROD;
@@ -44,6 +46,8 @@ ensureCol('users', 'verified', 'ALTER TABLE users ADD COLUMN verified INTEGER NO
 if (!hadVerified) db.exec('UPDATE users SET verified=1'); // 迁移前账号视为已验证，不追溯锁人
 ensureCol('users', 'nickname', "ALTER TABLE users ADD COLUMN nickname TEXT NOT NULL DEFAULT ''");
 ensureCol('comments', 'parent_id', 'ALTER TABLE comments ADD COLUMN parent_id INTEGER');
+ensureCol('entries', 'review_state', "ALTER TABLE entries ADD COLUMN review_state TEXT NOT NULL DEFAULT ''");
+ensureCol('entries', 'import_source', "ALTER TABLE entries ADD COLUMN import_source TEXT NOT NULL DEFAULT ''");
 
 // ---- 条目种子（原写死 HTML 的 21 条，首次启动导入数据库，之后以后台编辑为准）----
 const SEED = [{"slug": "tokenhub", "title": "腾讯云 TokenHub：每个模型送 100 万 Token", "deck": "语言模型和多模态模型每个各送 100 万，领完能用一整年。", "facts": [["额度", "每模型 100 万 Token，分开算不能合并"], ["门槛", "腾讯云账号，控制台模型广场领取"], ["截止", "2026 年 12 月 31 日前领取，有效期一年"]], "pit": "领取时官方文档写会冻结一部分账户余额，国内站金额以控制台提示为准。按量计费默认不开，别顺手开通。", "pitLabel": "坑", "src": "核验 2026-12-17，实测领取成功，额度领取后一年有效。官方：腾讯云文档", "url": "https://www.tencentcloud.com/document/product/1300/80423", "status": "open", "deadline": "2026-12-31", "deadlineType": "claim", "verified": "2026-12-17", "types": ["Token额度"], "gates": ["限时", "需余额冻结"], "usage": "有API Key", "sort": 0}, {"slug": "qiniu-conatus", "title": "七牛云 Conatus：每天 1 亿 Token", "deck": "实名就能用，每天刷新，用完就停、不扣钱。", "facts": [["额度", "每天 1 亿 Token，不结转"], ["门槛", "实名认证，不用绑卡"], ["截止", "2026 年 12 月 31 日"]], "pit": "升到每天 10 亿要单笔充值满 100 元，别为升档充钱。融合模型内部构成官方没公开。", "pitLabel": "坑", "src": "核验 2026-12-15。官方：qiniu.com 活动页", "url": "https://www.qiniu.com/ai/free-models/conatus-2026", "status": "open", "deadline": "2026-12-31", "deadlineType": "", "verified": "2026-12-15", "types": ["Token额度"], "gates": ["需实名", "免绑卡", "限时"], "usage": "有API Key", "sort": 1}, {"slug": "zcode", "title": "智谱 ZCode：周末送 1 亿 GLM-5.4 Token", "deck": "Weekend Build 活动，两批合计每账号限领一次，只能在 ZCode 客户端里花。", "facts": [["额度", "1 亿 GLM-5.4 Token，客户端内使用"], ["门槛", "装 ZCode 应用内领取，提供方切 Start Plan"], ["过期", "2026 年 12 月 21 日 09:00 清零"]], "pit": "不是 API 额度，拿不到 Key 带走用。两批合计限领一次，领过就别再蹲第二批。过期作废，先想好拿它写什么。", "pitLabel": "坑", "src": "核验 2026-12-19，实测确认；规则据 ZCode 官方公告。官方：zcode.z.ai", "url": "https://zcode.z.ai/cn", "status": "expired", "deadline": "2026-12-21", "deadlineType": "", "verified": "2026-12-19", "types": ["编程工具"], "gates": ["限时"], "usage": "仅客户端内", "sort": 2}, {"slug": "ant-maas", "title": "蚂蚁 MaaS：注册最高 5000 积分", "deck": "邀请注册、免费版、支付宝 AI 福利社三处凑满 5000 积分。", "facts": [["额度", "邀请 2000 + 免费版 1000 + AI 福利社 2000 积分"], ["门槛", "注册账号；不用邀请链接少 2000"], ["入口", "官网定价页选免费版再领 1000"]], "pit": "默认 Key 删不掉，积分归零后可能转扣费。Key 千万别发给任何人，也别贴进截图。创建 Key 时选 TokenPlan 预付费。", "pitLabel": "坑", "src": "核验 2026-12-19，实测确认。官方：maas.antdigital.com", "url": "https://maas.antdigital.com/pricing", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-19", "types": ["Token额度"], "gates": ["需邀请", "新人专属", "免绑卡"], "usage": "有API Key", "sort": 3}, {"slug": "freebuff", "title": "freebuff：免费 DeepSeek，每天固定额度", "deck": "手机电脑都能打开用，每天给固定免费额度，带广告。", "facts": [["额度", "每天固定免费额度，刷新"], ["门槛", "打开官网使用，不用绑卡"], ["模型", "DeepSeek V4.1 Flash 1214（平台标注）"]], "pit": "疑似量化版本，聪明程度打折，重要活儿别全押它。有广告，介意的人绕开。", "pitLabel": "坑", "src": "核验 2026-12-19，实测确认。官方：freebuff.com", "url": "https://freebuff.com/", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-19", "types": ["Token额度"], "gates": ["免绑卡"], "usage": "网页直接用", "sort": 4}, {"slug": "qiniu-newuser", "title": "七牛云新用户包：「最高 2000 万」实际多少", "deck": "控制台写最高可得 2000 万 Token，拆开看个人用户拿不到大头。", "facts": [["额度", "注册 300 万；体验 2 款模型 +300 万；个人实名 +200 万；企业实名 +1200 万"], ["门槛", "个人实名那 200 万要加企业微信领取"], ["有效期", "官方首页未标注，以控制台资源包为准"]], "pit": "2000 万里 1200 万要企业认证，个人拼满约 800 万。和 Conatus 每天 1 亿是两套独立额度，别混。", "pitLabel": "坑", "src": "核验 2026-12-17，控制台实测，注册 300 万到账。官方：qiniu.com", "url": "https://www.qiniu.com", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-17", "types": ["Token额度"], "gates": ["新人专属", "需实名"], "usage": "有API Key", "sort": 5}, {"slug": "bailian", "title": "阿里云百炼：每个模型送 100 万 Token", "deck": "68 个模型各送 100 万，实名登录控制台自动开通，90 天有效。", "facts": [["额度", "每模型 100 万 Token，分开算不能合并"], ["门槛", "实名认证，地域选华北 2（北京）"], ["有效期", "开通起 90 天，到期作废；同一实名主体重注册领不到第二份"]], "pit": "登录控制台就自动开通倒计时，没准备好别先进。「用完即停」默认关、逐个模型开关，开通后批量打开，防用完自动按量扣费。", "pitLabel": "坑", "src": "核验 2026-12-17，控制台实测：68 个模型有额度。官方：阿里云帮助中心", "url": "https://help.aliyun.com/zh/model-studio/new-free-quota", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-17", "types": ["Token额度"], "gates": ["需实名", "新人专属", "免绑卡"], "usage": "有API Key", "sort": 6}, {"slug": "modelscope-amd", "title": "魔搭 Notebook + AMD 开发者积分", "deck": "魔搭给 36 小时 24G 显存 GPU，AMD 中国站积分能换 Radeon Cloud，两套分开算。", "facts": [["额度", "魔搭 GPU 36 小时一次性；CPU 8 核 32G 长期"], ["积分", "AMD 新会员 100 分，1 分换 1 小时，每天最多换 20 分"], ["门槛", "魔搭绑阿里云中国站实名；AMD 开发者计划注册"]], "pit": "魔搭 GPU 按开机时长烧，关浏览器不等于关机。AMD 积分不换不过期，换出的券有期限，没训练任务别提前换。", "pitLabel": "坑", "src": "核验 2026-12-18，实测确认 GPU 36 小时满额。官方：modelscope.cn", "url": "https://modelscope.cn/my/mynotebook", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-18", "types": ["GPU算力"], "gates": ["需实名"], "usage": "网页直接用", "sort": 7}, {"slug": "kaggle", "title": "Kaggle：免费双卡 GPU，每周 30 小时", "deck": "两张 T4 显卡，每周 30 小时，够微调 7B 模型。另有 AI Models 每月 100 美元评测额度。", "facts": [["额度", "每周约 30 GPU 小时，单次最长 12 小时"], ["门槛", "手机号验证，不用绑卡"], ["规格", "2×T4 16GB；TPU 每周约 20 小时"]], "pit": "T4 只支持 FP16 不支持 BF16，训练记得存检查点，12 小时到点就断。AI Models 额度只能在 Benchmarks 里用，不是通用 API。", "pitLabel": "坑", "src": "核验 2026-12-18，官方文档与额度页核验。官方：kaggle.com/docs", "url": "https://www.kaggle.com/docs/efficient-gpu-usage", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-18", "types": ["GPU算力", "模型训练"], "gates": ["需手机号", "免绑卡"], "usage": "网页直接用", "sort": 8}, {"slug": "freesolo", "title": "Freesolo Gym：一次免费模型训练", "deck": "把任务交给它的训练 agent，帮你训一个 Qwen 小模型，原价 75 美元一次。", "facts": [["额度", "每组织 1 次免费训练"], ["门槛", "绑卡解锁免费次，自动充值默认关"], ["规格", "Qwen 0.8B 到 9B 档"]], "pit": "官方文档写有 60 美元启动金，控制台里没有领取入口，实测领不到。训完部署按 token 另收费。没有明确训练任务用不上。", "pitLabel": "坑", "src": "核验 2026-12-17，实测绑卡后免费次解锁，启动金未到账。官方：docs.freesolo.co", "url": "https://docs.freesolo.co/platform", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-17", "types": ["模型训练"], "gates": ["需绑卡"], "usage": "网页直接用", "sort": 9}, {"slug": "modal", "title": "Modal：每月 30 美元算力，先卡在手机号", "deck": "官方每月送 30 美元计算额度能跑 GPU，但注册先过手机号验证这关。", "facts": [["额度", "每月 30 美元计算额度（官方定价）"], ["门槛", "绑卡；手机号验证"], ["实测", "国内 177 号段被判无效，验证码没发出来"]], "pit": "没走到绑卡，国内卡过不过未知。真开成了先设 workspace budget 30、spend limit 0。模型 API 按 token 另收费，不在 30 美元额度内，别顺手试。", "pitLabel": "坑", "src": "核验 2026-12-17，实测注册卡在手机号验证。官方：modal.com/pricing", "url": "https://modal.com/pricing", "status": "pitfall", "deadline": "", "deadlineType": "", "verified": "2026-12-17", "types": ["GPU算力"], "gates": ["需绑卡", "需手机号"], "usage": "需自己部署", "sort": 10}, {"slug": "railway", "title": "Railway：每月 5 美元跑小网站", "deck": "部署平台，跑自己的网站、机器人、定时任务。免卡，每月白给 5 美元用量。", "facts": [["额度", "每月 5 美元，不结转；新账号先 30 天试用 5 美元"], ["门槛", "GitHub 登录，不用绑卡"], ["规格", "1 项目 3 服务，每服务 1 核 0.5GB"]], "pit": "普通服务没流量 5 到 10 分钟就睡，访客来了才醒。静态站走 CDN 不睡不吃额度，这个站就跑在它上面。", "pitLabel": "坑", "src": "核验 2026-12-17，实测注册部署。官方：railway.com/pricing", "url": "https://railway.com/pricing", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-17", "types": ["部署", "云主机"], "gates": ["免绑卡"], "usage": "需自己部署", "sort": 11}, {"slug": "instabox", "title": "InstaBox：免费领一台云电脑", "deck": "4 核 8G 的 Linux 云电脑，浏览器打开就能用。", "facts": [["额度", "1 台机器，20GB 硬盘，每月 100GB 流量"], ["门槛", "Google 登录，不用绑卡"], ["规格", "4 vCPU / 8 GiB"]], "pit": "闲置 30 分钟暂停，单次最长跑 2 到 8 小时，不能一直开着。当临时工作台行，当服务器不行。", "pitLabel": "坑", "src": "核验 2026-12-16，实测开通。官方：instabox.sh/pricing", "url": "https://instabox.sh/pricing", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-16", "types": ["云主机"], "gates": ["免绑卡"], "usage": "网页直接用", "sort": 12}, {"slug": "altare", "title": "Altare：4G 常开免费机，国内连不上", "deck": "官方 Always Free 4G 内存 1.25 核 15G 硬盘，闲置不睡眠，听着很美。", "facts": [["额度", "4GiB / 1.25 核 / 15GiB，1 台，不过期"], ["门槛", "装手机 App 验证一机一号，启动前绑 Discord"], ["实测", "新加坡机国内三网直连全超时，洛杉矶满规格无容量"]], "pit": "连不上是节点 IP 段抽奖，换区重试是唯一合规办法。条款禁止在它上面跑代理。已有云电脑的人别折腾。", "pitLabel": "坑", "src": "核验 2026-12-18，官方条款 + 第三方实测对照，未实测领取。官方：altare.gg/pricing", "url": "https://altare.gg/en/pricing", "status": "pitfall", "deadline": "", "deadlineType": "", "verified": "2026-12-18", "types": ["云主机"], "gates": ["需手机App验证", "需绑Discord", "免绑卡"], "usage": "需自己部署", "sort": 13}, {"slug": "weeny", "title": "weeny.cloud：免绑卡真 Linux，就是会睡", "deck": "先给 7 天 4GB，之后降免费档 1 核 1GB，带 root 和 SSH，数据持久。", "facts": [["额度", "免费档 1 vCPU / 1GB，每月 50GB 出站"], ["门槛", "免绑卡注册"], ["规格", "给 HTTPS 地址，公开应用带小徽标"]], "pit": "闲置 30 分钟就睡，访问才唤醒，定时任务和机器人保不住。常开和自定义域名要付费。放小网站行，当服务器不行。", "pitLabel": "坑", "src": "核验 2026-12-18，官方免费页与定价页，未实测领取。官方：weeny.cloud/free", "url": "https://weeny.cloud/free", "status": "pitfall", "deadline": "", "deadlineType": "", "verified": "2026-12-18", "types": ["云主机"], "gates": ["免绑卡"], "usage": "需自己部署", "sort": 14}, {"slug": "gcp-e2micro", "title": "谷歌云 e2-micro：永久免费，但公网 IP 照扣钱", "deck": "美国三区 1 台 e2-micro、30GB 标准盘，机器和盘免费。", "facts": [["额度", "e2-micro 1GB，美国三区限定"], ["门槛", "绑卡开结算账号，新号 90 天试用时钟"], ["隐藏费", "公网 IPv4 每月约 3.65 美元，免费额度每月只包 1 小时"]], "pit": "建机默认高级网络层和平衡盘都会悄悄扣钱，要手动改标准层和标准盘。试用结束不升级机器会停。单为这台 1GB 机器不值得，规格不如甲骨文免费档。", "pitLabel": "坑", "src": "核验 2026-12-18，官方免费层与网络定价，未实测开通。官方：cloud.google.com/free", "url": "https://cloud.google.com/free", "status": "pitfall", "deadline": "", "deadlineType": "", "verified": "2026-12-18", "types": ["云主机"], "gates": ["需绑卡"], "usage": "需自己部署", "sort": 15}, {"slug": "115-space", "title": "115 周年空间：最高 205TB，新用户领不了", "deck": "注册年限每年 5TB 最高 90TB，付费支持最高 115TB，但新账号两边都要先开 VIP。", "facts": [["额度", "年限空间每年 5TB 最高 90TB，付费支持空间最高 115TB"], ["门槛", "2026 年 2 月 20 日前注册免费领，之后注册领取时须是 VIP"], ["截止", "2027 年 2 月 20 日"]], "pit": "新注册账号活动页直接写升级 VIP 才能领。绑手机号不支持虚拟号段，一个手机号只认首个账号。非 VIP 每月约 50GB 流量，空间再大也搬不动。", "pitLabel": "坑", "src": "核验 2026-12-17，新注册账号实测，活动页显示不满足领取条件。官方：115.com", "url": "https://115.com", "status": "pitfall", "deadline": "2027-02-20", "deadlineType": "", "verified": "2026-12-17", "types": ["存储"], "gates": ["限时", "新账号需VIP"], "usage": "网页直接用", "sort": 16}, {"slug": "marvis", "title": "腾讯 Marvis：每天 1000 万 Token，系统级 AI 管家", "deck": "能管文件、浏览器和已装应用，和 WorkBuddy 同类，实测可用。", "facts": [["额度", "每人每天 1000 万 Token，按账号算、多端共用（媒体与官方新闻口径）"], ["门槛", "官网免费下载，QQ 或微信登录，无邀请码"], ["规格", "Windows 建议 6 核 16GB 起，Mac 需 M1 以上"]], "pit": "额度只能在 Marvis 客户端内消耗，拿不到 API Key，接不了自己的项目。它要系统级权限，文件和浏览器登录态都归它管，日常号和发布号别混。效率模式走云端，文件内容会上传，敏感资料切本地模式。官方文档没写死长期免费，以后可能改基础配额加收费。", "pitLabel": "提醒", "src": "核验 2026-12-20，实测试用；每日额度为媒体与官方新闻口径，官方文档未写死长期政策，以客户端显示为准。官方：marvis.qq.com", "url": "https://marvis.qq.com", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-20", "types": ["AI助手"], "gates": ["免绑卡"], "usage": "仅客户端内", "sort": 17}, {"slug": "wechat-miniprogram", "title": "微信小程序成长计划：10 亿混元 Token 加 10 万张生图", "deck": "数字很大，但只能在小程序里花。没有小程序项目的人，领了也花不出去。", "facts": [["额度", "10 亿 Token + 10 万张生图，申请成功起 6 个月有效"], ["门槛", "要有小程序账号，微信公众平台「行业能力 → 小程序成长计划」报名，一个小程序只能参加一次"], ["截止", "2026 年 12 月 31 日前报名；6 个月时钟从申请算，月底再领更划算"]], "pit": "只能从小程序基础库、云函数/云托管和 CloudBase 控制台调用，拿不到通用 API Key。官方文档写明 12 月 24 日起收紧调用来源治理，非允许来源不再扣免费额度，网上反代外用的路子基本堵死，别按反代预期领。还有账号绑定不可逆：小程序没绑腾讯云账号时报名会默认新建一个，领后不能换，已有腾讯云账号的先绑好再报名。", "pitLabel": "坑", "src": "核验 2026-12-20，官方文档核验，未实测领取。官方：腾讯云开发 CloudBase 文档", "url": "https://docs.cloudbase.net/en/ai/ai-inspire-plan", "status": "open", "deadline": "2026-12-31", "deadlineType": "", "verified": "2026-12-20", "types": ["Token额度"], "gates": ["限时", "需小程序账号"], "usage": "仅小程序内", "sort": 18}, {"slug": "xiaohuanxiong", "title": "商汤小浣熊：新人最高 10000 积分", "deck": "商汤的 AI 办公助手，做文档、PPT、数据分析，新人积分按步骤领。", "facts": [["额度", "不付费最高 10000 积分：注册 3000 + 桌面端首登 3000 + 移动端首登 3000 + 7 日内活跃 3 天 1000，奖励积分 1 年有效"], ["门槛", "必须通过已有用户的邀请链接完成首次注册，先自己注册就绑不上、领不到"], ["免费版", "每日 300 积分，0 点重置不累计，仅标准模型"]], "pit": "顺序不能错，邀请链接要在注册之前用。积分只能在小浣熊产品内消耗，拿不到通用 API。网上说的「2.5 亿 Token」是非官方估算，官方没公布积分换 Token 的换算，别按那个数字预期。和 WorkBuddy、Marvis 功能重叠，已有同类工具的人按需领。", "pitLabel": "坑", "src": "核验 2026-12-21，官方任务页核验，实测确认。官方：xiaohuanxiong.com/events/tasks", "url": "https://xiaohuanxiong.com/events/tasks", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-21", "types": ["AI助手"], "gates": ["需邀请", "新人专属"], "usage": "仅客户端内", "sort": 19}, {"slug": "junie-lite", "title": "JetBrains Junie Lite：免费编码智能体，近乎不限量", "deck": "JetBrains 编码智能体 Junie 的免费档，在 IDE 里或命令行里帮你写代码，免绑卡。", "facts": [["额度", "官方不公布数字，正常使用「近乎不限量」，撞到模型容量上限直接停、不降级"], ["门槛", "任一 JetBrains 账号（含免费账号）登录 Junie，首次请求自动开通，免绑卡、免报名"], ["入口", "JetBrains Air（IDE 内）或 Junie CLI，CLI 里 /model 手选 Junie Lite"]], "pit": "只能在 Junie 里用，拿不到 API Key 带走接自己的项目，AI Assistant 里也没有这档。有效期官方口径有冲突：现行文档写常驻免费、不过期，第三方转述曾写到 2026 年 12 月 31 日，官方站内没核到那句，12 月 31 日后我们复查。底层模型官方可不通知更换，别把工作流绑在具体模型上。和 WorkBuddy、Marvis 有重叠，只缺一个写代码的再装。", "pitLabel": "坑", "src": "核验 2026-12-22，官方文档核验。官方：junie.jetbrains.com/docs/junie-lite", "url": "https://junie.jetbrains.com/docs/junie-lite.html", "status": "open", "deadline": "", "deadlineType": "", "verified": "2026-12-22", "types": ["编程工具"], "gates": ["免绑卡"], "usage": "仅客户端内", "sort": 20}];
@@ -181,7 +185,7 @@ function entryOut(r) {
     pit: r.pit, pitLabel: r.pit_label, src: r.src, url: r.url, status: r.status,
     deadline: r.deadline, deadlineType: r.deadline_type, verified: r.verified,
     types: JSON.parse(r.types || '[]'), gates: JSON.parse(r.gates || '[]'), usage: r.usage,
-    sort: r.sort, published: r.published === 1, contributor, created: r.created, updated: r.updated,
+    sort: r.sort, published: r.published === 1, reviewState: r.review_state || '', importSource: r.import_source || '', contributor, created: r.created, updated: r.updated,
     claimCount: db.prepare('SELECT COUNT(*) AS n FROM claims WHERE entry_id=?').get(r.slug).n,
     pendingReports: db.prepare("SELECT COUNT(*) AS n FROM reports WHERE entry_id=? AND status='pending'").get(r.slug).n,
   };
@@ -206,6 +210,43 @@ function validateEntry(b, partial) {
   if (e.url && !/^https?:\/\/[^\s]+$/.test(e.url)) return null;
   if (e.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(e.deadline)) return null;
   return e;
+}
+
+// ---- 每日扫描导入（进待审队列，不直接上线）----
+function tokenOk(given) {
+  if (!IMPORT_TOKEN || !given) return false;
+  const a = crypto.createHash('sha256').update(String(given)).digest();
+  const b = crypto.createHash('sha256').update(IMPORT_TOKEN).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+const normUrl = u => String(u || '').trim().replace(/\/$/, '').toLowerCase();
+function autoSlug(b, title, url) {
+  const base = [b.vendor, b.title].filter(Boolean).join(' ').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
+  if (base && SLUG_RE.test(base)) return base;
+  const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date()).replace(/-/g, '');
+  return 'deal-' + d + '-' + crypto.createHash('sha256').update(title + '|' + url).digest('hex').slice(0, 6);
+}
+const STATUS_CN = { '可领': 'open', '避坑': 'pitfall', '已失效': 'expired', '即将截止': 'open' };
+function normalizeImport(b) {
+  const tags = (b && typeof b.tags === 'object' && b.tags) || {};
+  const out = Object.assign({}, b);
+  out.deck = b.deck || b.description || b.summary || b.note || '';
+  out.url = b.url || b.officialUrl || b.link || '';
+  out.deadline = b.deadline || b.expiresAt || '';
+  out.types = b.types || tags.types || tags.type || [];
+  out.gates = b.gates || tags.gates || tags.gate || [];
+  out.usage = b.usage || tags.usage || '';
+  const st = b.status || tags.status || 'open';
+  out.status = STATUS_CN[st] || st;
+  if (typeof out.types === 'string') out.types = out.types.split(/[,，]/);
+  if (typeof out.gates === 'string') out.gates = out.gates.split(/[,，]/);
+  out.facts = Array.isArray(b.facts) ? b.facts.slice() : [];
+  const vendor = String(b.vendor || '').trim().slice(0, 60);
+  if (vendor && !out.facts.some(f => String((f || [])[0] || '') === '厂商')) out.facts.unshift(['厂商', vendor]);
+  if (!out.src) out.src = '每日扫描核验官方条款后导入，待站长确认';
+  if (!out.verified) out.verified = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+  return out;
 }
 
 // PWA 图标：牧羊人头像转 PNG 后 base64 内嵌（推送走 UTF-8 快照，不能放二进制文件）
@@ -357,8 +398,35 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' });
       return res.end(iconBuf(key));
     }
-    if (p === '/healthz') return send(res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED });
+    if (p === '/healthz') return send(res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, importConfigured: !!IMPORT_TOKEN });
     if (!p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+
+
+    // ---- 每日扫描导入：Bearer IMPORT_TOKEN，进待审队列不直接上线 ----
+    if (p === '/api/admin/import-entry' && req.method === 'POST') {
+      if (!IMPORT_TOKEN) return send(res, 503, { error: '导入接口未启用（站长未配置 IMPORT_TOKEN）' });
+      if (!rateLimit('import:' + ip, 60, 36e5)) return send(res, 429, { error: '导入太频繁，稍后再试' });
+      const auth = String(req.headers.authorization || '');
+      if (!auth.startsWith('Bearer ') || !tokenOk(auth.slice(7).trim())) return send(res, 401, { error: '导入密钥不对' });
+      const raw = await readBody(req);
+      const b = normalizeImport(raw);
+      const e = validateEntry(b, false);
+      if (!e || !e.url) return send(res, 400, { error: '条目参数不对（标题必填、官方链接必填且 http 开头、截止格式 YYYY-MM-DD）' });
+      let slug = String(raw.slug || '').trim().toLowerCase();
+      if (slug && !SLUG_RE.test(slug)) return send(res, 400, { error: 'slug 只能小写字母数字连字符' });
+      if (!slug) slug = autoSlug(raw, e.title, e.url);
+      const dupSlug = getEntry(slug);
+      const dupUrl = db.prepare('SELECT * FROM entries WHERE url<>\'\'').all().find(r => normUrl(r.url) === normUrl(e.url));
+      const dup = dupSlug || dupUrl;
+      if (dup) return send(res, 409, {
+        error: dupSlug ? '这个 slug 已存在，未重复导入' : '这个官方链接已有条目，未重复导入',
+        existing: { slug: dup.slug, title: dup.title, url: dup.url, published: dup.published === 1, reviewState: dup.review_state || '' },
+      });
+      const maxSort = db.prepare('SELECT COALESCE(MAX(sort),0) AS m FROM entries').get().m;
+      db.prepare('INSERT INTO entries(slug,title,deck,facts,pit,pit_label,src,url,status,deadline,deadline_type,verified,types,gates,usage,sort,published,review_state,import_source,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,\'pending\',?,?,?)')
+        .run(slug, e.title, e.deck || '', JSON.stringify(e.facts || []), e.pit || '', e.pitLabel || '坑', e.src || '', e.url, e.status || 'open', e.deadline || '', e.deadlineType || '', e.verified || '', JSON.stringify(e.types || []), JSON.stringify(e.gates || []), e.usage || '', (e.sort || maxSort + 1), String(raw.source || 'scan').trim().slice(0, 40), now(), now());
+      return send(res, 201, { ok: true, status: 'pending', entry: entryOut(getEntry(slug)) });
+    }
 
     if (p === '/api/captcha' && req.method === 'GET') return send(res, 200, newCaptcha());
 
@@ -594,7 +662,8 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/admin/pending' && req.method === 'GET') {
         const comments = db.prepare(`SELECT c.id,c.entry_id,c.body,c.created,u.email,u.nickname,c.user_id FROM comments c JOIN users u ON u.id=c.user_id WHERE c.status='pending' ORDER BY c.created`).all();
         const submissions = db.prepare(`SELECT s.id,s.title,s.url,s.note,s.created,u.email,u.nickname,s.user_id FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created`).all();
-        return send(res, 200, { comments, submissions });
+        const importEntries = db.prepare("SELECT * FROM entries WHERE review_state='pending' ORDER BY created").all().map(entryOut);
+        return send(res, 200, { comments, submissions, importEntries });
       }
       if (p === '/api/admin/reports' && req.method === 'GET') {
         const groups = db.prepare(`SELECT r.entry_id, COUNT(*) AS n, MAX(r.created) AS latest, e.title, e.status
@@ -657,6 +726,15 @@ const server = http.createServer(async (req, res) => {
           .run(slug, e.title, e.deck || '', JSON.stringify(e.facts || []), e.pit || '', e.pitLabel || '坑', e.src || '', e.url || '', e.status || 'open', e.deadline || '', e.deadlineType || '', e.verified || '', JSON.stringify(e.types || []), JSON.stringify(e.gates || []), e.usage || '', e.sort || 0, e.published === undefined ? 1 : e.published, b.contributorId ? Number(b.contributorId) : null, now(), now());
         return send(res, 201, { entry: entryOut(getEntry(slug)) });
       }
+      const importReview = p.match(/^\/api\/admin\/import-entries\/([a-z0-9-]+)\/(approve|reject)$/);
+      if (importReview && req.method === 'POST') {
+        const row = getEntry(importReview[1]);
+        if (!row) return send(res, 404, { error: '条目不存在' });
+        if (row.review_state !== 'pending') return send(res, 400, { error: '这条不在待审队列里' });
+        if (importReview[2] === 'approve') db.prepare("UPDATE entries SET published=1, review_state='', updated=? WHERE slug=?").run(now(), row.slug);
+        else db.prepare("UPDATE entries SET published=0, review_state='rejected', updated=? WHERE slug=?").run(now(), row.slug);
+        return send(res, 200, { ok: true, entry: entryOut(getEntry(row.slug)) });
+      }
       const entryMatch = p.match(/^\/api\/admin\/entries\/([a-z0-9-]+)$/);
       if (entryMatch && req.method === 'PUT') {
         const slug = entryMatch[1];
@@ -671,6 +749,7 @@ const server = http.createServer(async (req, res) => {
         if (e.types !== undefined) { sets.push('types=?'); vals.push(JSON.stringify(e.types)); }
         if (e.gates !== undefined) { sets.push('gates=?'); vals.push(JSON.stringify(e.gates)); }
         if (!sets.length) return send(res, 400, { error: '没什么可改的' });
+        if (e.published === 1) sets.push("review_state=''"); // 编辑后勾上线 = 通过待审
         sets.push('updated=?'); vals.push(now(), slug);
         db.prepare(`UPDATE entries SET ${sets.join(',')} WHERE slug=?`).run(...vals);
         return send(res, 200, { entry: entryOut(getEntry(slug)) });

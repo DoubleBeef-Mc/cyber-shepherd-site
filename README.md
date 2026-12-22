@@ -17,3 +17,9 @@
 - 领取打卡：登录用户点「我领了」可取消，一人一条一次（主键防刷），条目显示领取人数，可按人数排序，主页有我的打卡。
 - 失效举报：登录用户一键举报（可选填原因，每人每天 10 次，同条目待处理举报不重复计数）；条目显示「X 人举报失效，核实中」；后台按条目合并计数，管理员确认后条目自动标已失效，驳回清除。
 - PWA：`/manifest.webmanifest` + 牧羊人头像图标（192/512/maskable，base64 内嵌 server.js，因推送走 UTF-8 快照不能放二进制）+ `/sw.js`（只缓存静态壳，API 不缓存，导航网络优先）。
+
+## 第三批（2026-12-22）：每日扫描自动进站
+- 导入接口 `POST /api/admin/import-entry`：请求头 `Authorization: Bearer <IMPORT_TOKEN>`，环境变量 `IMPORT_TOKEN` 未配置时接口禁用返回 503。导入条目进后台「扫描进站待审」队列（`review_state='pending'`，不直接上线），管理员预览/编辑后通过上线或驳回（驳回保留记录标已驳回、不上线）。
+- 防重复：同 slug 或同官方链接（忽略末尾斜杠/大小写）已存在返回 409 并带已有条目信息。slug 可选，缺省由厂商+标题生成，纯中文标题生成 `deal-日期-哈希`。
+- 字段：title、url（必填），vendor、description/deck、deadline、status（open/pitfall/expired 或 可领/避坑/已失效）、types、gates、usage、facts、pit、src、verified、source。调用细节见 workspace 里的《扫描进站说明》。
+- `healthz` 新增 `importConfigured` 表示导入接口是否已启用。
