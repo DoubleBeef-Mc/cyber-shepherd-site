@@ -93,7 +93,7 @@
     -webkit-mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);
     mask-image:radial-gradient(closest-side,#000 52%,transparent 98%);opacity:.92;pointer-events:none}
   .hero .kick{font-size:12.5px;letter-spacing:.5em;color:var(--gold)}
-  .hero h1{font-family:var(--serif);font-size:68px;font-weight:900;line-height:1.22;letter-spacing:.04em;
+  .hero h1{font-family:var(--serif);font-size:62px;font-weight:900;line-height:1.22;letter-spacing:.04em;
     margin:18px 0 16px;max-width:800px;color:var(--bright);position:relative;z-index:1}
   .hero h1 em{font-style:normal;color:var(--cyan)}
   .hero h1 .gold{color:var(--gold2)}
@@ -136,6 +136,10 @@
   nav.filters button:hover{border-color:rgba(53,224,212,.55);color:var(--cyan)}
   nav.filters button.on{background:var(--ink);color:#0b1019;border-color:var(--ink);font-weight:700}
   nav.filters button.on:hover{color:#0b1019}
+  .tagpick{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0}
+  .tagpick label{font-size:13px;border:1px solid rgba(232,228,218,.18);border-radius:999px;padding:4px 12px;cursor:pointer;color:#aeb6c4}
+  .tagpick label:has(input:checked){background:var(--ink);color:#0b1019;font-weight:700;border-color:var(--ink)}
+  .tagpick input{accent-color:#0b1019;margin-right:5px}
   .resultline{font-size:13px;color:var(--faint);padding:12px 0 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   .resultline button{background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 
@@ -321,8 +325,8 @@
   <section class="hero">
     <img class="avatar" src="/icon-512.png" alt="">
     <div class="kick">AI 羊毛情报 · 每日核验</div>
-    <h1>只发验过的羊毛，<br><em>坑</em>写在<span class="gold">前面</span>。</h1>
-    <p class="lede">224 个信源每日扫描，官方条款逐条核验。额度多少、门槛多高、什么时候失效，写清楚再上架。过期标失效，不删。</p>
+    <h1>免费的 AI <em>额度</em>、<span class="gold">算力</span><br>和工具，都在这。</h1>
+    <p class="lede">每条都核对官方条款，额度多少、门槛多高、坑在哪、什么时候截止，写清楚再上架。过期标失效，不删。</p>
     <p class="meta" id="metaLine">加载中…</p>
     <div class="stats" id="stats"></div>
   </section>
@@ -401,14 +405,14 @@
     <div class="field"><label>事实行（每行一条，格式：标签|内容）</label><textarea id="edFacts" rows="4"></textarea></div>
     <div class="grid2">
       <div class="field"><label>坑/提醒标签</label><input id="edPitLabel" maxlength="10" value="坑"></div>
-      <div class="field"><label>用法</label><input id="edUsage" placeholder="有API Key / 仅客户端内 / 网页直接用 / 需自己部署"></div>
+      <div class="field"><label>用法（词表内单选，可空）</label><select id="edUsage"><option value="">不标</option><option>有API Key</option><option>仅客户端内</option><option>网页直接用</option><option>需自己部署</option></select></div>
     </div>
     <div class="field"><label>坑/提醒正文</label><textarea id="edPit" rows="3" maxlength="1000"></textarea></div>
     <div class="field"><label>核验说明</label><input id="edSrc" maxlength="300"></div>
     <div class="field"><label>官方链接</label><input id="edUrl" maxlength="500" placeholder="https://…"></div>
     <div class="grid2">
-      <div class="field"><label>类型标签（逗号分隔）</label><input id="edTypes" placeholder="Token额度"></div>
-      <div class="field"><label>门槛标签（逗号分隔）</label><input id="edGates" placeholder="免绑卡,限时"></div>
+      <div class="field"><label>类型标签（只能勾词表内的）</label><div class="tagpick" id="edTypes"></div></div>
+      <div class="field"><label>门槛标签（只能勾词表内的，特殊门槛写进坑/事实行）</label><div class="tagpick" id="edGates"></div></div>
       <div class="field"><label>截止日期</label><input id="edDeadline" placeholder="2026-12-31，可空"></div>
       <div class="field"><label>截止类型</label><select id="edDeadlineType"><option value="">到期失效</option><option value="claim">领取截止</option></select></div>
       <div class="field"><label>核验日期</label><input id="edVerified" placeholder="2026-12-22"></div>
@@ -475,6 +479,10 @@
   function isSoon(e){var d=daysLeft(e);return !isExpired(e)&&d!==null&&d>=0&&d<=7}
   function statusOf(e){if(isExpired(e))return'expired';return e.status}
   var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止'};
+  // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
+  var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署'],
+    gate:['免绑卡','需绑卡','需实名','需邀请','新人专属','限时'],
+    usage:['有API Key','仅客户端内','网页直接用','需自己部署']};
 
   function countdownHtml(e){
     var d=daysLeft(e);if(d===null)return'';
@@ -574,14 +582,20 @@
         nav.appendChild(b);
       });
     }
-    fill('fStatus','status',['open','soon','pitfall','expired'],STATUS_LABEL);
-    var types=[],gates=[],usages=[];
+    // 只显示词表内、且当前有条目的标签（状态同理，即将截止按 7 天内自动算）
+    var present={type:new Set(),gate:new Set(),usage:new Set()};
     entries.forEach(function(e){
-      e.types.forEach(function(t){if(types.indexOf(t)<0)types.push(t)});
-      e.gates.forEach(function(t){if(gates.indexOf(t)<0)gates.push(t)});
-      if(e.usage&&usages.indexOf(e.usage)<0)usages.push(e.usage);
+      e.types.forEach(function(t){present.type.add(t)});
+      e.gates.forEach(function(t){present.gate.add(t)});
+      if(e.usage)present.usage.add(e.usage);
     });
-    fill('fType','type',types);fill('fGate','gate',gates);fill('fUsage','usage',usages);
+    var statuses=['open','soon','pitfall','expired'].filter(function(s){
+      return entries.some(function(e){return s==='soon'?isSoon(e):statusOf(e)===s});
+    });
+    fill('fStatus','status',statuses,STATUS_LABEL);
+    fill('fType','type',TAG_VOCAB.type.filter(function(t){return present.type.has(t)}));
+    fill('fGate','gate',TAG_VOCAB.gate.filter(function(t){return present.gate.has(t)}));
+    fill('fUsage','usage',TAG_VOCAB.usage.filter(function(t){return present.usage.has(t)}));
   }
   function toggleFilter(layer,v){
     if(sel[layer].has(v))sel[layer].delete(v);else sel[layer].add(v);
@@ -914,6 +928,14 @@
       })});
     }).catch(function(){});
   }
+  function buildTagPick(id,vocab,selected){
+    $(id).innerHTML=vocab.map(function(t){
+      return '<label><input type="checkbox" value="'+esc(t)+'"'+(selected.indexOf(t)>=0?' checked':'')+'>'+esc(t)+'</label>';
+    }).join('');
+  }
+  function pickedTags(id){
+    return Array.prototype.map.call($(id).querySelectorAll('input:checked'),function(x){return x.value});
+  }
   function openEditor(slug){
     editingSlug=slug||null;
     var e=slug?adminEntries.filter(function(x){return x.slug===slug})[0]:null;
@@ -923,8 +945,9 @@
     $('edFacts').value=e?e.facts.map(function(f){return f[0]+'|'+f[1]}).join('\n'):'';
     $('edPitLabel').value=e?(e.pitLabel||'坑'):'坑';$('edPit').value=e?e.pit:'';
     $('edSrc').value=e?e.src:'';$('edUrl').value=e?e.url:'';
-    $('edStatus').value=e?e.status:'open';$('edUsage').value=e?e.usage:'';
-    $('edTypes').value=e?e.types.join(','):'';$('edGates').value=e?e.gates.join(','):'';
+    $('edStatus').value=e?e.status:'open';$('edUsage').value=e&&TAG_VOCAB.usage.indexOf(e.usage)>=0?e.usage:'';
+    buildTagPick('edTypes',TAG_VOCAB.type,e?e.types:[]);
+    buildTagPick('edGates',TAG_VOCAB.gate,e?e.gates:[]);
     $('edDeadline').value=e?e.deadline:'';$('edDeadlineType').value=e?(e.deadlineType||''):'';
     $('edVerified').value=e?e.verified:new Date().toISOString().slice(0,10);
     $('edSort').value=e?e.sort:(adminEntries.length?Math.max.apply(null,adminEntries.map(function(x){return x.sort}))+1:0);
@@ -943,7 +966,7 @@
       title:$('edTitle').value,deck:$('edDeck').value,facts:facts,
       pitLabel:$('edPitLabel').value,pit:$('edPit').value,src:$('edSrc').value,url:$('edUrl').value,
       status:$('edStatus').value,usage:$('edUsage').value,
-      types:$('edTypes').value.split(/[,，]/),gates:$('edGates').value.split(/[,，]/),
+      types:pickedTags('edTypes'),gates:pickedTags('edGates'),
       deadline:$('edDeadline').value.trim(),deadlineType:$('edDeadlineType').value,
       verified:$('edVerified').value.trim(),sort:+$('edSort').value||0,published:$('edPublished').checked,
     };
