@@ -201,6 +201,7 @@
   .lvl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--cyan);
     border:1px solid rgba(53,224,212,.45);background:rgba(53,224,212,.07);border-radius:999px;padding:1px 8px;margin-left:7px;vertical-align:1px}
   .lvl.lv4,.lvl.lv5{color:var(--gold2);border-color:rgba(201,168,106,.55);background:rgba(201,168,106,.08)}
+  .lvl.member{color:#0b0f16;background:var(--gold2);border-color:var(--gold2)}
   .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
   .badge{border:1px solid rgba(201,168,106,.55);background:rgba(201,168,106,.07);border-radius:14px;padding:12px 16px;min-width:104px}
   .badge b{display:block;font-family:var(--serif);font-size:16px;color:var(--gold2);letter-spacing:.08em}
@@ -386,7 +387,7 @@
 
 <section class="submitbox" id="submitBox" hidden>
   <h2>投稿线索</h2>
-  <p>贴官方链接，核验后上站，上线 +50 分。</p>
+  <p>贴官方链接，核验后上站，上线 +200 分。</p>
   <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="标题"></div>
   <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
   <div class="field"><label>说明</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
@@ -456,6 +457,7 @@
       <button class="ubtn" id="tabRegister" type="button">注册</button>
     </div>
     <div class="field" id="nickField" hidden><label>昵称（评论区显示，可空）</label><input id="authNick" maxlength="20" placeholder="昵称"></div>
+    <div class="field" id="inviteField" hidden><label>邀请码（可空，验证邮箱后双方得永久会员）</label><input id="authInvite" maxlength="16" placeholder="邀请码"></div>
     <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email"></div>
     <div class="field" id="passField"><label id="passLabel">密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
     <div class="field" id="codeField" hidden><label>邮箱里的 6 位验证码</label><input id="authCode" inputmode="numeric" maxlength="6" placeholder="6 位数字"></div>
@@ -500,7 +502,7 @@
   function fmtDate(s){if(!s)return'';var p=String(s).split('-');if(p.length!==3)return s;var y=+p[0];return (y===today.getFullYear()?'':y+'年')+(+p[1])+'月'+(+p[2])+'日'}
   function statusOf(e){if(isExpired(e))return'expired';if(isClaimClosed(e))return'claimclosed';return e.status}
   var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止',claimclosed:'领取已截止'};
-  function lvlHtml(st){return st?'<span class="lvl lv'+st.level+'">Lv'+st.level+' '+esc(st.levelName||st.name)+'</span>':''}
+  function lvlHtml(st){return st?'<span class="lvl lv'+st.level+'">Lv'+st.level+' '+esc(st.levelName||st.name)+'</span>'+(st.member?'<span class="lvl member">永久会员</span>':''):''}
   // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
   var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署'],
     gate:['免绑卡','需绑卡','需实名','需邀请','新人专属','限时'],
@@ -780,7 +782,7 @@
   function refreshSubCaptcha(){return api('/api/captcha').then(function(c){subCapId=c.id;$('subCapQ').textContent=c.q;$('subCapA').value=''})}
   function renderAuth(){
     if(user){
-      $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
+      $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.member?'（永久会员）':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       refreshSubCaptcha();loadMine();
       if(user.admin){loadStats();loadPending();loadAdminEntries();loadReports();loadImports()}
@@ -821,9 +823,14 @@
         (st?'<li>积分 '+st.points+(st.next?'，距 Lv'+st.next.level+' '+esc(st.next.name)+' 还差 '+st.next.need+' 分':'，已满级')+'</li>':'')+
         '<li>收藏 '+r.favorites.length+' 条</li><li>领取打卡 '+(r.claims?r.claims.length:0)+' 条</li><li>评论 '+r.comments.length+' 条</li>'+
         '<li>投稿 '+r.submissions.length+' 条，上线 '+r.approvedSubmissions+' 条</li></ul>'+
-        '<p class="dimnote">投稿上线 +50 · 举报确认 +20 · 打卡 +2 · 评论获赞 +1 · 每日登录 +1。积分上线前的不追溯。</p>'+
+        '<p class="dimnote">投稿上线 +200 · 举报确认 +20 · 打卡 +2 · 评论获赞 +1 · 每日登录 +1。积分上线前的不追溯。</p>'+
         '<div class="field" style="margin-top:10px"><label>改昵称</label><input id="nickInput" maxlength="20" value="'+esc(user.rawNickname||'')+'" placeholder="评论区显示的名字"></div>'+
         '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button></div></div>';
+      var inv=r.invite||{};
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">邀请好友</h3><div class="board"><div class="col">'+
+        '<p style="margin:0 0 8px">'+(inv.member?'你是永久会员，评论免审、投稿优先审。':'邀请新人注册并验证邮箱，你和对方都是永久会员，评论免审、投稿优先审。')+'</p>'+
+        '<div class="field"><label>你的邀请链接（已邀 '+(inv.invited||0)+' 人，成功 '+(inv.rewarded||0)+' 人）</label><input id="inviteLink" readonly value="'+esc(inv.link||'')+'"></div>'+
+        '<button class="ubtn solid" id="inviteCopy" type="button">复制邀请链接</button></div></div>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">徽章</h3><div class="badges">'+
         (r.badges||[]).map(function(b){return'<div class="badge'+(b.earned?'':' off')+'"><b>'+esc(b.name)+'</b><span>'+esc(b.cond)+(b.earned?'':' · '+b.cur+'/'+b.goal)+'</span></div>'}).join('')+'</div>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">积分明细</h3>';
@@ -844,6 +851,11 @@
       h+=r.submissions.length?r.submissions.map(function(s){return'<div class="pendingitem">'+esc(s.title)+' · '+statusText(s.status)+'<br><span style="color:var(--muted);font-size:12px">'+esc(s.url)+'</span></div>'}).join(''):'<p style="color:var(--muted)">还没投稿，看到新羊毛贴到下面投稿框。</p>';
       $('profileBox').innerHTML=h;
       bindEntryActions($('profileBox'));
+      var ic=$('inviteCopy');if(ic)ic.addEventListener('click',function(){
+        var inp=$('inviteLink');inp.select();
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(function(){toast('邀请链接已复制')},function(){document.execCommand('copy');toast('邀请链接已复制')});
+        else{document.execCommand('copy');toast('邀请链接已复制')}
+      });
       $('nickSave').addEventListener('click',function(){
         api('/api/me',{method:'PATCH',body:JSON.stringify({nickname:$('nickInput').value})}).then(function(rr){
           user.nickname=rr.nickname;user.rawNickname=$('nickInput').value.trim();toast('昵称已保存');renderAuth();renderProfile();
@@ -1049,13 +1061,14 @@
     $('tabLogin').classList.toggle('solid',m==='login');
     $('tabRegister').classList.toggle('solid',m==='register');
     $('nickField').hidden=m!=='register';
+    $('inviteField').hidden=m!=='register';
     $('passField').hidden=m==='forgot';
     $('passLabel').textContent=m==='reset'?'新密码（至少 8 位）':'密码（至少 8 位）';
     $('authPass').autocomplete=(m==='register'||m==='reset')?'new-password':'current-password';
     $('codeField').hidden=m!=='reset';
     $('capField').hidden=!(m==='register'||m==='forgot');
     $('btnForgot').hidden=m!=='login';
-    $('authSub').textContent=m==='forgot'?'验证码将发到注册邮箱。':m==='reset'?'填验证码和新密码。':'';
+    $('authSub').textContent=m==='forgot'?'验证码将发到注册邮箱。':m==='reset'?'填验证码和新密码。':(m==='register'&&$('authInvite').value?'受邀注册，验证邮箱后你和邀请人都是永久会员。':'');
     $('authErr').textContent='';
     if(m==='register'||m==='forgot')refreshCaptcha();
   }
@@ -1081,7 +1094,7 @@
       return;
     }
     var body={email:email,password:$('authPass').value};
-    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value;body.nickname=$('authNick').value}
+    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value;body.nickname=$('authNick').value;body.inviteCode=$('authInvite').value.trim()}
     api('/api/'+mode,{method:'POST',body:JSON.stringify(body)})
       .then(function(r){
         $('authModal').classList.remove('open');
@@ -1096,7 +1109,7 @@
   $('verifyCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('btnVerify').click()});
   $('btnVerify').addEventListener('click',function(){
     api('/api/verify',{method:'POST',body:JSON.stringify({code:$('verifyCode').value})})
-      .then(function(){toast('邮箱验证完成');loadMe()}).catch(function(e){toast(e.message)});
+      .then(function(r){toast(r&&r.member?'邮箱验证完成，你是永久会员了':'邮箱验证完成');loadMe()}).catch(function(e){toast(e.message)});
   });
   $('btnResend').addEventListener('click',function(){
     var btn=this;
@@ -1120,7 +1133,10 @@
       $('list').innerHTML='<p class="empty" style="display:block">条目加载不了，刷新试试。</p>';
     });
   }
-  loadEntries().then(loadMe);
+  loadEntries().then(loadMe).then(function(){
+    var inv=new URLSearchParams(location.search).get('invite');
+    if(inv&&!user){$('authInvite').value=inv.trim().toUpperCase().slice(0,16);$('authModal').classList.add('open');setMode('register')}
+  });
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
     navigator.serviceWorker.register('/sw.js').catch(function(){});
   }

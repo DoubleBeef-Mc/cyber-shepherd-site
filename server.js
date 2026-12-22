@@ -63,6 +63,14 @@ const hadVerified = db.prepare("PRAGMA table_info(users)").all().map(c => c.name
 ensureCol('users', 'verified', 'ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 0');
 if (!hadVerified) db.exec('UPDATE users SET verified=1'); // 迁移前账号视为已验证，不追溯锁人
 ensureCol('users', 'nickname', "ALTER TABLE users ADD COLUMN nickname TEXT NOT NULL DEFAULT ''");
+// 邀请活动：邀请码 / 邀请人 / 永久会员 / 注册 IP 哈希（防自邀，只存哈希）
+ensureCol('users', 'invite_code', "ALTER TABLE users ADD COLUMN invite_code TEXT NOT NULL DEFAULT ''");
+ensureCol('users', 'invited_by', 'ALTER TABLE users ADD COLUMN invited_by INTEGER');
+ensureCol('users', 'invite_rewarded', 'ALTER TABLE users ADD COLUMN invite_rewarded INTEGER NOT NULL DEFAULT 0');
+ensureCol('users', 'member', 'ALTER TABLE users ADD COLUMN member INTEGER NOT NULL DEFAULT 0');
+ensureCol('users', 'member_since', 'ALTER TABLE users ADD COLUMN member_since INTEGER');
+ensureCol('users', 'reg_ip_hash', "ALTER TABLE users ADD COLUMN reg_ip_hash TEXT NOT NULL DEFAULT ''");
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_invite_code ON users(invite_code) WHERE invite_code<>\'\'');
 ensureCol('comments', 'parent_id', 'ALTER TABLE comments ADD COLUMN parent_id INTEGER');
 ensureCol('entries', 'review_state', "ALTER TABLE entries ADD COLUMN review_state TEXT NOT NULL DEFAULT ''");
 ensureCol('entries', 'import_source', "ALTER TABLE entries ADD COLUMN import_source TEXT NOT NULL DEFAULT ''");
@@ -192,20 +200,67 @@ function sessionUser(req) {
   const m = (req.headers.cookie || '').match(/(?:^|;\s*)sid=([a-f0-9]{64})/);
   if (!m) return null;
   const th = crypto.createHash('sha256').update(m[1]).digest('hex');
-  return db.prepare('SELECT u.id,u.email,u.verified,u.nickname FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?').get(th, now()) || null;
+  return db.prepare('SELECT u.id,u.email,u.verified,u.nickname,u.member,u.invite_code FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?').get(th, now()) || null;
 }
 const isAdmin = u => !!u && ADMIN_EMAIL && u.email === ADMIN_EMAIL;
 const isVerified = u => !!u && (u.verified === 1 || isAdmin(u));
 const canPost = u => isVerified(u) || !VERIFY_ENFORCED;
 const displayName = u => (u.nickname && u.nickname.trim()) ? u.nickname.trim() : ('牧羊人' + u.id);
 
+// ---- 邀请活动：邀请新人注册并验证邮箱，双方得永久会员（标识 + 评论免审 + 投稿优先审）----
+const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 去掉易混字符
+function newInviteCode() {
+  for (let i = 0; i < 20; i++) {
+    let code = '';
+    for (const b of crypto.randomBytes(8)) code += INVITE_ALPHABET[b % INVITE_ALPHABET.length];
+    if (!db.prepare('SELECT id FROM users WHERE invite_code=?').get(code)) return code;
+  }
+  return crypto.randomBytes(6).toString('hex').toUpperCase();
+}
+// 老用户补邀请码
+for (const r of db.prepare("SELECT id FROM users WHERE invite_code=''").all())
+  db.prepare('UPDATE users SET invite_code=? WHERE id=?').run(newInviteCode(), r.id);
+const ipHashOf = ip => crypto.createHash('sha256')
+  .update((process.env.ANALYTICS_SALT || ADMIN_EMAIL || 'cyber-shepherd') + '|' + String(ip || '')).digest('hex').slice(0, 32);
+// 邮箱规范化防小号：去 +后缀，Gmail/Googlemail 去点并统一域名；同域名本身不拦（qq.com 人人都是）
+function normEmail(email) {
+  let [local, domain] = String(email || '').toLowerCase().split('@');
+  if (!domain) return String(email || '').toLowerCase();
+  local = local.split('+')[0];
+  if (domain === 'gmail.com' || domain === 'googlemail.com') { local = local.replace(/\./g, ''); domain = 'gmail.com'; }
+  return local + '@' + domain;
+}
+const isMember = userId => { const r = db.prepare('SELECT member FROM users WHERE id=?').get(userId); return !!(r && r.member === 1); };
+// 被邀请人验证成功后结算：双方会员。防自邀：同注册 IP 哈希、或规范化邮箱相同，不发奖（标 2 不再重试）
+function settleInvite(inviteeId) {
+  const me = db.prepare('SELECT * FROM users WHERE id=?').get(inviteeId);
+  if (!me || !me.invited_by || me.invite_rewarded !== 0) return false;
+  if (me.verified !== 1 && VERIFY_ENFORCED) return false; // 还没验证，等验证时再结算
+  const inviter = db.prepare('SELECT * FROM users WHERE id=?').get(me.invited_by);
+  if (!inviter || inviter.id === me.id) { db.prepare('UPDATE users SET invite_rewarded=2 WHERE id=?').run(me.id); return false; }
+  if (inviter.verified !== 1 && VERIFY_ENFORCED && !isAdmin(inviter)) return false; // 邀请人自己先验证，验证时再结算
+  const sameIp = me.reg_ip_hash && inviter.reg_ip_hash && me.reg_ip_hash === inviter.reg_ip_hash;
+  if (sameIp || normEmail(me.email) === normEmail(inviter.email)) {
+    db.prepare('UPDATE users SET invite_rewarded=2 WHERE id=?').run(me.id); return false;
+  }
+  const t = now();
+  db.prepare('UPDATE users SET member=1, member_since=COALESCE(member_since,?) WHERE id IN (?,?)').run(t, me.id, inviter.id);
+  db.prepare('UPDATE users SET invite_rewarded=1 WHERE id=?').run(me.id);
+  return true;
+}
+// 邀请人刚验证完时，结算他名下已验证的被邀请人
+function settleInvitesOf(inviterId) {
+  for (const r of db.prepare('SELECT id FROM users WHERE invited_by=? AND invite_rewarded=0').all(inviterId)) settleInvite(r.id);
+}
+
 // ---- 积分 / 等级 / 徽章 ----
-// 投稿上线 +50、举报确认 +20、打卡 +2（每日上限 10）、评论获赞 +1（每日上限 20，取消扣回）、每日登录 +1。
+// 投稿上线 +200、举报确认 +20、打卡 +2（每日上限 10）、评论获赞 +1（每日上限 20，取消扣回）、每日登录 +1。
 // 同一动作只奖一次（dedupe_key 唯一）；取消打卡不扣分，重复打卡不重复奖；自己给自己点赞不奖。
+// 阈值按投稿 +200 设计：1 条上线只到 Lv2，2 条到 Lv3（评论免审），5 条到 Lv4（投稿优先审），约 13 条满级
 const LEVELS = [
-  { level: 1, name: '新牧人', min: 0 }, { level: 2, name: '巡羊人', min: 50 },
-  { level: 3, name: '找羊人', min: 150 }, { level: 4, name: '牧羊达人', min: 400 },
-  { level: 5, name: '羊毛猎手', min: 1000 },
+  { level: 1, name: '新牧人', min: 0 }, { level: 2, name: '巡羊人', min: 100 },
+  { level: 3, name: '找羊人', min: 400 }, { level: 4, name: '牧羊达人', min: 1000 },
+  { level: 5, name: '羊毛猎手', min: 2500 },
 ];
 const POINTS_DAILY_CAP = { claim: 10, like: 20 };
 const shanghaiDay = (t = now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date(t));
@@ -281,7 +336,7 @@ function levelOf(points) {
 }
 function userStanding(userId) {
   const points = pointsOf(userId);
-  return Object.assign({ points }, levelOf(points));
+  return Object.assign({ points, member: isMember(userId) }, levelOf(points));
 }
 function award(userId, delta, reason, label, ref, dedupeKey) {
   if (!userId) return false;
@@ -304,7 +359,7 @@ function award(userId, delta, reason, label, ref, dedupeKey) {
 const awardDailyLogin = userId => award(userId, 1, 'login', '每日登录', 'login:' + shanghaiDay(), 'login:' + shanghaiDay());
 function awardEntryPublished(row) {
   if (row && row.published === 1 && row.contributor_id)
-    award(row.contributor_id, 50, 'submission', '投稿上线：' + row.title, 'entry:' + row.slug, 'entry:' + row.slug);
+    award(row.contributor_id, 200, 'submission', '投稿上线：' + row.title, 'entry:' + row.slug, 'entry:' + row.slug);
 }
 function badgesOf(userId) {
   const n = (sql, ...a) => db.prepare(sql).get(...a).n;
@@ -612,7 +667,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v7-stats-20261222';
+const CACHE='cyber-shepherd-v8-invite-20261223';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -773,7 +828,7 @@ const server = http.createServer(async (req, res) => {
         (SELECT COUNT(*) FROM entries e WHERE e.contributor_id=u.id AND e.published=1) AS n
         FROM users u JOIN points_log pl ON pl.user_id=u.id
         GROUP BY u.id HAVING points>0 ORDER BY points DESC, n DESC, u.id LIMIT 20`).all();
-      return send(req, res, 200, { leaders: rows.map(r => { const st = userStanding(r.id); return { name: displayName(r), count: r.n, points: st.points, level: st.level, levelName: st.name }; }) });
+      return send(req, res, 200, { leaders: rows.map(r => { const st = userStanding(r.id); return { name: displayName(r), count: r.n, points: st.points, level: st.level, levelName: st.name, member: st.member }; }) });
     }
     if (p === '/api/activity' && req.method === 'GET') {
       const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
@@ -798,8 +853,17 @@ const server = http.createServer(async (req, res) => {
       if (String(b.password || '').length < 8) return send(req, res, 400, { error: '密码至少 8 位' });
       if (!checkCaptcha(b.captchaId, b.captchaAns)) return send(req, res, 400, { error: '验证码不对，换一题再试' });
       if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) return send(req, res, 409, { error: '这个邮箱已注册，直接登录' });
-      const info = db.prepare('INSERT INTO users(email,pass,created,verified,nickname) VALUES(?,?,?,0,?)').run(email, hashPass(b.password), now(), nickname);
+      const inviteCode = String(b.inviteCode || '').trim().toUpperCase().slice(0, 16);
+      let inviter = null;
+      if (inviteCode) {
+        inviter = db.prepare('SELECT id FROM users WHERE invite_code=?').get(inviteCode) || null;
+        if (!inviter) return send(req, res, 400, { error: '邀请码不对，检查一下或清空再注册' });
+      }
+      const myCode = newInviteCode();
+      const info = db.prepare('INSERT INTO users(email,pass,created,verified,nickname,invite_code,invited_by,reg_ip_hash) VALUES(?,?,?,0,?,?,?,?)')
+        .run(email, hashPass(b.password), now(), nickname, myCode, inviter ? inviter.id : null, ipHashOf(ip));
       const user = { id: Number(info.lastInsertRowid), email, verified: 0, nickname };
+      if (inviter && !VERIFY_ENFORCED) settleInvite(user.id); // 验证暂缓时注册即结算；强制验证时等验证成功
       awardDailyLogin(user.id);
       const mail = VERIFY_ENFORCED ? await mailCode(user, 'verify') : { sent: false, configured: false };
       return send(req, res, 201, {
@@ -843,6 +907,7 @@ const server = http.createServer(async (req, res) => {
       const chk = checkCode(u.id, 'reset', b.code);
       if (!chk.ok) return send(req, res, 400, { error: chk.error });
       db.prepare('UPDATE users SET pass=?, verified=1 WHERE id=?').run(hashPass(b.newPassword), u.id);
+      settleInvite(u.id); settleInvitesOf(u.id);
       db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
       awardDailyLogin(u.id);
       return send(req, res, 200, { email, admin: isAdmin(u), verified: true, standing: userStanding(u.id) }, { 'Set-Cookie': cookieFor(makeSession(u.id)) });
@@ -853,7 +918,7 @@ const server = http.createServer(async (req, res) => {
       const favs = db.prepare('SELECT entry_id FROM favorites WHERE user_id=?').all(u.id).map(r => r.entry_id);
       const claims = db.prepare('SELECT entry_id FROM claims WHERE user_id=?').all(u.id).map(r => r.entry_id);
       const myReports = db.prepare("SELECT entry_id FROM reports WHERE user_id=? AND status='pending'").all(u.id).map(r => r.entry_id);
-      return send(req, res, 200, { user: { email: u.email, nickname: displayName(u), rawNickname: u.nickname || '', admin: isAdmin(u), verified: isVerified(u), standing: userStanding(u.id) }, favorites: favs, claims, reports: myReports, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED });
+      return send(req, res, 200, { user: { email: u.email, nickname: displayName(u), rawNickname: u.nickname || '', admin: isAdmin(u), verified: isVerified(u), member: isMember(u.id), standing: userStanding(u.id) }, favorites: favs, claims, reports: myReports, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED });
     }
     // 评论公开读（只显示已审核），含点赞数与本人是否点过
     if (p === '/api/comments' && req.method === 'GET') {
@@ -890,7 +955,8 @@ const server = http.createServer(async (req, res) => {
       const chk = checkCode(u.id, 'verify', b.code);
       if (!chk.ok) return send(req, res, 400, { error: chk.error });
       db.prepare('UPDATE users SET verified=1 WHERE id=?').run(u.id);
-      return send(req, res, 200, { verified: true });
+      const member = settleInvite(u.id); settleInvitesOf(u.id);
+      return send(req, res, 200, { verified: true, member: member || isMember(u.id) });
     }
     if (p === '/api/verify/resend' && req.method === 'POST') {
       if (isVerified(u)) return send(req, res, 200, { verified: true });
@@ -956,7 +1022,7 @@ const server = http.createServer(async (req, res) => {
         if (!parent) return send(req, res, 400, { error: '回复的评论不存在' });
         parentId = parent.id;
       }
-      const status = (isAdmin(u) || userStanding(u.id).level >= 3) ? 'approved' : 'pending'; // Lv3 起免审直发，后台仍可删
+      const status = (isAdmin(u) || isMember(u.id) || userStanding(u.id).level >= 3) ? 'approved' : 'pending'; // 会员或 Lv3 起免审直发，后台仍可删
       const info = db.prepare('INSERT INTO comments(user_id,entry_id,body,status,created,parent_id) VALUES(?,?,?,?,?,?)').run(u.id, b.entry, body, status, now(), parentId);
       return send(req, res, 201, { status, id: Number(info.lastInsertRowid) });
     }
@@ -1012,7 +1078,14 @@ const server = http.createServer(async (req, res) => {
       const claimRows = db.prepare('SELECT e.* FROM claims c JOIN entries e ON e.slug=c.entry_id WHERE c.user_id=? AND e.published=1 ORDER BY c.created DESC').all(u.id);
       const myReports = db.prepare('SELECT id,entry_id,reason,status,created FROM reports WHERE user_id=? ORDER BY created DESC LIMIT 50').all(u.id);
       const pointsLog = db.prepare('SELECT delta,reason,label,created FROM points_log WHERE user_id=? AND delta<>0 ORDER BY created DESC, id DESC LIMIT 50').all(u.id);
-      return send(req, res, 200, { comments, submissions, favorites: favRows.map(entryOut), claims: claimRows.map(entryOut), reports: myReports, approvedSubmissions: approved, standing: userStanding(u.id), badges: badgesOf(u.id), pointsLog });
+      const meRow = db.prepare('SELECT invite_code,member,member_since FROM users WHERE id=?').get(u.id);
+      const invite = {
+        code: meRow.invite_code, link: SITE_ORIGIN + '/?invite=' + meRow.invite_code,
+        invited: db.prepare('SELECT COUNT(*) AS n FROM users WHERE invited_by=?').get(u.id).n,
+        rewarded: db.prepare('SELECT COUNT(*) AS n FROM users WHERE invited_by=? AND invite_rewarded=1').get(u.id).n,
+        member: meRow.member === 1, memberSince: meRow.member_since || null,
+      };
+      return send(req, res, 200, { comments, submissions, favorites: favRows.map(entryOut), claims: claimRows.map(entryOut), reports: myReports, approvedSubmissions: approved, standing: userStanding(u.id), badges: badgesOf(u.id), pointsLog, invite });
     }
 
     // ---- 管理员 ----
@@ -1024,8 +1097,8 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/admin/pending' && req.method === 'GET') {
         const comments = db.prepare(`SELECT c.id,c.entry_id,c.body,c.created,u.email,u.nickname,c.user_id FROM comments c JOIN users u ON u.id=c.user_id WHERE c.status='pending' ORDER BY c.created`).all();
         const submissions = db.prepare(`SELECT s.id,s.title,s.url,s.note,s.created,u.email,u.nickname,s.user_id FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created`).all()
-          .map(s => Object.assign(s, { standing: userStanding(s.user_id), priority: userStanding(s.user_id).level >= 4 }))
-          .sort((a, b) => (b.priority - a.priority) || (a.created - b.created)); // Lv4 起投稿优先审
+          .map(s => { const st = userStanding(s.user_id); return Object.assign(s, { standing: st, priority: st.level >= 4 || st.member }); })
+          .sort((a, b) => (b.priority - a.priority) || (a.created - b.created)); // 会员或 Lv4 起投稿优先审
         const importEntries = db.prepare("SELECT * FROM entries WHERE review_state='pending' ORDER BY created").all().map(entryOut);
         return send(req, res, 200, { comments: comments.map(c => Object.assign(c, { standing: userStanding(c.user_id) })), submissions, importEntries });
       }
@@ -1154,7 +1227,7 @@ const server = http.createServer(async (req, res) => {
         const dump = {
           exportedAt: new Date().toISOString(),
           entries: db.prepare('SELECT * FROM entries').all(),
-          users: db.prepare('SELECT id,email,nickname,verified,created FROM users').all(),
+          users: db.prepare('SELECT id,email,nickname,verified,created,invite_code,invited_by,invite_rewarded,member,member_since FROM users').all(),
           comments: db.prepare('SELECT * FROM comments').all(),
           submissions: db.prepare('SELECT * FROM submissions').all(),
           favorites: db.prepare('SELECT * FROM favorites').all(),
