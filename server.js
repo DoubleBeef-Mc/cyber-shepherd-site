@@ -330,7 +330,7 @@ function sitemapXml() {
 const MANIFEST = JSON.stringify({
   name: '赛博牧羊人 · 羊毛汇总', short_name: '赛博牧羊人',
   description: SITE_DESC, lang: 'zh-CN', start_url: '/', scope: '/',
-  display: 'standalone', background_color: '#f6f1e7', theme_color: '#f6f1e7',
+  display: 'standalone', background_color: '#070b12', theme_color: '#070b12',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -338,7 +338,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v2-20261222';
+const CACHE='cyber-shepherd-v3-dark-20261222';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -23,3 +23,8 @@
 - 防重复：同 slug 或同官方链接（忽略末尾斜杠/大小写）已存在返回 409 并带已有条目信息。slug 可选，缺省由厂商+标题生成，纯中文标题生成 `deal-日期-哈希`。
 - 字段：title、url（必填），vendor、description/deck、deadline、status（open/pitfall/expired 或 可领/避坑/已失效）、types、gates、usage、facts、pit、src、verified、source。调用细节见 workspace 里的《扫描进站说明》。
 - `healthz` 新增 `importConfigured` 表示导入接口是否已启用。
+
+## 深色视觉（2026-12-22，用户选定 B 版）
+- 全站深墨蓝底（#070b12）+ 霓虹青 #35e0d4 + 金 #c9a86a，衬线大标题，牧羊人头像圆形 logo + 主视觉大图（复用 `/icon-192.png`、`/icon-512.png`，不重复内嵌）。
+- 首页两列玻璃感卡片（移动端单列），状态徽章：可领绿/即将截止琥珀/避坑橙红/已失效灰；标签：类型青、门槛金（免绑卡绿）、用法灰；「坑」橙红竖线块。
+- 详情页、登录弹窗、投稿、后台、用户主页同风格。PWA manifest/theme-color 改深色，SW 缓存升 v3。只换视觉，功能与数据未动。
