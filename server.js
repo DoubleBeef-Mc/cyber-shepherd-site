@@ -2,8 +2,10 @@
 // 静态页 + 用户 API（注册/邮箱验证/登录/找回密码/收藏/评论/投稿/审核），SQLite 存数据。
 // 环境变量：PORT（Railway 注入）、DB_PATH（卷路径，如 /data/app.db）、ADMIN_EMAIL（管理员邮箱，可选）
 // 邮箱验证：RESEND_API_KEY + MAIL_FROM（如 赛博牧羊人 <noreply@你的域名>）。
-// 没配密钥时：非 production 打日志走测试模式；production 明确提示未配置（注册可完成、收藏可用，
-// 但收不到验证码，评论/投稿会被未验证拦住——所以线上开通用户功能前必须先配好发信）。
+// 没配密钥时：非 production 打日志走测试模式并强制验证；production 暂不强制验证
+// （2026-12-21 站长决定先不买域名、无验证上线：注册/收藏/评论/投稿照常，评论投稿仍先审，
+// 只是密码忘了找不回。以后配好 RESEND_API_KEY + MAIL_FROM，验证自动恢复强制，
+// 此前注册的未验证账号届时会被要求补验证才能评论/投稿。）
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -18,6 +20,8 @@ const MAIL_FROM = process.env.MAIL_FROM || '';
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 const IS_PROD = process.env.NODE_ENV === 'production';
 const MAIL_CONFIGURED =!!(RESEND_API_KEY && MAIL_FROM);
+// 生产没配发信 = 验证暂缓，不拦评论/投稿；开发测试模式仍强制，方便测验证流程
+const VERIFY_ENFORCED = MAIL_CONFIGURED || !IS_PROD;
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true});
 const db = new DatabaseSync(DB_PATH);
 db.exec(`
@@ -75,6 +79,7 @@ return row || null;
 }
 const isAdmin = u =>!!u && ADMIN_EMAIL && u.email === ADMIN_EMAIL;
 const isVerified = u =>!!u && (u.verified === 1 || isAdmin(u));
+const canPost = u => isVerified(u) || !VERIFY_ENFORCED;
 
 // ---- 发信（Resend）----
 async function sendMail(to, subject, text) {
@@ -173,7 +178,7 @@ if (p === '/' || p === '/index.html') {
 res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8'});
 return res.end(indexHtml());
 }
-if (p === '/healthz') return send(res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED});
+if (p === '/healthz') return send(res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED});
 if (!p.startsWith('/api/')) return send(res, 404, { error: 'not found'});
 
 if (p === '/api/captcha' && req.method === 'GET') return send(res, 200, newCaptcha());
@@ -188,12 +193,12 @@ if (!checkCaptcha(b.captchaId, b.captchaAns)) return send(res, 400, { error: '�
 if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) return send(res, 409, { error: '这个邮箱已注册，直接登录'});
 const info = db.prepare('INSERT INTO users(email,pass,created,verified) VALUES(?,?,?,0)').run(email, hashPass(b.password), now());
 const user = { id: Number(info.lastInsertRowid), email, verified: 0};
-const mail = await mailCode(user, 'verify');
+const mail = VERIFY_ENFORCED ? await mailCode(user, 'verify') : { sent: false, configured: false };
 const token = makeSession(user.id);
 return send(res, 201, {
 email, admin: isAdmin(user), verified: isVerified(user),
-mailConfigured: MAIL_CONFIGURED, mailSent: mail.sent,
-warning: MAIL_CONFIGURED? (mail.sent? null: '验证邮件没发出去，稍后点重发'): (IS_PROD? MAIL_NOT_CONFIGURED_MSG: '测试模式：验证码打在服务端日志里'),
+mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, mailSent: mail.sent,
+warning: !VERIFY_ENFORCED? '注册成功。邮箱验证暂未开启，评论和投稿照常（先审后显）；密码忘了暂时找不回，记好密码。': (MAIL_CONFIGURED? (mail.sent? null: '验证邮件没发出去，稍后点重发'): '测试模式：验证码打在服务端日志里'),
 }, { 'Set-Cookie': cookieFor(token)});
 }
 
@@ -204,7 +209,7 @@ const email = String(b.email || '').trim().toLowerCase();
 const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
 if (!u ||!verifyPass(String(b.password || ''), u.pass)) return send(res, 401, { error: '邮箱或密码不对'});
 const token = makeSession(u.id);
-return send(res, 200, { email, admin: isAdmin(u), verified: isVerified(u), mailConfigured: MAIL_CONFIGURED}, { 'Set-Cookie': cookieFor(token)});
+return send(res, 200, { email, admin: isAdmin(u), verified: isVerified(u), mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED}, { 'Set-Cookie': cookieFor(token)});
 }
 
 if (p === '/api/logout' && req.method === 'POST') {
@@ -245,9 +250,9 @@ return send(res, 200, { email, admin: isAdmin(u), verified: true}, { 'Set-Cookie
 
 if (p === '/api/me' && req.method === 'GET') {
 const u = sessionUser(req);
-if (!u) return send(res, 200, { user: null, mailConfigured: MAIL_CONFIGURED});
+if (!u) return send(res, 200, { user: null, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED});
 const favs = db.prepare('SELECT entry_id FROM favorites WHERE user_id=?').all(u.id).map(r => r.entry_id);
-return send(res, 200, { user: { email: u.email, admin: isAdmin(u), verified: isVerified(u)}, favorites: favs, mailConfigured: MAIL_CONFIGURED});
+return send(res, 200, { user: { email: u.email, admin: isAdmin(u), verified: isVerified(u)}, favorites: favs, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED});
 }
 
 // 评论公开读（只显示已审核）
@@ -293,11 +298,11 @@ db.prepare('INSERT INTO favorites VALUES(?,?,?)').run(u.id, b.entry, now());
 return send(res, 200, { favorited: true});
 }
 
-// 评论/投稿拦未验证：产生公开或待审内容，是垃圾账号的主要入口
+// 评论/投稿拦未验证（验证强制时）：产生公开或待审内容，是垃圾账号的主要入口；验证暂缓时放行，仍先审
 const unverifiedBlock = () => send(res, 403, { error: '先验证邮箱才能评论和投稿，验证码在注册邮箱里，页面上方可以填', code: 'unverified'});
 
 if (p === '/api/comments' && req.method === 'POST') {
-if (!isVerified(u)) return unverifiedBlock();
+if (!canPost(u)) return unverifiedBlock();
 if (!rateLimit('comment:' + u.id, 10, 36e5)) return send(res, 429, { error: '评论太频繁，稍后再试'});
 const b = await readBody(req);
 const body = String(b.body || '').trim();
@@ -317,7 +322,7 @@ return send(res, 200, { ok: true});
 }
 
 if (p === '/api/submissions' && req.method === 'POST') {
-if (!isVerified(u)) return unverifiedBlock();
+if (!canPost(u)) return unverifiedBlock();
 if (!rateLimit('submit:' + u.id, 5, 864e5)) return send(res, 429, { error: '今天投稿够多了，明天再来'});
 const b = await readBody(req);
 const title = String(b.title || '').trim(), link = String(b.url || '').trim(), note = String(b.note || '').trim();
