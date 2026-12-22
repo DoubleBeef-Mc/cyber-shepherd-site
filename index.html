@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>赛博牧羊人 · 羊毛汇总</title>
-<meta name="description" content="只发验过的 AI 免费资源，坑写在前面。每条核过官方条款，标核验日期、截止倒计时，过期标失效不删。">
+<meta name="description" content="免费的 AI 额度、算力和工具，都在这。每条核过官方条款，标核验日期和截止倒计时，过期标失效不删。">
 <!--OG:START-->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="赛博牧羊人">
 <meta property="og:title" content="赛博牧羊人 · 羊毛汇总">
-<meta property="og:description" content="只发验过的 AI 免费资源，坑写在前面。每条核过官方条款，标核验日期、截止倒计时，过期标失效不删。">
+<meta property="og:description" content="免费的 AI 额度、算力和工具，都在这。每条核过官方条款，标核验日期和截止倒计时，过期标失效不删。">
 <meta property="og:url" content="https://cyber-shepherd.com/">
 <meta property="og:image" content="https://cyber-shepherd.com/icon-512.png">
 <meta name="twitter:card" content="summary">
@@ -268,7 +268,8 @@
     .wordmark .en{letter-spacing:.3em}
     nav.mainnav{display:none}
     .hero{padding:34px 0 24px;min-height:0}
-    .hero h1{font-size:38px}
+    .hero h1{font-size:34px}
+    .hero h1 em,.hero h1 .gold{white-space:nowrap}
     .hero .lede{font-size:15px}
     .hero .avatar{width:230px;height:230px;right:-60px;top:-16px;opacity:.4}
     .stats{gap:12px;margin-top:26px}
@@ -284,6 +285,11 @@
     .submitbox,.adminbox{padding:20px}
     footer .flinks{text-align:left}
     nav.filters .flabel{width:40px}
+    .toolbar{position:static}
+    nav.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+    nav.filters::-webkit-scrollbar{display:none}
+    nav.filters button{flex:none}
+    article{scroll-margin-top:16px}
   }
   @media print{.toolbar,#top,#toast,.copy,.userbar,.board,nav.mainnav{display:none!important}}
 </style>
@@ -291,9 +297,9 @@
 <body>
 <div class="wrap">
 <header class="topbar">
-  <img class="logo" src="/icon-192.png" alt="赛博牧羊人">
+  <img class="logo" src="/icon-192.png" alt="赛博牧羊人" width="56" height="56">
   <div class="wordmark">
-    <div class="name"><a href="/" id="homeLink">赛博牧羊人<em>。</em></a></div>
+    <div class="name"><a href="/" id="homeLink">赛博牧羊人</a></div>
     <div class="en">CYBER SHEPHERD</div>
   </div>
   <nav class="mainnav">
@@ -323,9 +329,9 @@
 
 <div id="homeView">
   <section class="hero">
-    <img class="avatar" src="/icon-512.png" alt="">
+    <img class="avatar" src="/icon-512.png" alt="" width="440" height="440" decoding="async">
     <div class="kick">AI 羊毛情报 · 每日核验</div>
-    <h1>免费的 AI <em>额度</em>、<span class="gold">算力</span><br>和工具，都在这。</h1>
+    <h1>免费的 AI <em>额度</em>、<span class="gold">算力</span><br>和工具，都在这</h1>
     <p class="lede">每条都核对官方条款，额度多少、门槛多高、坑在哪、什么时候截止，写清楚再上架。过期标失效，不删。</p>
     <p class="meta" id="metaLine">加载中…</p>
     <div class="stats" id="stats"></div>
@@ -448,7 +454,7 @@
 </div>
 
 <footer>
-  <div class="slogan">只发验过的羊毛<br>坑写在<em>前面</em>。</div>
+  <div class="slogan">只发验过的羊毛<br>坑写在<em>前面</em></div>
   <div class="flinks">赛博牧羊人 · 公众号同名 · <a href="/feed.xml">订阅 RSS</a><br>
   条目来自官方一手消息，核验后发布；额度会变，领之前以官方页面为准。<br>
   本站跑在 Railway 免费档上，羊毛用在羊毛上。手机浏览器「添加到主屏幕」能当 App 用。<br>
@@ -476,7 +482,8 @@
   var today=new Date();today.setHours(0,0,0,0);
   function daysLeft(e){if(!e.deadline)return null;return Math.round((new Date(e.deadline+'T00:00:00')-today)/86400000)}
   function isExpired(e){var d=daysLeft(e);return e.status==='expired'||(d!==null&&d<0)}
-  function isSoon(e){var d=daysLeft(e);return !isExpired(e)&&d!==null&&d>=0&&d<=7}
+  function isSoon(e){var d=daysLeft(e);return statusOf(e)==='open'&&d!==null&&d>=0&&d<=7}
+  function fmtDate(s){if(!s)return'';var p=String(s).split('-');if(p.length!==3)return s;var y=+p[0];return (y===today.getFullYear()?'':y+'年')+(+p[1])+'月'+(+p[2])+'日'}
   function statusOf(e){if(isExpired(e))return'expired';return e.status}
   var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止'};
   // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
@@ -489,7 +496,7 @@
     if(d<0)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取已截止':'已失效')+'</span>';
     if(d===0)return'<span class="countdown">'+(e.deadlineType==='claim'?'今天截止领取':'今天截止')+'</span>';
     if(d<=7)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取还剩 ':'还剩 ')+d+' 天</span>';
-    return'<span class="countdown calm">截止 '+esc(e.deadline)+'</span>';
+    return'<span class="countdown calm">'+fmtDate(e.deadline)+'截止</span>';
   }
   function chipsHtml(e){
     var h='';
@@ -507,7 +514,7 @@
     if(e.facts&&e.facts.length)h+='<ul class="facts">'+e.facts.map(function(f){return'<li><b>'+esc(f[0])+'</b><span class="v">'+esc(f[1])+'</span></li>'}).join('')+'</ul>';
     if(e.pit)h+='<p class="pit"><b>'+esc(e.pitLabel||'坑')+'</b>　'+esc(e.pit)+'</p>';
     h+='<div class="tags">'+chipsHtml(e)+'</div>';
-    h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' 官方：<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.url.replace(/^https?:\/\//,''))+'</a>':'');
+    h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.url.replace(/^https?:\/\//,''))+'</a>':'');
     if(e.url)h+=' <button class="copy" data-copy="'+esc(e.url)+'" type="button">复制官网链接</button>';
     h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
     h+='<div class="actions"><button class="ubtn favbtn'+(favs.has(e.slug)?' faved':'')+'" data-fav="'+esc(e.slug)+'" type="button">'+(favs.has(e.slug)?'已收藏':'收藏')+'</button>';
@@ -616,8 +623,9 @@
     if(sel.gate.size&&!e.gates.some(function(t){return sel.gate.has(t)}))return false;
     if(sel.usage.size&&!sel.usage.has(e.usage))return false;
     if(kw){
-      var hay=(e.title+' '+e.deck+' '+e.pit+' '+e.types.join(' ')+' '+e.gates.join(' ')+' '+e.usage+' '+e.facts.map(function(f){return f.join(' ')}).join(' ')).toLowerCase();
-      if(hay.indexOf(kw)<0)return false;
+      var hay=(e.title+' '+e.deck+' '+e.pit+' '+e.src+' '+e.url+' '+e.types.join(' ')+' '+e.gates.join(' ')+' '+e.usage+' '+e.facts.map(function(f){return f.join(' ')}).join(' ')).toLowerCase();
+      var words=kw.split(/\s+/);
+      for(var i=0;i<words.length;i++)if(hay.indexOf(words[i])<0)return false;
     }
     return true;
   }
@@ -641,11 +649,11 @@
     $('stats').innerHTML=
       '<div><b>'+entries.length+'</b><span>在册条目</span></div>'+
       '<div><b>'+n(function(e){return statusOf(e)==='open'})+'</b><span>现在可领</span></div>'+
-      '<div><b>'+n(function(e){return isExpired(e)})+'</b><span>已失效</span></div>'+
       '<div><b>'+n(function(e){return statusOf(e)==='pitfall'})+'</b><span>避坑提醒</span></div>'+
+      '<div><b>'+n(function(e){return isExpired(e)})+'</b><span>已失效</span></div>'+
       '<div class="hot"><b>'+n(isSoon)+'</b><span>7 天内截止</span></div>';
     var latest=entries.map(function(e){return e.verified}).filter(Boolean).sort().pop()||'';
-    $('metaLine').textContent='最后核验：'+latest+' · 共 '+entries.length+' 条';
+    $('metaLine').textContent='最后核验：'+(latest?fmtDate(latest):'—')+' · 共 '+entries.length+' 条';
   }
   $('q').addEventListener('input',renderList);
   $('sort').addEventListener('change',renderList);
@@ -657,10 +665,17 @@
 
   // ---- 视图 ----
   var currentSlug=null;
+  var currentView='home';
   function showView(v){
+    currentView=v;
     $('homeView').hidden=v!=='home';
     $('detailView').hidden=v!=='detail';
     $('profileView').hidden=v!=='profile';
+    applyChrome();
+  }
+  function applyChrome(){
+    $('submitBox').hidden=!(user&&currentView==='home');
+    $('adminBox').hidden=!(user&&user.admin&&currentView==='home');
   }
   function renderDetail(slug,scroll){
     var e=entries.filter(function(x){return x.slug===slug})[0];
@@ -685,7 +700,7 @@
 
   // ---- 评论 ----
   function commentHtml(c,slug){
-    var h='<div class="comment'+(c.parentId?' reply':'')+'" id="cmt-'+c.id+'"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+new Date(c.created).toLocaleDateString()+'</span><br>'+esc(c.body);
+    var h='<div class="comment'+(c.parentId?' reply':'')+'" id="cmt-'+c.id+'"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+fmtDate(new Date(c.created).toISOString().slice(0,10))+'</span><br>'+esc(c.body);
     h+='<div class="cops"><button class="linkbtn" data-like="'+c.id+'" type="button">'+(c.liked?'♥':'♡')+' '+c.likes+'</button>';
     if(!c.parentId)h+='<button class="linkbtn" data-reply="'+c.id+'" type="button">回复</button>';
     if(c.mine||(user&&user.admin))h+='<button class="linkbtn" data-delc="'+c.id+'" type="button">删除</button>';
@@ -731,7 +746,7 @@
   function loadBoard(){
     Promise.all([api('/api/activity'),api('/api/leaderboard')]).then(function(rs){
       var a=rs[0],lb=rs[1];
-      $('freshList').innerHTML=a.fresh.map(function(e){return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">核验 '+esc(e.verified)+'</span></li>'}).join('')||'<li class="dim">暂无</li>';
+      $('freshList').innerHTML=a.fresh.map(function(e){return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">核验 '+fmtDate(e.verified)+'</span></li>'}).join('')||'<li class="dim">暂无</li>';
       var soon=a.soon.slice();
       $('soonList').innerHTML=(a.favSoon&&a.favSoon.length?'<li style="color:var(--red)">你收藏的要截止了：'+a.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
         (soon.map(function(e){var d=daysLeft(e);return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">'+(d===0?'今天截止':'还剩 '+d+' 天')+'</span></li>'}).join('')||'<li class="dim">7 天内没有要截止的</li>');
@@ -749,14 +764,15 @@
     if(user){
       $('who').textContent='已登录：'+user.nickname+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
-      $('submitBox').hidden=false;refreshSubCaptcha();loadMine();
-      if(user.admin){$('adminBox').hidden=false;loadPending();loadAdminEntries();loadReports();loadImports()}
+      refreshSubCaptcha();loadMine();
+      if(user.admin){loadPending();loadAdminEntries();loadReports();loadImports()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能还没开通，条目照常看。':(verifyEnforced?'收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。':'收藏、评论、投稿线索，先注册个账号。密码忘了暂时找不回，记好密码。');
       $('btnAuth').hidden=!apiOk;$('btnLogout').hidden=true;$('btnFavFilter').hidden=true;$('btnProfile').hidden=true;
-      $('submitBox').hidden=true;$('adminBox').hidden=true;$('verifyBar').hidden=true;
+      $('verifyBar').hidden=true;
     }
+    applyChrome();
     renderList();loadBoard();
   }
   function loadMe(){
@@ -764,6 +780,7 @@
       .catch(function(){apiOk=false;renderAuth()});
   }
   function statusText(s){return{pending:'待核验',approved:'已通过',rejected:'未通过'}[s]||s}
+  function entryTitle(slug){var e=entries.filter(function(x){return x.slug===slug})[0];return e?e.title:slug}
   function loadMine(){
     api('/api/my').then(function(r){
       var h='';
@@ -791,10 +808,10 @@
       h+=(r.claims&&r.claims.length)?r.claims.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">还没打卡，领到羊毛点「我领了」。</p>';
       if(r.reports&&r.reports.length){
         h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的失效举报</h3>';
-        h+=r.reports.map(function(x){return'<div class="pendingitem"><a href="/deal/'+esc(x.entry_id)+'" data-deal="'+esc(x.entry_id)+'">'+esc(x.entry_id)+'</a>：'+esc(x.reason||'（没写原因）')+' · '+({pending:'站长核实中',confirmed:'已确认失效',rejected:'未确认，条目保留'}[x.status]||x.status)+'</div>'}).join('');
+        h+=r.reports.map(function(x){return'<div class="pendingitem"><a href="/deal/'+esc(x.entry_id)+'" data-deal="'+esc(x.entry_id)+'">'+esc(entryTitle(x.entry_id))+'</a>：'+esc(x.reason||'（没写原因）')+' · '+({pending:'站长核实中',confirmed:'已确认失效',rejected:'未确认，条目保留'}[x.status]||x.status)+'</div>'}).join('');
       }
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的评论</h3>';
-      h+=r.comments.length?r.comments.map(function(c){return'<div class="pendingitem"><a href="/deal/'+esc(c.entry_id)+'" data-deal="'+esc(c.entry_id)+'">'+esc(c.entry_id)+'</a>：'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join(''):'<p style="color:var(--muted)">还没评论过。</p>';
+      h+=r.comments.length?r.comments.map(function(c){return'<div class="pendingitem"><a href="/deal/'+esc(c.entry_id)+'" data-deal="'+esc(c.entry_id)+'">'+esc(entryTitle(c.entry_id))+'</a>：'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join(''):'<p style="color:var(--muted)">还没评论过。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的投稿</h3>';
       h+=r.submissions.length?r.submissions.map(function(s){return'<div class="pendingitem">'+esc(s.title)+' · '+statusText(s.status)+'<br><span style="color:var(--muted);font-size:12px">'+esc(s.url)+'</span></div>'}).join(''):'<p style="color:var(--muted)">还没投稿，看到新羊毛贴到下面投稿框。</p>';
       $('profileBox').innerHTML=h;
@@ -815,11 +832,11 @@
   });
   $('btnSubmit').addEventListener('click',function(){
     if(!user){openAuth();return}
-    $('submitBox').scrollIntoView({behavior:'smooth'});
+    showView('home');$('submitBox').scrollIntoView({behavior:'smooth'});
   });
   $('navHome').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home');window.scrollTo({top:0,behavior:'smooth'})});
   $('navBoard').addEventListener('click',function(){showView('home');var b=$('board');(b.hidden?$('list'):b).scrollIntoView({behavior:'smooth'})});
-  $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}$('submitBox').scrollIntoView({behavior:'smooth'})});
+  $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}showView('home');$('submitBox').scrollIntoView({behavior:'smooth'})});
   $('subSend').addEventListener('click',function(){
     api('/api/submissions',{method:'POST',body:JSON.stringify({title:$('subTitle').value,url:$('subUrl').value,note:$('subNote').value,captchaId:subCapId,captchaAns:$('subCapA').value})})
       .then(function(){$('subTitle').value=$('subUrl').value=$('subNote').value='';$('subErr').textContent='';toast('已提交，等核验');refreshSubCaptcha();loadMine()})
@@ -873,7 +890,7 @@
       var h='';
       r.submissions.forEach(function(s){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="submission" value="'+s.id+'"> 投稿：<b>'+esc(s.title)+'</b></label> '+esc(s.nickname||s.email)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a><br>'+esc(s.note)+
         '<div class="actions"><button class="ubtn small" data-review="submission:'+s.id+':approved">通过</button><button class="ubtn small danger" data-review="submission:'+s.id+':rejected">驳回</button><button class="ubtn small solid" data-toentry="'+s.id+'">转条目草稿</button></div></div>'});
-      r.comments.forEach(function(c){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="comment" value="'+c.id+'"> 评论（'+esc(c.entry_id)+'）</label>：'+esc(c.body)+' · '+esc(c.nickname||c.email)+
+      r.comments.forEach(function(c){h+='<div class="pendingitem"><label><input type="checkbox" class="pendcheck" data-kind="comment" value="'+c.id+'"> 评论（'+esc(entryTitle(c.entry_id))+'）</label>：'+esc(c.body)+' · '+esc(c.nickname||c.email)+
         '<div class="actions"><button class="ubtn small" data-review="comment:'+c.id+':approved">通过</button><button class="ubtn small danger" data-review="comment:'+c.id+':rejected">驳回</button></div></div>'});
       $('pendingList').innerHTML=h||'<p>没有待审核的。</p>';
       $('pendingList').querySelectorAll('[data-review]').forEach(function(b){b.addEventListener('click',function(){
@@ -988,6 +1005,7 @@
     $('nickField').hidden=m!=='register';
     $('passField').hidden=m==='forgot';
     $('passLabel').textContent=m==='reset'?'新密码（至少 8 位）':'密码（至少 8 位）';
+    $('authPass').autocomplete=(m==='register'||m==='reset')?'new-password':'current-password';
     $('codeField').hidden=m!=='reset';
     $('capField').hidden=!(m==='register'||m==='forgot');
     $('btnForgot').hidden=m!=='login';
@@ -1029,6 +1047,9 @@
       })
       .catch(function(e){$('authErr').textContent=e.message;if(mode==='register')refreshCaptcha()});
   });
+  $('authModal').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('authGo').click()}});
+  addEventListener('keydown',function(e){if(e.key==='Escape')$('authModal').classList.remove('open')});
+  $('verifyCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('btnVerify').click()});
   $('btnVerify').addEventListener('click',function(){
     api('/api/verify',{method:'POST',body:JSON.stringify({code:$('verifyCode').value})})
       .then(function(){toast('邮箱验证完成');loadMe()}).catch(function(e){toast(e.message)});
