@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>赛博牧羊人 · 羊毛汇总</title>
 <meta name="description" content="只发验过的 AI 免费资源，坑写在前面。每条核过官方条款，标核验日期、截止倒计时，过期标失效不删。">
+<!--OG:START-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="赛博牧羊人">
+<meta property="og:title" content="赛博牧羊人 · 羊毛汇总">
+<meta property="og:description" content="只发验过的 AI 免费资源，坑写在前面。每条核过官方条款，标核验日期、截止倒计时，过期标失效不删。">
+<meta property="og:url" content="https://cyber-shepherd.com/">
+<meta property="og:image" content="https://cyber-shepherd.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://cyber-shepherd.com/">
+<!--OG:END-->
+<meta name="theme-color" content="#f6f1e7">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="赛博牧羊人">
+<link rel="alternate" type="application/rss+xml" title="赛博牧羊人 · 羊毛汇总" href="/feed.xml">
 <style>
   :root{--paper:#f6f1e7;--ink:#1a1714;--muted:#6b6257;--red:#b03a2a;--line:#d8cfbc;--card:#fbf7ee}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -82,6 +99,9 @@
   .ubtn:hover{border-color:var(--red);color:var(--red)}
   .ubtn.solid{background:var(--ink);color:var(--paper)}
   .ubtn.faved{background:var(--red);border-color:var(--red);color:#fff}
+  .ubtn.claimed{background:var(--ink);color:var(--paper)}
+  .claimcount{color:var(--muted);font-size:13px}
+  .reportbadge{font-size:11px;padding:0 8px;letter-spacing:.1em;border:1px solid var(--red);color:var(--red)}
   .ubtn.danger{border-color:var(--red);color:var(--red)}
   .ubtn.small{padding:1px 10px;font-size:12px}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
@@ -163,6 +183,7 @@
         <option value="default">默认排序</option>
         <option value="deadline">截止最近优先</option>
         <option value="verified">最新核验优先</option>
+        <option value="claims">领取人数最多</option>
       </select>
     </div>
     <nav class="filters" id="fStatus"><span class="flabel">状态</span></nav>
@@ -199,7 +220,9 @@
 
 <section class="adminbox" id="adminBox" hidden>
   <h2>站长后台</h2>
-  <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">待审核</h3>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">失效举报</h3>
+  <div id="reportList"></div>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">待审核</h3>
   <div class="actions">
     <button class="ubtn small" id="batchApprove" type="button">勾选的批量通过</button>
     <button class="ubtn small danger" id="batchReject" type="button">勾选的批量驳回</button>
@@ -264,7 +287,7 @@
 
 <footer>
   <p>赛博牧羊人 · 公众号同名。条目来自官方一手消息，核验后发布。额度会变，领之前以官方页面为准。</p>
-  <p style="margin-top:6px">本站跑在 Railway 免费档上，羊毛用在羊毛上。</p>
+  <p style="margin-top:6px">本站跑在 Railway 免费档上，羊毛用在羊毛上。<a href="/feed.xml" style="color:var(--ink)">订阅 RSS</a>，新羊毛和即将截止会推过去；手机浏览器里「添加到主屏幕」能当 App 用。</p>
 </footer>
 </div>
 <div id="toast" role="status"></div>
@@ -283,7 +306,7 @@
   var toastTimer=null;
   function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2400)}
 
-  var entries=[],user=null,favs=new Set(),apiOk=true,verifyEnforced=true,favOnly=false;
+  var entries=[],user=null,favs=new Set(),claims=new Set(),myReports=new Set(),apiOk=true,verifyEnforced=true,favOnly=false;
   var sel={status:new Set(),type:new Set(),gate:new Set(),usage:new Set()};
   var today=new Date();today.setHours(0,0,0,0);
   function daysLeft(e){if(!e.deadline)return null;return Math.round((new Date(e.deadline+'T00:00:00')-today)/86400000)}
@@ -309,7 +332,7 @@
   function entryHtml(e,detail){
     var st=statusOf(e);
     var h='<article class="'+(st==='expired'?'expired':'')+'" id="deal-'+esc(e.slug)+'">';
-    h+='<div class="tag"><span class="status st-'+st+'">'+STATUS_LABEL[st]+'</span>'+(isSoon(e)?'<span class="status" style="border-color:var(--red);color:var(--red)">即将截止</span>':'')+countdownHtml(e)+chipsHtml(e)+'</div>';
+    h+='<div class="tag"><span class="status st-'+st+'">'+STATUS_LABEL[st]+'</span>'+(isSoon(e)?'<span class="status" style="border-color:var(--red);color:var(--red)">即将截止</span>':'')+(e.pendingReports>0&&st!=='expired'?'<span class="reportbadge">'+e.pendingReports+' 人举报失效，核实中</span>':'')+countdownHtml(e)+chipsHtml(e)+'</div>';
     h+='<h2>'+(detail?esc(e.title):'<a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a>')+'</h2>';
     if(e.deck)h+='<p class="deck">'+esc(e.deck)+'</p>';
     if(e.facts&&e.facts.length)h+='<ul class="facts">'+e.facts.map(function(f){return'<li><b>'+esc(f[0])+'</b><span class="v">'+esc(f[1])+'</span></li>'}).join('')+'</ul>';
@@ -318,7 +341,12 @@
     if(e.url)h+=' <button class="copy" data-copy="'+esc(e.url)+'" type="button">复制官网链接</button>';
     h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
     h+='<div class="actions"><button class="ubtn favbtn'+(favs.has(e.slug)?' faved':'')+'" data-fav="'+esc(e.slug)+'" type="button">'+(favs.has(e.slug)?'已收藏':'收藏')+'</button>';
+    h+='<button class="ubtn'+(claims.has(e.slug)?' claimed':'')+'" data-claim="'+esc(e.slug)+'" type="button">'+(claims.has(e.slug)?'领过了 ✓':'我领了')+'</button>';
+    h+='<span class="claimcount" data-claimcount="'+esc(e.slug)+'">'+(e.claimCount||0)+' 人领过</span>';
     if(!detail)h+='<a class="ubtn" style="text-decoration:none" href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">详情与评论</a>';
+    if(st!=='expired')h+=myReports.has(e.slug)
+      ?'<span class="claimcount" data-reportstate="'+esc(e.slug)+'">已举报失效，站长核实中</span>'
+      :'<button class="linkbtn" data-report="'+esc(e.slug)+'" type="button">举报失效</button>';
     h+='</div>';
     if(detail)h+='<div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
       '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="说点实测情况，坑也可以。提交后审核显示。"></textarea>'+
@@ -337,6 +365,31 @@
       api('/api/favorites',{method:'POST',body:JSON.stringify({entry:b.dataset.fav})}).then(function(r){
         if(r.favorited)favs.add(b.dataset.fav);else favs.delete(b.dataset.fav);
         toast(r.favorited?'已收藏':'已取消收藏');renderList();if(!$('detailView').hidden)renderDetail(currentSlug,false);
+      }).catch(function(e){toast(e.message)});
+    })});
+    root.querySelectorAll('[data-claim]').forEach(function(b){b.addEventListener('click',function(){
+      if(!user){openAuth();return}
+      var slug=b.dataset.claim;
+      api('/api/claims',{method:'POST',body:JSON.stringify({entry:slug})}).then(function(r){
+        if(r.claimed)claims.add(slug);else claims.delete(slug);
+        var e=entries.filter(function(x){return x.slug===slug})[0];if(e)e.claimCount=r.count;
+        document.querySelectorAll('[data-claim="'+slug+'"]').forEach(function(x){
+          x.classList.toggle('claimed',r.claimed);x.textContent=r.claimed?'领过了 ✓':'我领了';
+        });
+        document.querySelectorAll('[data-claimcount="'+slug+'"]').forEach(function(x){x.textContent=r.count+' 人领过'});
+        toast(r.claimed?'打卡成功，'+r.count+' 人领过这条':'已取消打卡');
+      }).catch(function(e){toast(e.message)});
+    })});
+    root.querySelectorAll('[data-report]').forEach(function(b){b.addEventListener('click',function(){
+      if(!user){openAuth();return}
+      var slug=b.dataset.report;
+      var reason=prompt('举报这条已失效？简单说下原因（可空）。站长核实后会标失效，确认前条目照常显示。','');
+      if(reason===null)return;
+      api('/api/reports',{method:'POST',body:JSON.stringify({entry:slug,reason:reason})}).then(function(r){
+        myReports.add(slug);
+        var e=entries.filter(function(x){return x.slug===slug})[0];if(e)e.pendingReports=r.count;
+        toast(r.already?'你已经举报过这条了，站长核实中':'已举报，站长核实中（共 '+r.count+' 人举报）');
+        renderList();if(!$('detailView').hidden)renderDetail(currentSlug,false);
       }).catch(function(e){toast(e.message)});
     })});
     root.querySelectorAll('[data-chip]').forEach(function(b){b.addEventListener('click',function(){
@@ -399,6 +452,7 @@
       if(ea!==eb)return ea?1:-1;
       if(mode==='deadline'){var da=a.deadline||'9999',db=b.deadline||'9999';return da<db?-1:da>db?1:a.sort-b.sort}
       if(mode==='verified')return (a.verified||'')<(b.verified||'')?1:-1;
+      if(mode==='claims')return (b.claimCount||0)-(a.claimCount||0)||a.sort-b.sort;
       return a.sort-b.sort;
     });
     $('list').innerHTML=shown.map(function(e){return entryHtml(e,false)}).join('');
@@ -520,7 +574,7 @@
       $('who').textContent='已登录：'+user.nickname+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       $('submitBox').hidden=false;refreshSubCaptcha();loadMine();
-      if(user.admin){$('adminBox').hidden=false;loadPending();loadAdminEntries()}
+      if(user.admin){$('adminBox').hidden=false;loadPending();loadAdminEntries();loadReports()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能还没开通，条目照常看。':(verifyEnforced?'收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。':'收藏、评论、投稿线索，先注册个账号。密码忘了暂时找不回，记好密码。');
@@ -530,7 +584,7 @@
     renderList();loadBoard();
   }
   function loadMe(){
-    return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;favs=new Set(r.favorites||[]);renderAuth()})
+    return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;favs=new Set(r.favorites||[]);claims=new Set(r.claims||[]);myReports=new Set(r.reports||[]);renderAuth()})
       .catch(function(){apiOk=false;renderAuth()});
   }
   function statusText(s){return{pending:'待核验',approved:'已通过',rejected:'未通过'}[s]||s}
@@ -551,12 +605,18 @@
     $('profileBox').innerHTML='<p style="color:var(--muted)">加载中…</p>';
     api('/api/my').then(function(r){
       var h='<div class="board"><div class="col"><h3>'+esc(user.nickname)+'</h3><ul>'+
-        '<li>收藏 '+r.favorites.length+' 条</li><li>评论 '+r.comments.length+' 条</li>'+
+        '<li>收藏 '+r.favorites.length+' 条</li><li>领取打卡 '+(r.claims?r.claims.length:0)+' 条</li><li>评论 '+r.comments.length+' 条</li>'+
         '<li>投稿 '+r.submissions.length+' 条，通过 '+r.approvedSubmissions+' 条</li></ul>'+
         '<div class="field" style="margin-top:10px"><label>改昵称</label><input id="nickInput" maxlength="20" value="'+esc(user.rawNickname||'')+'" placeholder="评论区显示的名字"></div>'+
         '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button></div></div>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的收藏</h3>';
       h+=r.favorites.length?r.favorites.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">还没收藏，看到顺眼的羊毛点收藏。</p>';
+      h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的领取打卡</h3>';
+      h+=(r.claims&&r.claims.length)?r.claims.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">还没打卡，领到羊毛点「我领了」。</p>';
+      if(r.reports&&r.reports.length){
+        h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的失效举报</h3>';
+        h+=r.reports.map(function(x){return'<div class="pendingitem"><a href="/deal/'+esc(x.entry_id)+'" data-deal="'+esc(x.entry_id)+'">'+esc(x.entry_id)+'</a>：'+esc(x.reason||'（没写原因）')+' · '+({pending:'站长核实中',confirmed:'已确认失效',rejected:'未确认，条目保留'}[x.status]||x.status)+'</div>'}).join('');
+      }
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的评论</h3>';
       h+=r.comments.length?r.comments.map(function(c){return'<div class="pendingitem"><a href="/deal/'+esc(c.entry_id)+'" data-deal="'+esc(c.entry_id)+'">'+esc(c.entry_id)+'</a>：'+esc(c.body)+' · '+({pending:'待审核',approved:'已显示',rejected:'未通过'}[c.status]||c.status)+'</div>'}).join(''):'<p style="color:var(--muted)">还没评论过。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的投稿</h3>';
@@ -588,6 +648,23 @@
   });
 
   // ---- 后台 ----
+  function loadReports(){
+    api('/api/admin/reports').then(function(r){
+      $('reportList').innerHTML=r.reports.length?r.reports.map(function(g){
+        return'<div class="pendingitem"><b>'+esc(g.title)+'</b> <span style="color:var(--red)">'+g.count+' 人举报失效</span>'+
+        g.items.map(function(i){return'<br>'+esc(i.name)+'（'+esc(i.email)+'）：'+esc(i.reason||'（没写原因）')}).join('')+
+        '<div class="actions"><button class="ubtn small solid" data-resolve="confirm:'+esc(g.entry)+'">确认失效，标已失效</button>'+
+        '<button class="ubtn small danger" data-resolve="reject:'+esc(g.entry)+'">驳回举报</button></div></div>';
+      }).join(''):'<p>没有待处理的失效举报。</p>';
+      $('reportList').querySelectorAll('[data-resolve]').forEach(function(b){b.addEventListener('click',function(){
+        var p=b.dataset.resolve.split(':');
+        if(p[0]==='confirm'&&!confirm('确认这条已失效？条目会标「已失效」沉底，举报人会看到已确认。'))return;
+        api('/api/admin/reports/resolve',{method:'POST',body:JSON.stringify({entry:p[1],decision:p[0]})})
+          .then(function(){toast(p[0]==='confirm'?'已标失效':'已驳回举报');loadReports();loadAdminEntries();loadEntries()})
+          .catch(function(e){toast(e.message)});
+      })});
+    }).catch(function(){});
+  }
   function loadPending(){
     api('/api/admin/pending').then(function(r){
       var h='';
@@ -754,7 +831,7 @@
     }).catch(function(e){toast(e.message)});
   });
   $('btnLogout').addEventListener('click',function(){
-    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();favOnly=false;showView('home');renderAuth();toast('已退出')});
+    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();claims=new Set();myReports=new Set();favOnly=false;showView('home');renderAuth();toast('已退出')});
   });
   addEventListener('scroll',function(){$('top').style.display=scrollY>600?'block':'none'});
   $('top').addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
@@ -767,6 +844,9 @@
     });
   }
   loadEntries().then(loadMe);
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
+  }
 })();
 </script>
 </body>

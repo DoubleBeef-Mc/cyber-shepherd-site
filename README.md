@@ -11,3 +11,9 @@
 - 没配发信密钥时：非 production 验证码打服务端日志并强制验证；production 验证暂缓，注册/收藏/评论/投稿照常，密码忘了找不回。配好 `RESEND_API_KEY` + `MAIL_FROM` 后验证自动恢复强制。
 - 本地跑：`node server.js`，打开 http://localhost:3000
 - Railway：启动命令 `node server.js`，Volume 挂 `/data`，`DB_PATH=/data/app.db`
+
+## 第二批（2026-12-22）
+- RSS `/feed.xml`（最新核验 + 7 天内即将截止提醒）、`/sitemap.xml`、`/robots.txt`；首页与 `/deal/<slug>` 服务端注入 OG/Twitter/canonical 分享卡片（域名 `SITE_ORIGIN` 环境变量可改，默认 https://cyber-shepherd.com）。
+- 领取打卡：登录用户点「我领了」可取消，一人一条一次（主键防刷），条目显示领取人数，可按人数排序，主页有我的打卡。
+- 失效举报：登录用户一键举报（可选填原因，每人每天 10 次，同条目待处理举报不重复计数）；条目显示「X 人举报失效，核实中」；后台按条目合并计数，管理员确认后条目自动标已失效，驳回清除。
+- PWA：`/manifest.webmanifest` + 牧羊人头像图标（192/512/maskable，base64 内嵌 server.js，因推送走 UTF-8 快照不能放二进制）+ `/sw.js`（只缓存静态壳，API 不缓存，导航网络优先）。
