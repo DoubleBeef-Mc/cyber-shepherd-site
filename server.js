@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS comment_likes(comment_id INTEGER NOT NULL, user_id IN
 CREATE TABLE IF NOT EXISTS claims(user_id INTEGER NOT NULL, entry_id TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(user_id, entry_id));
 CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, entry_id TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', created INTEGER NOT NULL, resolved INTEGER);
 CREATE TABLE IF NOT EXISTS points_log(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '', dedupe_key TEXT, day TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS page_views(id INTEGER PRIMARY KEY, path TEXT NOT NULL, day TEXT NOT NULL, created INTEGER NOT NULL, referer_host TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT 'other', ip_hash TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS page_views_day_idx ON page_views(day);
+CREATE INDEX IF NOT EXISTS page_views_path_day_idx ON page_views(path, day);
 CREATE UNIQUE INDEX IF NOT EXISTS points_log_dedupe ON points_log(user_id, dedupe_key) WHERE dedupe_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS points_log_user ON points_log(user_id, created DESC);
 `);
@@ -205,6 +208,66 @@ const LEVELS = [
 ];
 const POINTS_DAILY_CAP = { claim: 10, like: 20 };
 const shanghaiDay = (t = now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date(t));
+
+// ---- 自建访客统计（零第三方）：只记路径/上海日期/来源域名/设备粗分类/IP 哈希，不存 IP 明文与完整 UA ----
+// 已知爬虫与脚本不记；管理员自己登录状态下访问不记，避免自刷。原始记录保留 180 天，启动时清扫。
+try { db.prepare('DELETE FROM page_views WHERE created<?').run(now() - 180 * 864e5); } catch {}
+const BOT_UA_RE = /bot|spider|crawler|slurp|headless|curl|wget|python-requests|python-urllib|go-http|java\/|okhttp|scrapy|ahrefs|semrush|mj12|dotbot|bingpreview|facebookexternalhit|twitterbot|telegrambot|discordbot|whatsapp|preview/i;
+function deviceOf(ua) {
+  const u = String(ua || '');
+  if (/iPad|Tablet|PlayBook|Silk/i.test(u) || (/Android/i.test(u) && !/Mobile/i.test(u))) return 'tablet';
+  if (/iPhone|iPod|Android.*Mobile|Mobile|Windows Phone|BlackBerry/i.test(u)) return 'mobile';
+  if (/Windows|Macintosh|Mac OS X|Linux|X11|CrOS/i.test(u)) return 'desktop';
+  return 'other';
+}
+function refererHost(req) {
+  const ref = String(req.headers.referer || req.headers.referrer || '');
+  if (!ref) return '';
+  try {
+    const h = new URL(ref).hostname.toLowerCase();
+    const self = String(req.headers.host || '').split(':')[0].toLowerCase();
+    return (h === self || h === 'cyber-shepherd.com' || h.endsWith('.up.railway.app')) ? '' : h.slice(0, 120);
+  } catch { return ''; }
+}
+const insertView = db.prepare('INSERT INTO page_views(path,day,created,referer_host,device,ip_hash) VALUES(?,?,?,?,?,?)');
+function recordView(req, ip, pathName, refererOverride) {
+  try {
+    const ua = String(req.headers['user-agent'] || '');
+    if (!ua || BOT_UA_RE.test(ua)) return;
+    if (isAdmin(sessionUser(req))) return;
+    const salt = process.env.ANALYTICS_SALT || ADMIN_EMAIL || 'cyber-shepherd';
+    const ipHash = crypto.createHash('sha256').update(salt + '|' + String(ip || '')).digest('hex').slice(0, 32);
+    const t = now();
+    insertView.run(pathName, shanghaiDay(t), t, refererOverride !== undefined ? refererOverride : refererHost(req), deviceOf(ua), ipHash);
+  } catch {}
+}
+function viewStats() {
+  const today = shanghaiDay(), yesterday = shanghaiDay(now() - 864e5), weekStart = shanghaiDay(now() - 6 * 864e5);
+  const agg = (from, to) => {
+    const r = db.prepare('SELECT COUNT(*) AS pv, COUNT(DISTINCT ip_hash) AS uv FROM page_views WHERE day>=? AND day<=?').get(from, to);
+    return { pv: r.pv, uv: r.uv };
+  };
+  const daily = [];
+  for (let i = 6; i >= 0; i--) { const d = shanghaiDay(now() - i * 864e5); daily.push(Object.assign({ day: d }, agg(d, d))); }
+  const sources = db.prepare(`SELECT CASE WHEN referer_host='' THEN '直接访问' ELSE referer_host END AS host,
+    COUNT(*) AS pv, COUNT(DISTINCT ip_hash) AS uv FROM page_views WHERE day>=? AND day<=? AND referer_host<>'(站内)'
+    GROUP BY host ORDER BY pv DESC LIMIT 15`).all(weekStart, today);
+  const topEntries = db.prepare(`SELECT v.path, COUNT(*) AS pv, COUNT(DISTINCT v.ip_hash) AS uv,
+    COALESCE(e.title, v.path) AS title FROM page_views v
+    LEFT JOIN entries e ON v.path='/deal/' || e.slug
+    WHERE v.day>=? AND v.day<=? AND v.path LIKE '/deal/%'
+    GROUP BY v.path ORDER BY pv DESC LIMIT 15`).all(weekStart, today);
+  const topPages = db.prepare(`SELECT path, COUNT(*) AS pv, COUNT(DISTINCT ip_hash) AS uv FROM page_views
+    WHERE day>=? AND day<=? GROUP BY path ORDER BY pv DESC LIMIT 15`).all(weekStart, today);
+  const devices = db.prepare(`SELECT device, COUNT(*) AS pv, COUNT(DISTINCT ip_hash) AS uv FROM page_views
+    WHERE day>=? AND day<=? GROUP BY device ORDER BY pv DESC`).all(weekStart, today);
+  return {
+    today: Object.assign({ day: today }, agg(today, today)),
+    yesterday: Object.assign({ day: yesterday }, agg(yesterday, yesterday)),
+    last7: Object.assign({ from: weekStart, to: today }, agg(weekStart, today)),
+    daily, sources, topEntries, topPages, devices,
+  };
+}
 function pointsOf(userId) {
   const r = db.prepare('SELECT COALESCE(SUM(delta),0) AS n FROM points_log WHERE user_id=?').get(userId);
   return Math.max(0, r.n);
@@ -548,7 +611,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v6-points-20261222';
+const CACHE='cyber-shepherd-v7-stats-20261222';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -572,12 +635,14 @@ const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   try {
     if (p === '/' || p === '/index.html') {
+      if (req.method === 'GET') recordView(req, ip, '/');
       return sendRaw(req, res, 200, renderIndex(null), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     }
     const dealMatch = p.match(/^\/deal\/([a-z0-9-]+)$/);
     if (dealMatch) {
       const row = getEntry(dealMatch[1]);
       const entry = row && row.published === 1 ? entryOut(row) : null;
+      if (entry && req.method === 'GET') recordView(req, ip, '/deal/' + entry.slug);
       return sendRaw(req, res, entry ? 200 : 404, renderIndex(entry), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     }
     if (p === '/feed.xml' || p === '/rss.xml') {
@@ -648,6 +713,16 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 201, { ok: true, status: 'pending', entry: entryOut(getEntry(slug)) });
     }
 
+    // 站内点进详情页（SPA 不刷新）补记一次；直达详情页已由服务端记，不走这里
+    if (p === '/api/view' && req.method === 'POST') {
+      if (!rateLimit('view:' + ip, 240, 36e5)) return send(req, res, 429, { error: '太频繁' });
+      const b = await readBody(req);
+      const m = String(b.path || '').match(/^\/deal\/([a-z0-9-]+)$/);
+      const row = m ? getEntry(m[1]) : null;
+      if (!row || row.published !== 1) return send(req, res, 400, { error: '路径不对' });
+      recordView(req, ip, '/deal/' + row.slug, '(站内)');
+      return send(req, res, 200, { ok: true });
+    }
     if (p === '/api/captcha' && req.method === 'GET') {
       if (!rateLimit('captcha:' + ip, 120, 36e5)) return send(req, res, 429, { error: '太频繁，稍后再试' });
       return send(req, res, 200, newCaptcha());
@@ -909,6 +984,9 @@ const server = http.createServer(async (req, res) => {
     // ---- 管理员 ----
     if (p.startsWith('/api/admin/')) {
       if (!isAdmin(u)) return send(req, res, 403, { error: '不是管理员' });
+      if (p === '/api/admin/stats' && req.method === 'GET') {
+        return send(req, res, 200, { stats: viewStats() });
+      }
       if (p === '/api/admin/pending' && req.method === 'GET') {
         const comments = db.prepare(`SELECT c.id,c.entry_id,c.body,c.created,u.email,u.nickname,c.user_id FROM comments c JOIN users u ON u.id=c.user_id WHERE c.status='pending' ORDER BY c.created`).all();
         const submissions = db.prepare(`SELECT s.id,s.title,s.url,s.note,s.created,u.email,u.nickname,s.user_id FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created`).all()

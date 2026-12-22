@@ -398,7 +398,9 @@
 
 <section class="adminbox" id="adminBox" hidden>
   <h2>站长后台</h2>
-  <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">失效举报</h3>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">访客统计</h3>
+  <div id="statsBox"><p style="color:var(--muted)">加载中</p></div>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">失效举报</h3>
   <div id="reportList"></div>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">扫描进站待审</h3>
   <div id="importList"></div>
@@ -589,6 +591,7 @@
     })});
     root.querySelectorAll('[data-deal]').forEach(function(a){a.addEventListener('click',function(ev){
       ev.preventDefault();history.pushState({},'', '/deal/'+a.dataset.deal);renderDetail(a.dataset.deal,true);
+      try{fetch('/api/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/deal/'+a.dataset.deal}),keepalive:true}).catch(function(){})}catch(e){}
     })});
   }
 
@@ -779,7 +782,7 @@
       $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       refreshSubCaptcha();loadMine();
-      if(user.admin){loadPending();loadAdminEntries();loadReports();loadImports()}
+      if(user.admin){loadStats();loadPending();loadAdminEntries();loadReports();loadImports()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能暂不可用':'';
@@ -868,6 +871,24 @@
   });
 
   // ---- 后台 ----
+  function loadStats(){
+    api('/api/admin/stats').then(function(r){
+      var st=r.stats;
+      function row(label,v){return '<div class="pendingitem"><b>'+label+'</b> PV '+v.pv+' · UV '+v.uv+'</div>'}
+      function list(title,items,fmt){
+        return '<p style="margin:14px 0 4px"><b>'+title+'</b> <span style="color:var(--muted);font-size:12px">近 7 天</span></p>'+
+          (items.length?items.map(fmt).join(''):'<p style="color:var(--muted)">暂无数据</p>');
+      }
+      var devTotal=st.devices.reduce(function(n,d){return n+d.pv},0)||1;
+      var devName={mobile:'手机',desktop:'电脑',tablet:'平板',other:'其他'};
+      $('statsBox').innerHTML=
+        row('今日',st.today)+row('昨日',st.yesterday)+row('近 7 天',st.last7)+
+        list('每日',st.daily,function(d){return '<div class="pendingitem">'+esc(d.day)+' PV '+d.pv+' · UV '+d.uv+'</div>'})+
+        list('来源',st.sources,function(d){return '<div class="pendingitem">'+esc(d.host)+' PV '+d.pv+' · UV '+d.uv+'</div>'})+
+        list('热门条目',st.topEntries,function(d){return '<div class="pendingitem"><a href="'+esc(d.path)+'">'+esc(d.title)+'</a> PV '+d.pv+' · UV '+d.uv+'</div>'})+
+        list('设备',st.devices,function(d){return '<div class="pendingitem">'+(devName[d.device]||esc(d.device))+' '+Math.round(d.pv/devTotal*100)+'% · PV '+d.pv+' · UV '+d.uv+'</div>'});
+    }).catch(function(){$('statsBox').innerHTML='<p style="color:var(--muted)">统计加载不了</p>'});
+  }
   function loadReports(){
     api('/api/admin/reports').then(function(r){
       $('reportList').innerHTML=r.reports.length?r.reports.map(function(g){
