@@ -20,6 +20,7 @@ const MAIL_FROM = process.env.MAIL_FROM || '';
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 const IS_PROD = process.env.NODE_ENV === 'production';
 const IMPORT_TOKEN = process.env.IMPORT_TOKEN || '';
+const STATS_TOKEN = process.env.STATS_TOKEN || ''; // 站长台只读统计接口 Bearer 密钥，未配置时接口禁用返回 503
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://cyber-shepherd.com').replace(/\/$/, '');
 const MAIL_CONFIGURED = !!(RESEND_API_KEY && MAIL_FROM);
 const VERIFY_ENFORCED = MAIL_CONFIGURED || !IS_PROD;
@@ -665,7 +666,7 @@ const server = http.createServer(async (req, res) => {
       const key = iconMatch[1] === 'icon-512' ? '512' : iconMatch[1] === 'icon-maskable-512' ? 'maskable' : '192';
       return sendRaw(req, res, 200, iconBuf(key), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' });
     }
-    if (p === '/healthz') return send(req, res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, importConfigured: !!IMPORT_TOKEN });
+    if (p === '/healthz') return send(req, res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, importConfigured: !!IMPORT_TOKEN, statsConfigured: !!STATS_TOKEN });
     if (!p.startsWith('/api/')) {
       return sendRaw(req, res, 404,
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -685,6 +686,39 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+
+    // ---- 站长台只读统计：Bearer STATS_TOKEN，只回聚合数字，不含邮箱等个人信息 ----
+    if (p === '/api/stats/summary' && req.method === 'GET') {
+      if (!STATS_TOKEN) return send(req, res, 503, { error: '统计接口未启用（站长未配置 STATS_TOKEN）' });
+      if (!rateLimit('stats:' + ip, 120, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
+      const auth = String(req.headers.authorization || '');
+      const given = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+      const ok = given && crypto.timingSafeEqual(
+        crypto.createHash('sha256').update(given).digest(),
+        crypto.createHash('sha256').update(STATS_TOKEN).digest());
+      if (!ok) return send(req, res, 401, { error: '统计密钥不对' });
+      const cnt = q => db.prepare(q).get().n;
+      const dayStart = Date.parse(shanghaiDay() + 'T00:00:00+08:00');
+      return send(req, res, 200, {
+        ok: true, generatedAt: now(),
+        views: viewStats(),
+        pending: {
+          comments: cnt("SELECT COUNT(*) AS n FROM comments WHERE status='pending'"),
+          submissions: cnt("SELECT COUNT(*) AS n FROM submissions WHERE status='pending'"),
+          importEntries: cnt("SELECT COUNT(*) AS n FROM entries WHERE review_state='pending'"),
+          reports: cnt("SELECT COUNT(*) AS n FROM reports WHERE status='pending'"),
+        },
+        users: {
+          total: cnt('SELECT COUNT(*) AS n FROM users'),
+          todayNew: db.prepare('SELECT COUNT(*) AS n FROM users WHERE created>=?').get(dayStart).n,
+          verified: cnt('SELECT COUNT(*) AS n FROM users WHERE verified=1'),
+        },
+        entries: {
+          published: cnt('SELECT COUNT(*) AS n FROM entries WHERE published=1'),
+          total: cnt('SELECT COUNT(*) AS n FROM entries'),
+        },
+      });
+    }
 
     // ---- 每日扫描导入：Bearer IMPORT_TOKEN，进待审队列不直接上线 ----
     if (p === '/api/admin/import-entry' && req.method === 'POST') {

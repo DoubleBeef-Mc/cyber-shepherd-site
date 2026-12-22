@@ -693,6 +693,7 @@
   function applyChrome(){
     $('submitBox').hidden=!(user&&currentView==='home');
     $('adminBox').hidden=!(user&&user.admin&&currentView==='home');
+    if(user&&user.admin&&location.hash==='#adminBox')setTimeout(function(){$('adminBox').scrollIntoView()},300);
   }
   function renderDetail(slug,scroll){
     var e=entries.filter(function(x){return x.slug===slug})[0];
