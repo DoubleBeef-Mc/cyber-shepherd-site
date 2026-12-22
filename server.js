@@ -207,7 +207,7 @@ const isVerified = u => !!u && (u.verified === 1 || isAdmin(u));
 const canPost = u => isVerified(u) || !VERIFY_ENFORCED;
 const displayName = u => (u.nickname && u.nickname.trim()) ? u.nickname.trim() : ('牧羊人' + u.id);
 
-// ---- 邀请活动：邀请新人注册并验证邮箱，双方得永久会员（标识 + 评论免审 + 投稿优先审）----
+// ---- 邀请活动：邀请好友注册并验证邮箱，邀请方得永久会员（仅标识，权益后续推出）----
 const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 去掉易混字符
 function newInviteCode() {
   for (let i = 0; i < 20; i++) {
@@ -231,7 +231,7 @@ function normEmail(email) {
   return local + '@' + domain;
 }
 const isMember = userId => { const r = db.prepare('SELECT member FROM users WHERE id=?').get(userId); return !!(r && r.member === 1); };
-// 被邀请人验证成功后结算：双方会员。防自邀：同注册 IP 哈希、或规范化邮箱相同，不发奖（标 2 不再重试）
+// 被邀请人验证成功后结算：只有邀请方得会员，被邀请人不给。已发会员不回收。防自邀：同注册 IP 哈希、或规范化邮箱相同，不发奖（标 2 不再重试）
 function settleInvite(inviteeId) {
   const me = db.prepare('SELECT * FROM users WHERE id=?').get(inviteeId);
   if (!me || !me.invited_by || me.invite_rewarded !== 0) return false;
@@ -244,7 +244,7 @@ function settleInvite(inviteeId) {
     db.prepare('UPDATE users SET invite_rewarded=2 WHERE id=?').run(me.id); return false;
   }
   const t = now();
-  db.prepare('UPDATE users SET member=1, member_since=COALESCE(member_since,?) WHERE id IN (?,?)').run(t, me.id, inviter.id);
+  db.prepare('UPDATE users SET member=1, member_since=COALESCE(member_since,?) WHERE id=?').run(t, inviter.id);
   db.prepare('UPDATE users SET invite_rewarded=1 WHERE id=?').run(me.id);
   return true;
 }
@@ -667,7 +667,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v8-invite-20261223';
+const CACHE='cyber-shepherd-v9-invite-fix-20261223';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -955,8 +955,8 @@ const server = http.createServer(async (req, res) => {
       const chk = checkCode(u.id, 'verify', b.code);
       if (!chk.ok) return send(req, res, 400, { error: chk.error });
       db.prepare('UPDATE users SET verified=1 WHERE id=?').run(u.id);
-      const member = settleInvite(u.id); settleInvitesOf(u.id);
-      return send(req, res, 200, { verified: true, member: member || isMember(u.id) });
+      settleInvite(u.id); settleInvitesOf(u.id);
+      return send(req, res, 200, { verified: true, member: isMember(u.id) });
     }
     if (p === '/api/verify/resend' && req.method === 'POST') {
       if (isVerified(u)) return send(req, res, 200, { verified: true });
@@ -1022,7 +1022,7 @@ const server = http.createServer(async (req, res) => {
         if (!parent) return send(req, res, 400, { error: '回复的评论不存在' });
         parentId = parent.id;
       }
-      const status = (isAdmin(u) || isMember(u.id) || userStanding(u.id).level >= 3) ? 'approved' : 'pending'; // 会员或 Lv3 起免审直发，后台仍可删
+      const status = (isAdmin(u) || userStanding(u.id).level >= 3) ? 'approved' : 'pending'; // Lv3 起免审直发（等级权益），会员不免审，后台仍可删
       const info = db.prepare('INSERT INTO comments(user_id,entry_id,body,status,created,parent_id) VALUES(?,?,?,?,?,?)').run(u.id, b.entry, body, status, now(), parentId);
       return send(req, res, 201, { status, id: Number(info.lastInsertRowid) });
     }
@@ -1097,8 +1097,8 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/admin/pending' && req.method === 'GET') {
         const comments = db.prepare(`SELECT c.id,c.entry_id,c.body,c.created,u.email,u.nickname,c.user_id FROM comments c JOIN users u ON u.id=c.user_id WHERE c.status='pending' ORDER BY c.created`).all();
         const submissions = db.prepare(`SELECT s.id,s.title,s.url,s.note,s.created,u.email,u.nickname,s.user_id FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created`).all()
-          .map(s => { const st = userStanding(s.user_id); return Object.assign(s, { standing: st, priority: st.level >= 4 || st.member }); })
-          .sort((a, b) => (b.priority - a.priority) || (a.created - b.created)); // 会员或 Lv4 起投稿优先审
+          .map(s => { const st = userStanding(s.user_id); return Object.assign(s, { standing: st, priority: st.level >= 4 }); })
+          .sort((a, b) => (b.priority - a.priority) || (a.created - b.created)); // Lv4 起投稿优先审（等级权益），会员不优先
         const importEntries = db.prepare("SELECT * FROM entries WHERE review_state='pending' ORDER BY created").all().map(entryOut);
         return send(req, res, 200, { comments: comments.map(c => Object.assign(c, { standing: userStanding(c.user_id) })), submissions, importEntries });
       }
