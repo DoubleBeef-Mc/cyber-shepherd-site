@@ -156,6 +156,7 @@
   .st-soon{color:var(--amber);border-color:rgba(255,180,84,.5);background:rgba(255,180,84,.09)}
   .st-pitfall{color:var(--orange);border-color:rgba(255,122,89,.5);background:rgba(255,122,89,.09)}
   .st-expired{color:#8b93a3;border-color:rgba(139,147,163,.4);background:rgba(139,147,163,.07)}
+  .st-claimclosed{color:var(--amber);border-color:rgba(255,180,84,.45);background:rgba(255,180,84,.07)}
   .countdown{font-size:12px;padding:3px 12px;letter-spacing:.06em;border-radius:999px;
     color:var(--amber);border:1px solid rgba(255,180,84,.45);background:rgba(255,180,84,.07);font-family:var(--mono)}
   .countdown.calm{color:var(--faint);border-color:rgba(139,147,163,.3);background:transparent}
@@ -373,7 +374,7 @@
 
 <section class="submitbox" id="submitBox" hidden>
   <h2>投稿一条羊毛线索</h2>
-  <p>看到没收录的免费额度，贴过来。核过官方条款才会上站，标题党数字会被拆穿，邀请码拉新不收。通过后记在你的贡献榜上。</p>
+  <p>看到没收录的免费额度，贴过来。核过官方条款才会上站，标题党数字会被拆穿，邀请码拉新不收。条目上线后记在你的贡献榜上。</p>
   <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="比如：某厂商新用户送多少额度"></div>
   <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
   <div class="field"><label>说明（额度、门槛、截止，知道多少写多少）</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
@@ -481,11 +482,13 @@
   var sel={status:new Set(),type:new Set(),gate:new Set(),usage:new Set()};
   var today=new Date();today.setHours(0,0,0,0);
   function daysLeft(e){if(!e.deadline)return null;return Math.round((new Date(e.deadline+'T00:00:00')-today)/86400000)}
-  function isExpired(e){var d=daysLeft(e);return e.status==='expired'||(d!==null&&d<0)}
+  // 领取型截止（deadlineType='claim'，如 TokenHub 12-31 前领取、额度用一年）过了只算领取已截止，不标已失效、不沉底
+  function isClaimClosed(e){var d=daysLeft(e);return e.status!=='expired'&&e.deadlineType==='claim'&&d!==null&&d<0}
+  function isExpired(e){var d=daysLeft(e);return e.status==='expired'||(d!==null&&d<0&&e.deadlineType!=='claim')}
   function isSoon(e){var d=daysLeft(e);return statusOf(e)==='open'&&d!==null&&d>=0&&d<=7}
   function fmtDate(s){if(!s)return'';var p=String(s).split('-');if(p.length!==3)return s;var y=+p[0];return (y===today.getFullYear()?'':y+'年')+(+p[1])+'月'+(+p[2])+'日'}
-  function statusOf(e){if(isExpired(e))return'expired';return e.status}
-  var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止'};
+  function statusOf(e){if(isExpired(e))return'expired';if(isClaimClosed(e))return'claimclosed';return e.status}
+  var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止',claimclosed:'领取已截止'};
   // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
   var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署'],
     gate:['免绑卡','需绑卡','需实名','需邀请','新人专属','限时'],
@@ -493,7 +496,7 @@
 
   function countdownHtml(e){
     var d=daysLeft(e);if(d===null)return'';
-    if(d<0)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取已截止':'已失效')+'</span>';
+    if(d<0)return e.deadlineType==='claim'?'':'<span class="countdown">已失效</span>'; // 领取已截止由状态徽章显示，不重复
     if(d===0)return'<span class="countdown">'+(e.deadlineType==='claim'?'今天截止领取':'今天截止')+'</span>';
     if(d<=7)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取还剩 ':'还剩 ')+d+' 天</span>';
     return'<span class="countdown calm">'+fmtDate(e.deadline)+'截止</span>';
@@ -596,7 +599,7 @@
       e.gates.forEach(function(t){present.gate.add(t)});
       if(e.usage)present.usage.add(e.usage);
     });
-    var statuses=['open','soon','pitfall','expired'].filter(function(s){
+    var statuses=['open','soon','claimclosed','pitfall','expired'].filter(function(s){
       return entries.some(function(e){return s==='soon'?isSoon(e):statusOf(e)===s});
     });
     fill('fStatus','status',statuses,STATUS_LABEL);

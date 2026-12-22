@@ -390,6 +390,8 @@ function daysUntil(dateStr) {
   return Math.round((new Date(dateStr + 'T00:00:00Z') - new Date(todayStr() + 'T00:00:00Z')) / 864e5);
 }
 const isSoonEntry = e => e.status === 'open' && daysUntil(e.deadline) !== null && daysUntil(e.deadline) >= 0 && daysUntil(e.deadline) <= 7;
+// 领取型截止过了不算失效（额度还能用），动态/RSS 不剔除；真正失效看 status 或非领取型截止已过
+const isLiveEntry = e => e.status !== 'expired' && !(e.deadline && e.deadlineType !== 'claim' && daysUntil(e.deadline) < 0);
 const SITE_TITLE = '赛博牧羊人 · 羊毛汇总';
 const SITE_DESC = '免费的 AI 额度、算力和工具，都在这。每条核过官方条款，标核验日期和截止倒计时，过期标失效不删。';
 function ogBlock(title, desc, urlPath) {
@@ -419,7 +421,7 @@ function renderIndex(entry) {
 }
 function feedXml() {
   const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
-  const fresh = all.filter(e => e.status !== 'expired' && !(e.deadline && daysUntil(e.deadline) < 0)).sort((a, b) => (b.verified || '').localeCompare(a.verified || '') || (b.created - a.created)).slice(0, 20);
+  const fresh = all.filter(e => isLiveEntry(e)).sort((a, b) => (b.verified || '').localeCompare(a.verified || '') || (b.created - a.created)).slice(0, 20);
   const soon = all.filter(isSoonEntry).sort((a, b) => a.deadline < b.deadline ? -1 : 1);
   const item = (e, title, guid, pub, desc) => '<item><title>' + escXml(title) + '</title>' +
     '<link>' + SITE_ORIGIN + '/deal/' + e.slug + '</link>' +
@@ -574,14 +576,15 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, { entries: rows.map(entryOut) });
     }
     if (p === '/api/leaderboard' && req.method === 'GET') {
-      const rows = db.prepare(`SELECT u.id,u.nickname,COUNT(*) AS n FROM submissions s JOIN users u ON u.id=s.user_id
-        WHERE s.status='approved' GROUP BY u.id ORDER BY n DESC, MIN(s.created) LIMIT 20`).all();
+      // 贡献榜只算已上线条目：投稿转草稿/待审/已驳回/下线都不计数，上线后才计入投稿人
+      const rows = db.prepare(`SELECT u.id,u.nickname,COUNT(*) AS n FROM entries e JOIN users u ON u.id=e.contributor_id
+        WHERE e.published=1 GROUP BY u.id ORDER BY n DESC, MIN(e.created) LIMIT 20`).all();
       return send(req, res, 200, { leaders: rows.map(r => ({ name: displayName(r), count: r.n })) });
     }
     if (p === '/api/activity' && req.method === 'GET') {
       const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
       const soon = all.filter(isSoonEntry).sort((a, b) => a.deadline < b.deadline ? -1 : 1);
-      const fresh = all.filter(e => e.status !== 'expired' && !(e.deadline && daysUntil(e.deadline) < 0))
+      const fresh = all.filter(e => isLiveEntry(e))
         .sort((a, b) => (b.verified || '').localeCompare(a.verified || '') || (b.created - a.created)).slice(0, 5);
       const u = sessionUser(req);
       let favSoon = [];
