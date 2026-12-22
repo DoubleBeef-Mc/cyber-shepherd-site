@@ -256,7 +256,7 @@ function settleInvitesOf(inviterId) {
 // ---- 积分 / 等级 / 徽章 ----
 // 投稿上线 +200、举报确认 +20、打卡 +2（每日上限 10）、评论获赞 +1（每日上限 20，取消扣回）、每日登录 +1。
 // 同一动作只奖一次（dedupe_key 唯一）；取消打卡不扣分，重复打卡不重复奖；自己给自己点赞不奖。
-// 阈值按投稿 +200 设计：1 条上线只到 Lv2，2 条到 Lv3（评论免审），5 条到 Lv4（投稿优先审），约 13 条满级
+// 阈值按投稿 +200 设计：1 条上线只到 Lv2，2 条到 Lv3，5 条到 Lv4（投稿优先审），约 13 条满级；评论不设免审等级
 const LEVELS = [
   { level: 1, name: '新牧人', min: 0 }, { level: 2, name: '巡羊人', min: 100 },
   { level: 3, name: '找羊人', min: 400 }, { level: 4, name: '牧羊达人', min: 1000 },
@@ -1022,7 +1022,7 @@ const server = http.createServer(async (req, res) => {
         if (!parent) return send(req, res, 400, { error: '回复的评论不存在' });
         parentId = parent.id;
       }
-      const status = (isAdmin(u) || userStanding(u.id).level >= 3) ? 'approved' : 'pending'; // Lv3 起免审直发（等级权益），会员不免审，后台仍可删
+      const status = isAdmin(u) ? 'approved' : 'pending'; // 评论一律先审后显（2026-12-22 站长拍板：不可能免审），仅管理员本人直发
       const info = db.prepare('INSERT INTO comments(user_id,entry_id,body,status,created,parent_id) VALUES(?,?,?,?,?,?)').run(u.id, b.entry, body, status, now(), parentId);
       return send(req, res, 201, { status, id: Number(info.lastInsertRowid) });
     }
