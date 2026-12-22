@@ -307,12 +307,11 @@
     <a id="navHome">全部羊毛</a>
     <a id="navBoard">站内动态</a>
     <a id="navSubmit">投稿</a>
-    <a href="/feed.xml">RSS</a>
   </nav>
 </header>
 
 <div class="userbar" id="userbar">
-  <span class="who" id="who">收藏、评论、投稿线索，先注册个账号。</span>
+  <span class="who" id="who"></span>
   <span class="uacts">
     <button class="ubtn" id="btnProfile" type="button" hidden>我的主页</button>
     <button class="ubtn" id="btnFavFilter" type="button" hidden>只看我的收藏</button>
@@ -322,7 +321,7 @@
   </span>
 </div>
 <div class="verifybar" id="verifyBar" hidden>
-  <span class="vmsg">邮箱还没验证。6 位验证码已发到注册邮箱（15 分钟内有效），填完才能评论和投稿，收藏不受影响。</span>
+  <span class="vmsg">邮箱未验证。填验证码后可评论和投稿。</span>
   <input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" aria-label="邮箱验证码">
   <button class="ubtn solid" id="btnVerify" type="button">验证</button>
   <button class="ubtn" id="btnResend" type="button">重发验证码</button>
@@ -331,20 +330,19 @@
 <div id="homeView">
   <section class="hero">
     <img class="avatar" src="/icon-512.png" alt="" width="440" height="440" decoding="async">
-    <div class="kick">AI 羊毛情报 · 每日核验</div>
     <h1>免费的 AI <em>额度</em>、<span class="gold">算力</span><br>和工具，都在这</h1>
-    <p class="lede">每条都核对官方条款，额度多少、门槛多高、坑在哪、什么时候截止，写清楚再上架。过期标失效，不删。</p>
+    <p class="lede">每条核对官方条款，坑和截止都写清楚。</p>
     <p class="meta" id="metaLine">加载中…</p>
     <div class="stats" id="stats"></div>
   </section>
   <div class="board" id="board" hidden>
-    <div class="col"><h3>站内动态 · 最新核验</h3><ul id="freshList"></ul></div>
+    <div class="col"><h3>最新核验</h3><ul id="freshList"></ul></div>
     <div class="col"><h3>即将截止</h3><ul id="soonList"></ul></div>
-    <div class="col"><h3>投稿贡献榜</h3><ul id="leaderList"></ul></div>
+    <div class="col"><h3>贡献榜</h3><ul id="leaderList"></ul></div>
   </div>
   <div class="toolbar">
     <div class="searchrow">
-      <input type="search" id="q" placeholder="搜羊毛：试试 Token、GPU、免费机、绑卡…" aria-label="搜索条目">
+      <input type="search" id="q" placeholder="搜索" aria-label="搜索条目">
       <select id="sort" aria-label="排序方式">
         <option value="default">默认排序</option>
         <option value="deadline">截止最近优先</option>
@@ -358,8 +356,8 @@
     <nav class="filters" id="fUsage"><span class="flabel">用法</span></nav>
     <p class="resultline"><span id="count"></span><button id="clear" type="button" hidden>清除筛选</button></p>
   </div>
-  <main id="list"><p class="empty" style="display:block">正在赶羊…</p></main>
-  <p class="empty" id="empty">这片草场没有你要的羊。<br>换个词，或者清除筛选看看。</p>
+  <main id="list"><p class="empty" style="display:block">加载中…</p></main>
+  <p class="empty" id="empty">没有符合的条目。</p>
 </div>
 
 <div id="detailView" hidden>
@@ -373,14 +371,14 @@
 </div>
 
 <section class="submitbox" id="submitBox" hidden>
-  <h2>投稿一条羊毛线索</h2>
-  <p>看到没收录的免费额度，贴过来。核过官方条款才会上站，标题党数字会被拆穿，邀请码拉新不收。条目上线后记在你的贡献榜上。</p>
-  <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="比如：某厂商新用户送多少额度"></div>
+  <h2>投稿线索</h2>
+  <p>贴官方链接，核验后上站。</p>
+  <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="标题"></div>
   <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
-  <div class="field"><label>说明（额度、门槛、截止，知道多少写多少）</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
+  <div class="field"><label>说明</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
   <div class="field"><label>验证码：<span id="subCapQ"></span></label><input id="subCapA" inputmode="numeric" placeholder="填答案"></div>
   <p class="err" id="subErr"></p>
-  <button class="ubtn solid" id="subSend" type="button">提交，等核验</button>
+  <button class="ubtn solid" id="subSend" type="button">提交</button>
   <div id="myBox"></div>
 </section>
 
@@ -389,7 +387,6 @@
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">失效举报</h3>
   <div id="reportList"></div>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">扫描进站待审</h3>
-  <p style="font-size:13px;color:var(--muted)">每日扫描核验后自动导入的条目，先预览，可编辑，确认无误再通过上线；驳回的不上线。</p>
   <div id="importList"></div>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">待审核</h3>
   <div class="actions">
@@ -437,12 +434,12 @@
 <div class="modal" id="authModal">
   <div class="sheet">
     <h2 id="authTitle">登录</h2>
-    <p class="sub" id="authSub">注册后验证码发到邮箱，验证完才能评论和投稿。密码忘了可以用邮箱找回。</p>
+    <p class="sub" id="authSub"></p>
     <div class="tabs">
       <button class="ubtn solid" id="tabLogin" type="button">登录</button>
       <button class="ubtn" id="tabRegister" type="button">注册</button>
     </div>
-    <div class="field" id="nickField" hidden><label>昵称（评论区显示，可空）</label><input id="authNick" maxlength="20" placeholder="比如：赶羊的"></div>
+    <div class="field" id="nickField" hidden><label>昵称（评论区显示，可空）</label><input id="authNick" maxlength="20" placeholder="昵称"></div>
     <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email"></div>
     <div class="field" id="passField"><label id="passLabel">密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
     <div class="field" id="codeField" hidden><label>邮箱里的 6 位验证码</label><input id="authCode" inputmode="numeric" maxlength="6" placeholder="6 位数字"></div>
@@ -455,10 +452,8 @@
 </div>
 
 <footer>
-  <div class="slogan">只发验过的羊毛<br>坑写在<em>前面</em></div>
-  <div class="flinks">赛博牧羊人 · 公众号同名 · <a href="/feed.xml">订阅 RSS</a><br>
-  条目来自官方一手消息，核验后发布；额度会变，领之前以官方页面为准。<br>
-  本站跑在 Railway 免费档上，羊毛用在羊毛上。手机浏览器「添加到主屏幕」能当 App 用。<br>
+  <div class="flinks">赛博牧羊人 · 公众号同名<br>
+  额度会变，领取前以官方页面为准。<br>
   © 2026 赛博牧羊人 · cyber-shepherd.com</div>
 </footer>
 </div>
@@ -529,7 +524,7 @@
       :'<button class="linkbtn" data-report="'+esc(e.slug)+'" type="button">举报失效</button>';
     h+='</div>';
     if(detail)h+='<div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
-      '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="说点实测情况，坑也可以。提交后审核显示。"></textarea>'+
+      '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="写评论，审核后显示"></textarea>'+
       '<button class="ubtn solid" id="csend" type="button">发表</button></div><p class="err" id="cerr"></p></div>';
     return h+'</article>';
   }
@@ -563,7 +558,7 @@
     root.querySelectorAll('[data-report]').forEach(function(b){b.addEventListener('click',function(){
       if(!user){openAuth();return}
       var slug=b.dataset.report;
-      var reason=prompt('举报这条已失效？简单说下原因（可空）。站长核实后会标失效，确认前条目照常显示。','');
+      var reason=prompt('举报失效原因（可空）','');
       if(reason===null)return;
       api('/api/reports',{method:'POST',body:JSON.stringify({entry:slug,reason:reason})}).then(function(r){
         myReports.add(slug);
@@ -753,7 +748,7 @@
       var soon=a.soon.slice();
       $('soonList').innerHTML=(a.favSoon&&a.favSoon.length?'<li style="color:var(--red)">你收藏的要截止了：'+a.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
         (soon.map(function(e){var d=daysLeft(e);return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">'+(d===0?'今天截止':'还剩 '+d+' 天')+'</span></li>'}).join('')||'<li class="dim">7 天内没有要截止的</li>');
-      $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+' <span class="dim">通过 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">还没有投稿通过，第一名等你。</li>';
+      $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+' <span class="dim">通过 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">暂无</li>';
       $('board').hidden=false;
       bindEntryActions($('board'));
     }).catch(function(){});
@@ -771,7 +766,7 @@
       if(user.admin){loadPending();loadAdminEntries();loadReports();loadImports()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
-      $('who').textContent=!apiOk?'用户功能还没开通，条目照常看。':(verifyEnforced?'收藏、评论、投稿线索，先注册个账号。注册要验证邮箱，密码忘了能找回。':'收藏、评论、投稿线索，先注册个账号。密码忘了暂时找不回，记好密码。');
+      $('who').textContent=!apiOk?'用户功能暂不可用':'';
       $('btnAuth').hidden=!apiOk;$('btnLogout').hidden=true;$('btnFavFilter').hidden=true;$('btnProfile').hidden=true;
       $('verifyBar').hidden=true;
     }
@@ -806,9 +801,9 @@
         '<div class="field" style="margin-top:10px"><label>改昵称</label><input id="nickInput" maxlength="20" value="'+esc(user.rawNickname||'')+'" placeholder="评论区显示的名字"></div>'+
         '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button></div></div>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的收藏</h3>';
-      h+=r.favorites.length?r.favorites.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">还没收藏，看到顺眼的羊毛点收藏。</p>';
+      h+=r.favorites.length?r.favorites.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">暂无收藏。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的领取打卡</h3>';
-      h+=(r.claims&&r.claims.length)?r.claims.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">还没打卡，领到羊毛点「我领了」。</p>';
+      h+=(r.claims&&r.claims.length)?r.claims.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">暂无打卡。</p>';
       if(r.reports&&r.reports.length){
         h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的失效举报</h3>';
         h+=r.reports.map(function(x){return'<div class="pendingitem"><a href="/deal/'+esc(x.entry_id)+'" data-deal="'+esc(x.entry_id)+'">'+esc(entryTitle(x.entry_id))+'</a>：'+esc(x.reason||'（没写原因）')+' · '+({pending:'站长核实中',confirmed:'已确认失效',rejected:'未确认，条目保留'}[x.status]||x.status)+'</div>'}).join('');
@@ -842,7 +837,7 @@
   $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}showView('home');$('submitBox').scrollIntoView({behavior:'smooth'})});
   $('subSend').addEventListener('click',function(){
     api('/api/submissions',{method:'POST',body:JSON.stringify({title:$('subTitle').value,url:$('subUrl').value,note:$('subNote').value,captchaId:subCapId,captchaAns:$('subCapA').value})})
-      .then(function(){$('subTitle').value=$('subUrl').value=$('subNote').value='';$('subErr').textContent='';toast('已提交，等核验');refreshSubCaptcha();loadMine()})
+      .then(function(){$('subTitle').value=$('subUrl').value=$('subNote').value='';$('subErr').textContent='';toast('已提交');refreshSubCaptcha();loadMine()})
       .catch(function(e){$('subErr').textContent=e.message;refreshSubCaptcha()});
   });
 
@@ -1012,9 +1007,7 @@
     $('codeField').hidden=m!=='reset';
     $('capField').hidden=!(m==='register'||m==='forgot');
     $('btnForgot').hidden=m!=='login';
-    $('authSub').textContent=m==='forgot'?'填注册邮箱，重置验证码发过去，15 分钟内有效。'
-      :m==='reset'?'填邮箱里的 6 位验证码和新密码。'
-      :(verifyEnforced?'注册后验证码发到邮箱，验证完才能评论和投稿。密码忘了可以用邮箱找回。':'用邮箱加密码注册。邮箱验证暂未开启，密码忘了暂时找不回，记好密码。');
+    $('authSub').textContent=m==='forgot'?'验证码将发到注册邮箱。':m==='reset'?'填验证码和新密码。':'';
     $('authErr').textContent='';
     if(m==='register'||m==='forgot')refreshCaptcha();
   }
