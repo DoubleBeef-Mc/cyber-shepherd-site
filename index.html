@@ -480,7 +480,7 @@
   <div class="field"><label>标题</label><input id="subTitle" maxlength="100" placeholder="标题"></div>
   <div class="field"><label>官方链接</label><input id="subUrl" maxlength="500" placeholder="https://…"></div>
   <div class="field"><label>说明</label><textarea id="subNote" rows="3" maxlength="500"></textarea></div>
-  <div class="field"><label>验证码：<span id="subCapQ"></span></label><input id="subCapA" inputmode="numeric" placeholder="填答案"></div>
+  <div class="field" id="subCapField"><div id="subTurnstile"></div><div id="subCapMath"><label>验证码：<span id="subCapQ"></span></label><input id="subCapA" inputmode="numeric" placeholder="填答案"></div></div>
   <p class="err" id="subErr"></p>
   <button class="ubtn solid" id="subSend" type="button">提交</button>
   <div id="myBox"></div>
@@ -565,7 +565,7 @@
     <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email"></div>
     <div class="field" id="passField"><label id="passLabel">密码（至少 8 位）</label><input id="authPass" type="password" autocomplete="current-password"></div>
     <div class="field" id="codeField" hidden><label>邮箱里的 6 位验证码</label><input id="authCode" inputmode="numeric" maxlength="6" placeholder="6 位数字"></div>
-    <div class="field" id="capField" hidden><label>验证码：<span id="capQ"></span></label><input id="capA" inputmode="numeric" placeholder="填答案"></div>
+    <div class="field" id="capField" hidden><div id="authTurnstile"></div><div id="capMath"><label>验证码：<span id="capQ"></span></label><input id="capA" inputmode="numeric" placeholder="填答案"></div></div>
     <p class="err" id="authErr"></p>
     <button class="ubtn solid" id="authGo" type="button">登录</button>
     <button class="ubtn" id="authClose" type="button">关掉</button>
@@ -962,8 +962,41 @@
 
   // ---- 账号 ----
   var mode='login',capId=null,subCapId=null,resendTimer=null;
-  function refreshCaptcha(){return api('/api/captcha').then(function(c){capId=c.id;$('capQ').textContent=c.q;$('capA').value=''})}
-  function refreshSubCaptcha(){return api('/api/captcha').then(function(c){subCapId=c.id;$('subCapQ').textContent=c.q;$('subCapA').value=''})}
+  // 人机验证：服务端配了 Turnstile 就渲染官方 widget，没配降级算术题
+  var turnstileSiteKey=null,tsScript=null,authWidget=null,subWidget=null,authTsToken='',subTsToken='';
+  function loadTurnstile(){
+    if(window.turnstile)return Promise.resolve();
+    if(tsScript)return tsScript;
+    tsScript=new Promise(function(resolve,reject){
+      var sc=document.createElement('script');
+      sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async=true;sc.onload=resolve;sc.onerror=function(){tsScript=null;reject(new Error('load'))};
+      document.head.appendChild(sc);
+    });
+    return tsScript;
+  }
+  function renderWidget(elId,action,setToken,errId){
+    return loadTurnstile().then(function(){
+      return turnstile.render('#'+elId,{sitekey:turnstileSiteKey,action:action,theme:'dark',language:'zh-CN',size:'flexible',
+        callback:function(t){setToken(t)},
+        'expired-callback':function(){setToken('')},
+        'error-callback':function(){setToken('')}});
+    }).catch(function(){$(errId).textContent='人机验证加载不了，换个网络刷新再试';return null});
+  }
+  function refreshCaptcha(){
+    if(!turnstileSiteKey){$('authTurnstile').hidden=true;$('capMath').hidden=false;
+      return api('/api/captcha').then(function(c){capId=c.id;$('capQ').textContent=c.q;$('capA').value=''}).catch(function(){})}
+    $('capMath').hidden=true;$('authTurnstile').hidden=false;authTsToken='';
+    if(authWidget!==null&&window.turnstile){turnstile.reset(authWidget);return Promise.resolve()}
+    return renderWidget('authTurnstile','auth',function(t){authTsToken=t},'authErr').then(function(id){authWidget=id});
+  }
+  function refreshSubCaptcha(){
+    if(!turnstileSiteKey){$('subTurnstile').hidden=true;$('subCapMath').hidden=false;
+      return api('/api/captcha').then(function(c){subCapId=c.id;$('subCapQ').textContent=c.q;$('subCapA').value=''}).catch(function(){})}
+    $('subCapMath').hidden=true;$('subTurnstile').hidden=false;subTsToken='';
+    if(subWidget!==null&&window.turnstile){turnstile.reset(subWidget);return Promise.resolve()}
+    return renderWidget('subTurnstile','submit',function(t){subTsToken=t},'subErr').then(function(id){subWidget=id});
+  }
   function renderAuth(){
     if(user){
       $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.member?'（永久会员）':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
@@ -980,7 +1013,7 @@
     renderList();loadBoard();loadNotice();
   }
   function loadMe(){
-    return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;favs=new Set(r.favorites||[]);claims=new Set(r.claims||[]);myReports=new Set(r.reports||[]);renderAuth()})
+    return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;turnstileSiteKey=r.turnstileSiteKey||null;favs=new Set(r.favorites||[]);claims=new Set(r.claims||[]);myReports=new Set(r.reports||[]);renderAuth()})
       .catch(function(){apiOk=false;renderAuth()});
   }
   function statusText(s){return{pending:'待核验',approved:'已通过',rejected:'未通过'}[s]||s}
@@ -1068,7 +1101,7 @@
   $('navBoard').addEventListener('click',function(){showView('home');var b=$('board');(b.hidden?$('list'):b).scrollIntoView({behavior:'smooth'})});
   $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}showView('home');$('submitBox').scrollIntoView({behavior:'smooth'})});
   $('subSend').addEventListener('click',function(){
-    api('/api/submissions',{method:'POST',body:JSON.stringify({title:$('subTitle').value,url:$('subUrl').value,note:$('subNote').value,captchaId:subCapId,captchaAns:$('subCapA').value})})
+    api('/api/submissions',{method:'POST',body:JSON.stringify({title:$('subTitle').value,url:$('subUrl').value,note:$('subNote').value,captchaId:subCapId,captchaAns:$('subCapA').value,turnstileToken:subTsToken})})
       .then(function(){$('subTitle').value=$('subUrl').value=$('subNote').value='';$('subErr').textContent='';toast('已提交');refreshSubCaptcha();loadMine()})
       .catch(function(e){$('subErr').textContent=e.message;refreshSubCaptcha()});
   });
@@ -1351,7 +1384,7 @@
   $('authGo').addEventListener('click',function(){
     var email=$('authEmail').value;
     if(mode==='forgot'){
-      api('/api/password/forgot',{method:'POST',body:JSON.stringify({email:email,captchaId:capId,captchaAns:$('capA').value})})
+      api('/api/password/forgot',{method:'POST',body:JSON.stringify({email:email,captchaId:capId,captchaAns:$('capA').value,turnstileToken:authTsToken})})
         .then(function(r){toast(r.message||'验证码已发');setMode('reset')})
         .catch(function(e){$('authErr').textContent=e.message;refreshCaptcha()});
       return;
@@ -1363,7 +1396,7 @@
       return;
     }
     var body={email:email,password:$('authPass').value};
-    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value;body.nickname=$('authNick').value;body.inviteCode=$('authInvite').value.trim()}
+    if(mode==='register'){body.captchaId=capId;body.captchaAns=$('capA').value;body.turnstileToken=authTsToken;body.nickname=$('authNick').value;body.inviteCode=$('authInvite').value.trim()}
     api('/api/'+mode,{method:'POST',body:JSON.stringify(body)})
       .then(function(r){
         $('authModal').classList.remove('open');

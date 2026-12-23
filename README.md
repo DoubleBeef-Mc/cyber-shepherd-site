@@ -56,6 +56,7 @@
 - 公开读接口限频：`/api/entries`、`/api/leaderboard`、`/api/announcements`、`/api/activity`、`/api/comments` 每 IP 每小时 300 次（`PUBLIC_READ_MAX` 可调），`/api/me` 双倍。
 - 首页预渲染 60 秒短缓存，条目增/改/删/举报确认失效/导入审核时主动失效。
 - 访客统计攒批落库（5 秒或 50 条，队列上限 5000，关停前刷盘，看统计前先落库）；清理改每小时定时（page_views 180 天、过期会话、旧验证码、旧发信计数）。
+- 人机验证：注册/找回密码/投稿走 Cloudflare Turnstile（`TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`，服务端 siteverify 校验 action 与 hostname，5 秒超时，故障不降级放行）；两个变量没配齐时自动降级算术验证码。`/healthz` 的 `turnstileConfigured` 看是否生效。
 - scrypt 全异步（密码/验证码哈希格式不变，老密码照常验），不阻塞单线程。
 - 发信全局上限：全站每日 90 封（`MAIL_DAILY_CAP` 可调，落库计数重启不清零），防刷注册打满 Resend 免费 100/天；超限注册照常、验证信不发，用户稍后重发。
 - 会话 30 天收紧到 7 天（老会话启动时压到 7 天内）；主页新增「退出所有设备」（`POST /api/logout-all`，含当前设备全清）。
@@ -63,4 +64,4 @@
 - HSTS `max-age=31536000`（不带 includeSubDomains，www 的 https 证书确认前不强制子域）。
 - 公告链接禁 `//`、`/\` 开头（协议相对地址），只许 https://、站内路径、#。
 - Node 版本钉 `24.x`（package.json engines；node:sqlite 在 24 无需实验开关，降 22.x 会起不来）。
-- 待用户账号操作、未做：Cloudflare 免费版套前面（缓存/限频/挡机器人，需把域名 DNS 迁过去）、Turnstile 人机验证替换算术验证码（需注册拿 site/secret key）、管理员邮箱与 Railway/Dynadot/Resend 账号开两步验证。
+- 待用户账号操作、未做：Cloudflare 免费版套前面（缓存/限频/挡机器人，需把域名 DNS 迁过去）、管理员邮箱与 Railway/Dynadot/Resend 账号开两步验证。

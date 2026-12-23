@@ -2,7 +2,8 @@
 // 静态页 + API（条目/标签/注册/邮箱验证/收藏/评论点赞回复/投稿/积分等级徽章/后台管理/贡献榜/站内动态
 // /领取打卡/失效举报/RSS/sitemap/OG/PWA），SQLite 存数据。
 // 环境变量：PORT、DB_PATH（卷路径，如 /data/app.db）、ADMIN_EMAIL、RESEND_API_KEY + MAIL_FROM、
-// IMPORT_TOKEN（每日扫描导入接口的 Bearer 密钥，未配置时接口禁用返回 503）。
+// IMPORT_TOKEN（每日扫描导入接口的 Bearer 密钥，未配置时接口禁用返回 503）、
+// TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY（人机验证，未配置时降级算术验证码）。
 // 没配发信密钥时：非 production 打日志走测试模式并强制验证；production 验证暂缓，
 // 配好 RESEND_API_KEY + MAIL_FROM 后验证自动恢复强制。
 const http = require('http');
@@ -21,6 +22,10 @@ const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/ema
 const IS_PROD = process.env.NODE_ENV === 'production';
 const IMPORT_TOKEN = process.env.IMPORT_TOKEN || '';
 const STATS_TOKEN = process.env.STATS_TOKEN || ''; // 站长台只读统计接口 Bearer 密钥，未配置时接口禁用返回 503
+const TURNSTILE_SITE_KEY = (process.env.TURNSTILE_SITE_KEY || '').trim();
+const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
+const TURNSTILE_VERIFY_URL = process.env.TURNSTILE_VERIFY_URL || 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const TURNSTILE_CONFIGURED = !!(TURNSTILE_SITE_KEY && TURNSTILE_SECRET_KEY);
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://cyber-shepherd.com').replace(/\/$/, '');
 const MAIL_CONFIGURED = !!(RESEND_API_KEY && MAIL_FROM);
 const MAIL_DAILY_CAP = Math.max(1, parseInt(process.env.MAIL_DAILY_CAP || '90', 10) || 90); // 全站每日发信上限，留余量给 Resend 免费 100/天
@@ -495,6 +500,26 @@ function checkCaptcha(id, ans) {
   captchas.delete(id);
   return c.exp > now() && Number(ans) === c.ans;
 }
+// 人机验证：配了 Turnstile 走官方 siteverify（token 一次性、5 分钟过期）；没配降级算术题
+async function verifyHuman(b, ip, action) {
+  if (!TURNSTILE_CONFIGURED) return checkCaptcha(b.captchaId, b.captchaAns);
+  const token = String(b.turnstileToken || b['cf-turnstile-response'] || '');
+  if (token.length < 10 || token.length > 2048) return false;
+  try {
+    const form = new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token });
+    if (ip) form.set('remoteip', ip);
+    const resp = await fetch(TURNSTILE_VERIFY_URL, {
+      method: 'POST', body: form, signal: AbortSignal.timeout(5000),
+    });
+    if (!resp.ok) return false;
+    const out = await resp.json();
+    if (!out || out.success !== true) return false;
+    if (out.action && out.action !== action) return false; // 防别处 widget 的 token 挪用
+    if (IS_PROD && out.hostname && out.hostname.toLowerCase() !== CANONICAL_HOST) return false;
+    return true;
+  } catch { return false; } // siteverify 不通就拒，不降级放行（降级只看配置，不看故障）
+}
+const HUMAN_FAIL_MSG = () => TURNSTILE_CONFIGURED ? '人机验证没过，刷新再试' : '验证码不对，换一题再试';
 const SEC_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000', // 不带 includeSubDomains：www 的 https 证书未确认前不强制子域
   'X-Content-Type-Options': 'nosniff',
@@ -761,7 +786,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v15-security-20261223';
+const CACHE='cyber-shepherd-v16-turnstile-20261223';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -825,7 +850,7 @@ const server = http.createServer(async (req, res) => {
       const key = iconMatch[1] === 'icon-512' ? '512' : iconMatch[1] === 'icon-maskable-512' ? 'maskable' : '192';
       return sendRaw(req, res, 200, iconBuf(key), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' });
     }
-    if (p === '/healthz') return send(req, res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, importConfigured: !!IMPORT_TOKEN, statsConfigured: !!STATS_TOKEN });
+    if (p === '/healthz') return send(req, res, 200, { ok: true, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, importConfigured: !!IMPORT_TOKEN, statsConfigured: !!STATS_TOKEN, turnstileConfigured: TURNSTILE_CONFIGURED });
     if (!p.startsWith('/api/')) {
       return sendRaw(req, res, 404,
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -919,7 +944,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/captcha' && req.method === 'GET') {
       if (!rateLimit('captcha:' + ip, 120, 36e5)) return send(req, res, 429, { error: '太频繁，稍后再试' });
-      return send(req, res, 200, newCaptcha());
+      return send(req, res, 200, TURNSTILE_CONFIGURED ? { mode: 'turnstile', siteKey: TURNSTILE_SITE_KEY } : Object.assign({ mode: 'math' }, newCaptcha()));
     }
 
     // ---- 条目公开读 ----
@@ -972,7 +997,7 @@ const server = http.createServer(async (req, res) => {
       const nickname = String(b.nickname || '').trim().slice(0, 20);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(req, res, 400, { error: '邮箱格式不对' });
       if (String(b.password || '').length < 8) return send(req, res, 400, { error: '密码至少 8 位' });
-      if (!checkCaptcha(b.captchaId, b.captchaAns)) return send(req, res, 400, { error: '验证码不对，换一题再试' });
+      if (!(await verifyHuman(b, ip, 'auth'))) return send(req, res, 400, { error: HUMAN_FAIL_MSG() });
       if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) return send(req, res, 409, { error: '这个邮箱已注册，直接登录' });
       const inviteCode = String(b.inviteCode || '').trim().toUpperCase().slice(0, 16);
       let inviter = null;
@@ -1020,7 +1045,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/password/forgot' && req.method === 'POST') {
       if (!rateLimit('forgot:' + ip, 5, 36e5)) return send(req, res, 429, { error: '太频繁，稍后再试' });
       const b = await readBody(req);
-      if (!checkCaptcha(b.captchaId, b.captchaAns)) return send(req, res, 400, { error: '验证码不对，换一题再试' });
+      if (!(await verifyHuman(b, ip, 'auth'))) return send(req, res, 400, { error: HUMAN_FAIL_MSG() });
       if (IS_PROD && !MAIL_CONFIGURED) return send(req, res, 503, { error: MAIL_NOT_CONFIGURED_MSG + '，密码暂时找不回' });
       const email = String(b.email || '').trim().toLowerCase();
       const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
@@ -1045,11 +1070,11 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/me' && req.method === 'GET') {
       if (!rateLimit('read:/api/me:' + ip, PUBLIC_READ_MAX * 2, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const u = sessionUser(req);
-      if (!u) return send(req, res, 200, { user: null, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED });
+      if (!u) return send(req, res, 200, { user: null, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, turnstileSiteKey: TURNSTILE_CONFIGURED ? TURNSTILE_SITE_KEY : null });
       const favs = db.prepare('SELECT entry_id FROM favorites WHERE user_id=?').all(u.id).map(r => r.entry_id);
       const claims = db.prepare('SELECT entry_id FROM claims WHERE user_id=?').all(u.id).map(r => r.entry_id);
       const myReports = db.prepare("SELECT entry_id FROM reports WHERE user_id=? AND status='pending'").all(u.id).map(r => r.entry_id);
-      return send(req, res, 200, { user: { email: u.email, nickname: displayName(u), rawNickname: u.nickname || '', admin: isAdmin(u), verified: isVerified(u), member: isMember(u.id), standing: userStanding(u.id) }, favorites: favs, claims, reports: myReports, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED });
+      return send(req, res, 200, { user: { email: u.email, nickname: displayName(u), rawNickname: u.nickname || '', admin: isAdmin(u), verified: isVerified(u), member: isMember(u.id), standing: userStanding(u.id) }, favorites: favs, claims, reports: myReports, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED, turnstileSiteKey: TURNSTILE_CONFIGURED ? TURNSTILE_SITE_KEY : null });
     }
     // 评论公开读（只显示已审核），含点赞数与本人是否点过
     if (p === '/api/comments' && req.method === 'GET') {
@@ -1198,7 +1223,7 @@ const server = http.createServer(async (req, res) => {
       if (!title || title.length > 100) return send(req, res, 400, { error: '标题 1-100 字' });
       if (!/^https?:\/\/[^\s]+$/.test(link) || link.length > 500) return send(req, res, 400, { error: '链接要以 http 开头' });
       if (note.length > 500) return send(req, res, 400, { error: '说明最多 500 字' });
-      if (!checkCaptcha(b.captchaId, b.captchaAns)) return send(req, res, 400, { error: '验证码不对，换一题再试' });
+      if (!(await verifyHuman(b, ip, 'submit'))) return send(req, res, 400, { error: HUMAN_FAIL_MSG() });
       db.prepare('INSERT INTO submissions(user_id,title,url,note,created) VALUES(?,?,?,?,?)').run(u.id, title, link, note, now());
       return send(req, res, 201, { status: 'pending' });
     }
