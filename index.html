@@ -116,6 +116,54 @@
   .board a:hover{color:var(--cyan)}
   .board .dim{color:var(--faint);font-size:12px}
 
+  /* ---- 公告横幅：顶部全宽、金底深字、大字 ---- */
+  .annbar{margin:0 -28px;background:linear-gradient(90deg,#e6c98c,#c9a86a 55%,#b8945a);color:#171106}
+  .annbar .annin{max-width:1240px;margin:0 auto;padding:20px 28px;display:flex;align-items:center;gap:22px}
+  .annbar .anntag{flex:none;font-family:var(--serif);font-weight:900;font-size:15px;letter-spacing:.3em;
+    border:2px solid #171106;border-radius:8px;padding:5px 10px 5px 13px}
+  .annbar .annmain{flex:1;min-width:0}
+  .annbar .annt{font-family:var(--serif);font-size:27px;font-weight:900;line-height:1.35;letter-spacing:.02em}
+  .annbar .annb{font-size:15px;line-height:1.6;color:#3d2f16;margin-top:2px}
+  .annbar .annmore{font-size:13.5px;margin-top:6px;color:#3d2f16}
+  .annbar .annmore a{color:#171106;font-weight:700;text-underline-offset:3px}
+  .annbar .anncta{flex:none;background:#171106;color:#f2e3bd;border:none;border-radius:999px;
+    padding:13px 30px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.06em;text-decoration:none;display:inline-block}
+  .annbar .anncta:hover{background:#000}
+  .annbar .annclose{flex:none;background:none;border:none;color:#171106;font-size:22px;line-height:1;
+    cursor:pointer;padding:8px;opacity:.65}
+  .annbar .annclose:hover{opacity:1}
+  @media(max-width:760px){
+    .annbar .annin{flex-wrap:wrap;gap:12px;padding:16px 20px}
+    .annbar .annt{font-size:21px}
+    .annbar .annb{font-size:14px}
+    .annbar .anncta{padding:11px 24px;font-size:15px}
+    .annbar .annclose{position:absolute}
+    .annbar{position:relative}
+    .annbar .annclose{top:6px;right:8px}
+  }
+
+  /* ---- 快过期：大倒计时 ---- */
+  .notice{margin:30px 0 18px;border:1px solid rgba(255,180,84,.4);border-radius:18px;
+    background:linear-gradient(180deg,rgba(255,180,84,.07),rgba(255,180,84,.02));padding:22px 28px}
+  .notice h3{font-family:var(--serif);font-size:20px;font-weight:900;letter-spacing:.14em;color:var(--amber);margin-bottom:6px}
+  .notice ul{list-style:none}
+  .notice li{padding:10px 0;border-top:1px solid var(--line2)}
+  .notice li:first-child{border-top:none}
+  .notice .soonrow{display:flex;align-items:center;gap:18px}
+  .notice .soonrow a{flex:1;min-width:0;color:var(--bright);text-decoration:none;font-size:17px;font-weight:600;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .notice .soonrow a:hover{color:var(--cyan)}
+  .notice .left{font-family:var(--mono);font-size:15px;color:var(--amber);white-space:nowrap;text-align:right}
+  .notice .left b{font-size:42px;font-weight:700;line-height:1;vertical-align:-6px}
+  .notice .favwarn{color:var(--orange2);font-size:15px;font-weight:700}
+  .notice .nempty{color:var(--faint);font-size:14px}
+  @media(max-width:760px){
+    .notice{padding:18px 20px}
+    .notice .soonrow a{font-size:15px}
+    .notice .left b{font-size:32px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
   /* ---- 搜索筛选 ---- */
   .toolbar{position:sticky;top:0;z-index:5;padding:20px 0 12px;margin-top:22px;
     border-top:1px solid var(--line);
@@ -307,10 +355,11 @@
     nav.filters button{flex:none}
     article{scroll-margin-top:16px}
   }
-  @media print{.toolbar,#top,#toast,.copy,.userbar,.board,nav.mainnav{display:none!important}}
+  @media print{.toolbar,#top,#toast,.copy,.userbar,.board,.notice,nav.mainnav{display:none!important}}
 </style>
 </head>
 <body>
+<div class="annbar" id="annBar" hidden role="region" aria-label="公告"></div>
 <div class="wrap">
 <header class="topbar">
   <img class="logo" src="/icon-192.png" alt="赛博牧羊人" width="56" height="56">
@@ -350,9 +399,11 @@
     <p class="meta" id="metaLine">加载中…</p>
     <div class="stats" id="stats"></div>
   </section>
+  <section class="notice" id="notice" hidden aria-label="快过期">
+    <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
+  </section>
   <div class="board" id="board" hidden>
     <div class="col"><h3>最新核验</h3><ul id="freshList"></ul></div>
-    <div class="col"><h3>即将截止</h3><ul id="soonList"></ul></div>
     <div class="col"><h3>贡献榜</h3><ul id="leaderList"></ul></div>
   </div>
   <div class="toolbar">
@@ -401,6 +452,21 @@
   <h2>站长后台</h2>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">访客统计</h3>
   <div id="statsBox"><p style="color:var(--muted)">加载中</p></div>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">公告管理</h3>
+  <div id="annAdminList"></div>
+  <div class="field"><label>公告标题</label><input id="annTitle" maxlength="60" placeholder="如 邀请好友注册，你得永久会员"></div>
+  <div class="field"><label>说明（可空）</label><input id="annBody" maxlength="200"></div>
+  <div class="grid2">
+    <div class="field"><label>链接（可空，#invite 跳邀请）</label><input id="annLink" maxlength="500" placeholder="https://… 或 #invite"></div>
+    <div class="field"><label>排序（小在前）</label><input id="annSort" type="number" value="0"></div>
+  </div>
+  <div class="actions">
+    <label><input type="checkbox" id="annPinned"> 置顶</label>
+    <label><input type="checkbox" id="annActive" checked> 显示</label>
+    <button class="ubtn small solid" id="annSave" type="button">保存公告</button>
+    <button class="ubtn small" id="annNew" type="button">新建</button>
+  </div>
+  <p class="err" id="annErr"></p>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">失效举报</h3>
   <div id="reportList"></div>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">扫描进站待审</h3>
@@ -762,14 +828,48 @@
       .catch(function(e){if($('cerr'))$('cerr').textContent=e.message;toast(e.message)});
   }
 
+  // ---- 公告横幅 + 快过期 ----
+  function annKey(a){return 'annClosed:'+a.id+':'+a.created}
+  function loadNotice(){
+    api('/api/announcements').then(function(r){
+      var ann=(r.announcements||[]).filter(function(a){
+        try{return !localStorage.getItem(annKey(a))}catch(e){return true}});
+      var soon=r.soon||[],bar=$('annBar');
+      if(ann.length){
+        var a=ann[0],rest=ann.slice(1);
+        var cta=a.link?'<a class="anncta" href="'+esc(a.link)+'"'+(/^https?:/.test(a.link)?' target="_blank" rel="noopener"':'')+(a.link==='#invite'?' data-invite="1"':'')+'>'+(a.link==='#invite'?'去邀请':'去看看')+'</a>':'';
+        bar.innerHTML='<div class="annin"><span class="anntag">公告</span>'+
+          '<div class="annmain"><div class="annt">'+esc(a.title)+'</div>'+
+          (a.body?'<div class="annb">'+esc(a.body)+'</div>':'')+
+          (rest.length?'<div class="annmore">'+rest.map(function(x){
+            return x.link?'<a href="'+esc(x.link)+'"'+(/^https?:/.test(x.link)?' target="_blank" rel="noopener"':'')+(x.link==='#invite'?' data-invite="1"':'')+'>'+esc(x.title)+'</a>':esc(x.title)
+          }).join('　·　')+'</div>':'')+
+          '</div>'+cta+
+          '<button class="annclose" type="button" aria-label="关闭公告">✕</button></div>';
+        bar.hidden=false;
+        bar.querySelector('.annclose').addEventListener('click',function(){
+          try{localStorage.setItem(annKey(a),'1')}catch(e){}
+          bar.hidden=true;
+        });
+        bar.querySelectorAll('[data-invite]').forEach(function(inv){
+          inv.addEventListener('click',function(ev){ev.preventDefault();
+            if(user){renderProfile()}else{openAuth();setMode('register')}});
+        });
+      }else{bar.hidden=true}
+      $('soonList').innerHTML=((r.favSoon&&r.favSoon.length)?'<li class="favwarn">你收藏的要截止了：'+r.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
+        (soon.map(function(e){var d=daysLeft(e);
+          return'<li class="soonrow"><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a>'+
+          '<span class="left">'+(d===0?'<b>今</b> 天截止':'还剩 <b>'+d+'</b> 天')+'</span></li>'}).join('')||'<li class="nempty">7 天内没有要截止的</li>');
+      $('notice').hidden=!soon.length;
+      bindEntryActions($('notice'));
+    }).catch(function(){});
+  }
+
   // ---- 动态与贡献榜 ----
   function loadBoard(){
     Promise.all([api('/api/activity'),api('/api/leaderboard')]).then(function(rs){
       var a=rs[0],lb=rs[1];
       $('freshList').innerHTML=a.fresh.map(function(e){return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">核验 '+fmtDate(e.verified)+'</span></li>'}).join('')||'<li class="dim">暂无</li>';
-      var soon=a.soon.slice();
-      $('soonList').innerHTML=(a.favSoon&&a.favSoon.length?'<li style="color:var(--red)">你收藏的要截止了：'+a.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
-        (soon.map(function(e){var d=daysLeft(e);return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">'+(d===0?'今天截止':'还剩 '+d+' 天')+'</span></li>'}).join('')||'<li class="dim">7 天内没有要截止的</li>');
       $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+lvlHtml(l)+' <span class="dim">'+l.points+' 分 · 投稿 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">暂无</li>';
       $('board').hidden=false;
       bindEntryActions($('board'));
@@ -785,7 +885,7 @@
       $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.member?'（永久会员）':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       refreshSubCaptcha();loadMine();
-      if(user.admin){loadStats();loadPending();loadAdminEntries();loadReports();loadImports()}
+      if(user.admin){loadStats();loadPending();loadAdminEntries();loadReports();loadImports();loadAnnAdmin()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能暂不可用':'';
@@ -793,7 +893,7 @@
       $('verifyBar').hidden=true;
     }
     applyChrome();
-    renderList();loadBoard();
+    renderList();loadBoard();loadNotice();
   }
   function loadMe(){
     return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;favs=new Set(r.favorites||[]);claims=new Set(r.claims||[]);myReports=new Set(r.reports||[]);renderAuth()})
@@ -902,6 +1002,41 @@
         list('设备',st.devices,function(d){return '<div class="pendingitem">'+(devName[d.device]||esc(d.device))+' '+Math.round(d.pv/devTotal*100)+'% · PV '+d.pv+' · UV '+d.uv+'</div>'});
     }).catch(function(){$('statsBox').innerHTML='<p style="color:var(--muted)">统计加载不了</p>'});
   }
+  var annEditId=null,annCache=[];
+  function loadAnnAdmin(){
+    api('/api/admin/announcements').then(function(r){
+      annCache=r.announcements||[];
+      $('annAdminList').innerHTML=annCache.length?annCache.map(function(a){
+        return'<div class="pendingitem"><b>'+esc(a.title)+'</b> <span style="color:var(--muted);font-size:12px">'+(a.pinned?'置顶 · ':'')+(a.active?'显示中':'已下线')+' · 排序 '+a.sort+'</span>'+
+        (a.body?'<br>'+esc(a.body):'')+(a.link?'<br><span style="color:var(--muted);font-size:12.5px">'+esc(a.link)+'</span>':'')+
+        '<div class="actions"><button class="ubtn small" data-annedit="'+a.id+'">编辑</button>'+
+        '<button class="ubtn small danger" data-anndel="'+a.id+'">删除</button></div></div>';
+      }).join(''):'<p>还没有公告。</p>';
+      $('annAdminList').querySelectorAll('[data-annedit]').forEach(function(b){b.addEventListener('click',function(){
+        var a=annCache.filter(function(x){return x.id===+b.dataset.annedit})[0];if(!a)return;
+        annEditId=a.id;$('annTitle').value=a.title;$('annBody').value=a.body||'';$('annLink').value=a.link||'';
+        $('annSort').value=a.sort;$('annPinned').checked=!!a.pinned;$('annActive').checked=!!a.active;$('annErr').textContent='';
+        $('annTitle').focus();
+      })});
+      $('annAdminList').querySelectorAll('[data-anndel]').forEach(function(b){b.addEventListener('click',function(){
+        if(!confirm('删除这条公告？'))return;
+        api('/api/admin/announcements/delete',{method:'POST',body:JSON.stringify({id:+b.dataset.anndel})})
+          .then(function(){toast('已删除');if(annEditId===+b.dataset.anndel)annEditId=null;loadAnnAdmin();loadNotice()})
+          .catch(function(e){toast(e.message)});
+      })});
+    }).catch(function(){});
+  }
+  $('annNew').addEventListener('click',function(){
+    annEditId=null;$('annTitle').value='';$('annBody').value='';$('annLink').value='';
+    $('annSort').value=0;$('annPinned').checked=false;$('annActive').checked=true;$('annErr').textContent='';$('annTitle').focus();
+  });
+  $('annSave').addEventListener('click',function(){
+    api('/api/admin/announcements',{method:'POST',body:JSON.stringify({
+      id:annEditId||undefined,title:$('annTitle').value,body:$('annBody').value,link:$('annLink').value,
+      sort:+$('annSort').value||0,pinned:$('annPinned').checked,active:$('annActive').checked})})
+      .then(function(){toast('公告已保存');loadAnnAdmin();loadNotice()})
+      .catch(function(e){$('annErr').textContent=e.message});
+  });
   function loadReports(){
     api('/api/admin/reports').then(function(r){
       $('reportList').innerHTML=r.reports.length?r.reports.map(function(g){

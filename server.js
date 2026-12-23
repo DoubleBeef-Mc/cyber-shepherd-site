@@ -27,6 +27,7 @@ const VERIFY_ENFORCED = MAIL_CONFIGURED || !IS_PROD;
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
 const hadPointsLog = !!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='points_log'").get();
+const hadAnnouncements = !!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='announcements'").get();
 db.exec(`
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pass TEXT NOT NULL, created INTEGER NOT NULL, verified INTEGER NOT NULL DEFAULT 0, nickname TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL);
@@ -44,7 +45,14 @@ CREATE INDEX IF NOT EXISTS page_views_day_idx ON page_views(day);
 CREATE INDEX IF NOT EXISTS page_views_path_day_idx ON page_views(path, day);
 CREATE UNIQUE INDEX IF NOT EXISTS points_log_dedupe ON points_log(user_id, dedupe_key) WHERE dedupe_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS points_log_user ON points_log(user_id, created DESC);
+CREATE TABLE IF NOT EXISTS announcements(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', pinned INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, updated INTEGER NOT NULL);
 `);
+// 公告栏首条：邀请活动（只给邀请方，不承诺福利）；仅建表时种一次，删光不复活
+if (!hadAnnouncements) {
+  const t = Date.now();
+  db.prepare('INSERT INTO announcements(title,body,link,pinned,active,sort,created,updated) VALUES(?,?,?,1,1,0,?,?)')
+    .run('邀请好友注册，你得永久会员', '好友注册并验证邮箱后，邀请人得永久会员', '#invite', t, t);
+}
 // 积分上线时老数据只打标记防重复发分，不追溯：历史打卡/已上线投稿/已确认举报不再补分
 if (!hadPointsLog) {
   const t = Date.now();
@@ -667,7 +675,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v9-invite-fix-20261223';
+const CACHE='cyber-shepherd-v11-annbar-20261223';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -829,6 +837,18 @@ const server = http.createServer(async (req, res) => {
         FROM users u JOIN points_log pl ON pl.user_id=u.id
         GROUP BY u.id HAVING points>0 ORDER BY points DESC, n DESC, u.id LIMIT 20`).all();
       return send(req, res, 200, { leaders: rows.map(r => { const st = userStanding(r.id); return { name: displayName(r), count: r.n, points: st.points, level: st.level, levelName: st.name, member: st.member }; }) });
+    }
+    if (p === '/api/announcements' && req.method === 'GET') {
+      const announcements = db.prepare('SELECT id,title,body,link,pinned,created FROM announcements WHERE active=1 ORDER BY pinned DESC, sort, created DESC LIMIT 5').all();
+      const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
+      const soon = all.filter(isSoonEntry).sort((a, b) => a.deadline < b.deadline ? -1 : 1).slice(0, 5);
+      const u = sessionUser(req);
+      let favSoon = [];
+      if (u) {
+        const favs = new Set(db.prepare('SELECT entry_id FROM favorites WHERE user_id=?').all(u.id).map(r => r.entry_id));
+        favSoon = soon.filter(e => favs.has(e.slug));
+      }
+      return send(req, res, 200, { announcements, soon, favSoon });
     }
     if (p === '/api/activity' && req.method === 'GET') {
       const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
@@ -1094,6 +1114,34 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/admin/stats' && req.method === 'GET') {
         return send(req, res, 200, { stats: viewStats() });
       }
+      if (p === '/api/admin/announcements' && req.method === 'GET') {
+        return send(req, res, 200, { announcements: db.prepare('SELECT * FROM announcements ORDER BY pinned DESC, sort, created DESC').all() });
+      }
+      if (p === '/api/admin/announcements' && req.method === 'POST') {
+        const b = await readBody(req);
+        const title = String(b.title || '').trim().slice(0, 60);
+        const body = String(b.body || '').trim().slice(0, 200);
+        const link = String(b.link || '').trim().slice(0, 500);
+        if (!title) return send(req, res, 400, { error: '公告标题不能为空' });
+        if (link && !/^(https?:\/\/|\/|#)/.test(link)) return send(req, res, 400, { error: '链接要以 https://、/ 或 # 开头' });
+        const pinned = b.pinned ? 1 : 0, active = b.active === false || b.active === 0 ? 0 : 1;
+        const sort = Number.isFinite(+b.sort) ? Math.trunc(+b.sort) : 0;
+        if (b.id) {
+          const r = db.prepare('UPDATE announcements SET title=?,body=?,link=?,pinned=?,active=?,sort=?,updated=? WHERE id=?')
+            .run(title, body, link, pinned, active, sort, now(), +b.id);
+          if (!r.changes) return send(req, res, 404, { error: '公告不存在' });
+          return send(req, res, 200, { ok: true, id: +b.id });
+        }
+        const r = db.prepare('INSERT INTO announcements(title,body,link,pinned,active,sort,created,updated) VALUES(?,?,?,?,?,?,?,?)')
+          .run(title, body, link, pinned, active, sort, now(), now());
+        return send(req, res, 201, { ok: true, id: Number(r.lastInsertRowid) });
+      }
+      if (p === '/api/admin/announcements/delete' && req.method === 'POST') {
+        const b = await readBody(req);
+        const r = db.prepare('DELETE FROM announcements WHERE id=?').run(+b.id || 0);
+        if (!r.changes) return send(req, res, 404, { error: '公告不存在' });
+        return send(req, res, 200, { ok: true });
+      }
       if (p === '/api/admin/pending' && req.method === 'GET') {
         const comments = db.prepare(`SELECT c.id,c.entry_id,c.body,c.created,u.email,u.nickname,c.user_id FROM comments c JOIN users u ON u.id=c.user_id WHERE c.status='pending' ORDER BY c.created`).all();
         const submissions = db.prepare(`SELECT s.id,s.title,s.url,s.note,s.created,u.email,u.nickname,s.user_id FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created`).all()
@@ -1234,6 +1282,7 @@ const server = http.createServer(async (req, res) => {
           claims: db.prepare('SELECT * FROM claims').all(),
           reports: db.prepare('SELECT * FROM reports').all(),
           pointsLog: db.prepare('SELECT * FROM points_log').all(),
+          announcements: db.prepare('SELECT * FROM announcements').all(),
         };
         return sendRaw(req, res, 200, JSON.stringify(dump), { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="cyber-shepherd-backup.json"', 'Cache-Control': 'no-store' });
       }
