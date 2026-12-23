@@ -228,6 +228,8 @@
   ul.facts li{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid rgba(232,228,218,.06)}
   ul.facts b{color:var(--gold);letter-spacing:.16em;flex:none;font-weight:600}
   ul.facts .v{color:#d8d3c6;text-align:right;flex:1}
+  .lockwall{margin-top:16px;padding:18px;border:1px dashed rgba(201,168,106,.55);border-radius:14px;background:rgba(201,168,106,.07);text-align:center}
+  .lockwall p{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.7}
   .pit{margin-top:15px;font-size:15px;line-height:1.78;color:#9aa3b4;
     background:rgba(255,122,89,.055);border-left:2px solid rgba(255,122,89,.65);
     padding:10px 14px;border-radius:0 10px 10px 0}
@@ -622,7 +624,7 @@
   function daysLeft(e){if(!e.deadline)return null;return Math.round((new Date(e.deadline+'T00:00:00')-today)/86400000)}
   // 领取型截止（deadlineType='claim'，如 TokenHub 12-31 前领取、额度用一年）过了只算领取已截止，不标已失效、不沉底
   function isClaimClosed(e){var d=daysLeft(e);return e.status!=='expired'&&e.deadlineType==='claim'&&d!==null&&d<0}
-  function isExpired(e){var d=daysLeft(e);return e.status==='expired'||(d!==null&&d<0&&e.deadlineType!=='claim')}
+  function isExpired(e){return e.status==='expired'} // 已失效只看 status，不按截止日推断；可领=open 且未过领取截止（statusOf 处理）
   function isSoon(e){var d=daysLeft(e);return statusOf(e)==='open'&&d!==null&&d>=0&&d<=7}
   function fmtDate(s){if(!s)return'';var p=String(s).split('-');if(p.length!==3)return s;var y=+p[0];return (y===today.getFullYear()?'':y+'年')+(+p[1])+'月'+(+p[2])+'日'}
   function statusOf(e){if(isExpired(e))return'expired';if(isClaimClosed(e))return'claimclosed';return e.status}
@@ -635,7 +637,7 @@
 
   function countdownHtml(e){
     var d=daysLeft(e);if(d===null)return'';
-    if(d<0)return e.deadlineType==='claim'?'':'<span class="countdown">已失效</span>'; // 领取已截止由状态徽章显示，不重复
+    if(d<0)return e.deadlineType==='claim'?'':(e.status==='expired'?'<span class="countdown">已失效</span>':'<span class="countdown">截止已过</span>'); // 领取已截止由状态徽章显示，不重复
     if(d===0)return'<span class="countdown">'+(e.deadlineType==='claim'?'今天截止领取':'今天截止')+'</span>';
     if(d<=7)return'<span class="countdown">'+(e.deadlineType==='claim'?'领取还剩 ':'还剩 ')+d+' 天</span>';
     return'<span class="countdown calm">'+fmtDate(e.deadline)+'截止</span>';
@@ -653,12 +655,13 @@
     h+='<div class="tag"><span class="status st-'+st+'">'+STATUS_LABEL[st]+'</span>'+(isSoon(e)?'<span class="status st-soon">即将截止</span>':'')+(e.pendingReports>0&&st!=='expired'?'<span class="reportbadge">'+e.pendingReports+' 人举报失效，核实中</span>':'')+countdownHtml(e)+'</div>';
     h+='<h2>'+(detail?esc(e.title):'<a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a>')+'</h2>';
     if(e.deck)h+='<p class="deck">'+esc(e.deck)+'</p>';
+    if(e.locked)h+='<div class="lockwall"><p>领取链接、完整额度和坑，登录后看。</p><button class="ubtn solid" data-locklogin="1" type="button">登录看完整内容</button></div>';
     if(e.facts&&e.facts.length)h+='<ul class="facts">'+e.facts.map(function(f){return'<li><b>'+esc(f[0])+'</b><span class="v">'+esc(f[1])+'</span></li>'}).join('')+'</ul>';
     if(e.pit)h+='<p class="pit"><b>'+esc(e.pitLabel||'坑')+'</b>　'+esc(e.pit)+'</p>';
     h+='<div class="tags">'+chipsHtml(e)+'</div>';
-    h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">官方页面 ↗ · '+esc(e.url.replace(/^https?:\/\//,'').split('/')[0])+'</a>':'');
+    if(!e.locked)h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">官方页面 ↗ · '+esc(e.url.replace(/^https?:\/\//,'').split('/')[0])+'</a>':'');
     if(e.url)h+=' <button class="copy" data-copy="'+esc(e.url)+'" type="button">复制官网链接</button>';
-    h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
+    if(!e.locked)h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
     h+='<div class="actions"><button class="ubtn favbtn'+(favs.has(e.slug)?' faved':'')+'" data-fav="'+esc(e.slug)+'" type="button">'+(favs.has(e.slug)?'已收藏':'收藏')+'</button>';
     h+='<button class="ubtn'+(claims.has(e.slug)?' claimed':'')+'" data-claim="'+esc(e.slug)+'" type="button">'+(claims.has(e.slug)?'领过了 ✓':'我领了')+'</button>';
     h+='<span class="claimcount" data-claimcount="'+esc(e.slug)+'"'+((e.claimCount||0)>0?'':' hidden')+'>'+(e.claimCount||0)+' 人领过</span>';
@@ -673,6 +676,9 @@
     return h+'</article>';
   }
   function bindEntryActions(root){
+    root.querySelectorAll('[data-locklogin]').forEach(function(b){b.addEventListener('click',function(){
+      openAuth();$('authSub').textContent='登录后看领取链接和完整内容，没账号切到注册。';
+    })});
     root.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
       var text=b.dataset.copy;
       function done(){toast('链接已复制')}
@@ -794,7 +800,7 @@
       '<div><b>'+entries.length+'</b><span>在册条目</span></div>'+
       '<div><b>'+n(function(e){return statusOf(e)==='open'})+'</b><span>现在可领</span></div>'+
       '<div><b>'+n(function(e){return statusOf(e)==='pitfall'})+'</b><span>避坑提醒</span></div>'+
-      '<div><b>'+n(function(e){return isExpired(e)})+'</b><span>已失效</span></div>'+
+      '<div><b>'+n(function(e){return e.status==='expired'})+'</b><span>已失效</span></div>'+
       '<div class="hot"><b>'+n(isSoon)+'</b><span>7 天内截止</span></div>';
     var latest=entries.map(function(e){return e.verified}).filter(Boolean).sort().pop()||'';
     var upd=entries.map(function(e){return e.updated?new Date(e.updated).toISOString().slice(0,10):''}).filter(Boolean).sort().pop()||'';
@@ -1077,7 +1083,7 @@
       });
       $('btnLogoutAll').addEventListener('click',function(){
         if(!confirm('退出所有设备？当前这台也会退出，需要重新登录。'))return;
-        api('/api/logout-all',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();claims=new Set();myReports=new Set();favOnly=false;showView('home');renderAuth();toast('已退出所有设备')}).catch(function(e){toast(e.message)});
+        api('/api/logout-all',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();claims=new Set();myReports=new Set();favOnly=false;showView('home');renderAuth();loadEntries();toast('已退出所有设备')}).catch(function(e){toast(e.message)});
       });
       $('nickSave').addEventListener('click',function(){
         api('/api/me',{method:'PATCH',body:JSON.stringify({nickname:$('nickInput').value})}).then(function(rr){
@@ -1371,7 +1377,7 @@
   }
   function openAuth(){$('authModal').classList.add('open');setMode('login')}
   function afterAuth(){
-    loadMe().then(function(){
+    loadEntries().then(loadMe).then(function(){
       if(pendingInvite&&user){pendingInvite=false;openInvite()}
     });
   }
@@ -1423,7 +1429,7 @@
     }).catch(function(e){toast(e.message)});
   });
   $('btnLogout').addEventListener('click',function(){
-    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();claims=new Set();myReports=new Set();favOnly=false;showView('home');renderAuth();toast('已退出')});
+    api('/api/logout',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();claims=new Set();myReports=new Set();favOnly=false;showView('home');renderAuth();loadEntries();toast('已退出')});
   });
   addEventListener('scroll',function(){$('top').style.display=scrollY>600?'block':'none'});
   $('top').addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
