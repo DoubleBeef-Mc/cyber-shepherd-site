@@ -321,6 +321,22 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 
   /* ---- 页脚 / 浮层 ---- */
+  .herocta{display:inline-block;margin-top:22px;background:linear-gradient(180deg,#e6c98c,#c9a86a);color:#14100a;
+    font-weight:800;font-size:18px;padding:13px 34px;border-radius:999px;text-decoration:none;position:relative;z-index:1}
+  .herocta:hover{filter:brightness(1.08)}
+  .stats{margin-top:18px;gap:26px}
+  .stats div{min-width:0;display:flex;align-items:baseline;gap:7px}
+  .stats b{display:inline;font-size:22px}
+  .stats span{letter-spacing:.06em}
+  .board.single .col{flex:1 1 100%}
+  body.compact article{padding:16px 20px}
+  body.compact article h2{font-size:22px}
+  body.compact article .facts,body.compact article .pit,body.compact article .tags,body.compact article .src{display:none}
+  .favnote{color:var(--faint);font-size:14px;margin-top:10px}
+  @media(max-width:760px){
+    .filters{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:36px}
+    .stats{gap:14px}.stats b{font-size:19px}
+  }
   footer{margin-top:52px;border-top:1px solid var(--line);padding-top:30px;
     display:flex;justify-content:space-between;align-items:flex-start;gap:28px;flex-wrap:wrap}
   footer .slogan{font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.2em;line-height:1.75;color:var(--bright)}
@@ -400,7 +416,7 @@
   <span class="uacts">
     <button class="ubtn" id="btnProfile" type="button" hidden>我的主页</button>
     <button class="ubtn" id="btnFavFilter" type="button" hidden>只看我的收藏</button>
-    <button class="ubtn" id="btnSubmit" type="button">投稿线索</button>
+    <button class="ubtn" id="btnSubmit" type="button">投稿线索 · 上线 +200 分</button>
     <button class="ubtn solid" id="btnAuth" type="button">登录 / 注册</button>
     <button class="ubtn" id="btnLogout" type="button" hidden>退出</button>
   </span>
@@ -418,16 +434,17 @@
     <h1>免费的 AI <em>额度</em>、<span class="gold">算力</span><br>和工具，都在这</h1>
     <p class="lede">每条核对官方条款，坑和截止都写清楚。</p>
     <p class="meta" id="metaLine">加载中…</p>
+    <a class="herocta" id="heroCta" href="#toolbar">看现在可领的羊毛 ↓</a>
     <div class="stats" id="stats"></div>
   </section>
   <section class="notice" id="notice" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
   </section>
   <div class="board" id="board" hidden>
-    <div class="col"><h3>最新核验</h3><ul id="freshList"></ul></div>
-    <div class="col"><h3>贡献榜</h3><ul id="leaderList"></ul></div>
+    <div class="col" id="freshCol"><h3>最新核验</h3><ul id="freshList"></ul></div>
+    <div class="col" id="leaderCol"><h3>贡献榜</h3><ul id="leaderList"></ul></div>
   </div>
-  <div class="toolbar">
+  <div class="toolbar" id="toolbar">
     <div class="searchrow">
       <input type="search" id="q" placeholder="搜索" aria-label="搜索条目">
       <select id="sort" aria-label="排序方式">
@@ -441,7 +458,7 @@
     <nav class="filters" id="fType"><span class="flabel">类型</span></nav>
     <nav class="filters" id="fGate"><span class="flabel">门槛</span></nav>
     <nav class="filters" id="fUsage"><span class="flabel">用法</span></nav>
-    <p class="resultline"><span id="count"></span><button id="clear" type="button" hidden>清除筛选</button></p>
+    <p class="resultline"><span id="count"></span><button id="compactToggle" type="button">紧凑模式</button><button id="clear" type="button" hidden>清除筛选</button></p>
   </div>
   <main id="list"><p class="empty" style="display:block">加载中…</p></main>
   <p class="empty" id="empty">没有符合的条目。</p>
@@ -579,7 +596,7 @@
 
 <footer>
   <div class="flinks">赛博牧羊人 · 公众号同名<br>
-  额度会变，领取前以官方页面为准。<br>
+  额度会变，领取前以官方页面为准。<br><a href="#" id="footFix">发现失效或写错？点这里纠错</a> · 公众号同名<br>
   © 2026 赛博牧羊人 · cyber-shepherd.com</div>
 </footer>
 </div>
@@ -639,18 +656,18 @@
     if(e.facts&&e.facts.length)h+='<ul class="facts">'+e.facts.map(function(f){return'<li><b>'+esc(f[0])+'</b><span class="v">'+esc(f[1])+'</span></li>'}).join('')+'</ul>';
     if(e.pit)h+='<p class="pit"><b>'+esc(e.pitLabel||'坑')+'</b>　'+esc(e.pit)+'</p>';
     h+='<div class="tags">'+chipsHtml(e)+'</div>';
-    h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.url.replace(/^https?:\/\//,''))+'</a>':'');
+    h+='<p class="src">'+esc(e.src)+(e.contributor?' 投稿：'+esc(e.contributor)+'。':'')+(e.url?' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">官方页面 ↗ · '+esc(e.url.replace(/^https?:\/\//,'').split('/')[0])+'</a>':'');
     if(e.url)h+=' <button class="copy" data-copy="'+esc(e.url)+'" type="button">复制官网链接</button>';
     h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
     h+='<div class="actions"><button class="ubtn favbtn'+(favs.has(e.slug)?' faved':'')+'" data-fav="'+esc(e.slug)+'" type="button">'+(favs.has(e.slug)?'已收藏':'收藏')+'</button>';
     h+='<button class="ubtn'+(claims.has(e.slug)?' claimed':'')+'" data-claim="'+esc(e.slug)+'" type="button">'+(claims.has(e.slug)?'领过了 ✓':'我领了')+'</button>';
-    h+='<span class="claimcount" data-claimcount="'+esc(e.slug)+'">'+(e.claimCount||0)+' 人领过</span>';
+    h+='<span class="claimcount" data-claimcount="'+esc(e.slug)+'"'+((e.claimCount||0)>0?'':' hidden')+'>'+(e.claimCount||0)+' 人领过</span>';
     if(!detail)h+='<a class="ubtn" style="text-decoration:none" href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">详情与评论</a>';
     if(st!=='expired')h+=myReports.has(e.slug)
       ?'<span class="claimcount" data-reportstate="'+esc(e.slug)+'">已举报失效，站长核实中</span>'
       :'<button class="linkbtn" data-report="'+esc(e.slug)+'" type="button">举报失效</button>';
     h+='</div>';
-    if(detail)h+='<div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
+    if(detail)h+='<p class="favnote">收藏后，截止前会在首页「快过期」区提醒你。</p><div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
       '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="写评论"></textarea>'+
       '<button class="ubtn solid" id="csend" type="button">发表</button></div><p class="err" id="cerr"></p></div>';
     return h+'</article>';
@@ -678,7 +695,7 @@
         document.querySelectorAll('[data-claim="'+slug+'"]').forEach(function(x){
           x.classList.toggle('claimed',r.claimed);x.textContent=r.claimed?'领过了 ✓':'我领了';
         });
-        document.querySelectorAll('[data-claimcount="'+slug+'"]').forEach(function(x){x.textContent=r.count+' 人领过'});
+        document.querySelectorAll('[data-claimcount="'+slug+'"]').forEach(function(x){x.textContent=r.count+' 人领过';x.hidden=!(r.count>0)});
         if(r.standing&&user)user.standing=r.standing;
         toast(r.claimed?('打卡成功'+(r.awarded?'，+2 分':'')+'，'+r.count+' 人领过这条'):'已取消打卡');
       }).catch(function(e){toast(e.message)});
@@ -780,7 +797,10 @@
       '<div><b>'+n(function(e){return isExpired(e)})+'</b><span>已失效</span></div>'+
       '<div class="hot"><b>'+n(isSoon)+'</b><span>7 天内截止</span></div>';
     var latest=entries.map(function(e){return e.verified}).filter(Boolean).sort().pop()||'';
-    $('metaLine').textContent='最后核验：'+(latest?fmtDate(latest):'—')+' · 共 '+entries.length+' 条';
+    var upd=entries.map(function(e){return e.updated?new Date(e.updated).toISOString().slice(0,10):''}).filter(Boolean).sort().pop()||'';
+    var lastDay=[latest,upd].sort().pop()||'';
+    $('metaLine').textContent='最近核验 / 更新：'+(lastDay?fmtDate(lastDay):'—')+' · 每日巡查 · 共 '+entries.length+' 条';
+    $('heroCta').textContent='看现在可领的 '+n(function(e){return statusOf(e)==='open'})+' 条 ↓';
   }
   $('q').addEventListener('input',renderList);
   $('sort').addEventListener('change',renderList);
@@ -788,6 +808,21 @@
     $('q').value='';sel={status:new Set(),type:new Set(),gate:new Set(),usage:new Set()};
     favOnly=false;$('btnFavFilter').classList.remove('solid');$('btnFavFilter').textContent='只看我的收藏';
     buildFilters();renderList();
+  });
+
+  try{if(localStorage.getItem('compact')==='1')document.body.classList.add('compact')}catch(e){}
+  function syncCompact(){$('compactToggle').textContent=document.body.classList.contains('compact')?'详细模式':'紧凑模式'}
+  syncCompact();
+  $('compactToggle').addEventListener('click',function(){
+    document.body.classList.toggle('compact');
+    try{localStorage.setItem('compact',document.body.classList.contains('compact')?'1':'0')}catch(e){}
+    syncCompact();
+  });
+  $('footFix').addEventListener('click',function(ev){
+    ev.preventDefault();
+    if(!user){openAuth();setMode('register');$('authSub').textContent='注册后在条目下点「举报失效」，或投稿线索纠错。';return}
+    showView('home');$('submitBox').scrollIntoView({behavior:'smooth'});
+    toast('在投稿线索里写清哪条失效或写错，或在条目下点举报失效');
   });
 
   // ---- 视图 ----
@@ -879,7 +914,10 @@
       var soon=r.soon||[],bar=$('annBar');
       if(ann.length){
         var a=ann[0],rest=ann.slice(1);
-        var cta=a.link?'<a class="anncta" href="'+esc(a.link)+'"'+(/^https?:/.test(a.link)?' target="_blank" rel="noopener"':'')+(a.link==='#invite'?' data-invite="1"':'')+'>'+(a.link==='#invite'?'去邀请':'去看看')+'</a>':'';
+        if(!user&&a.link==='#invite'){
+          a={id:a.id,created:a.created,title:'注册收藏羊毛，截止前站内提醒',body:'收藏、投稿上线 +200 分，邀请好友得永久会员。',link:'#register'};
+        }
+        var cta=a.link?'<a class="anncta" href="'+esc(a.link)+'"'+(/^https?:/.test(a.link)?' target="_blank" rel="noopener"':'')+(a.link==='#invite'?' data-invite="1"':a.link==='#register'?' data-register="1"':'')+'>'+(a.link==='#invite'?'去邀请':a.link==='#register'?'去注册':'去看看')+'</a>':'';
         bar.innerHTML='<div class="annin"><span class="anntag">公告</span>'+
           '<div class="annmain"><div class="annt">'+esc(a.title)+'</div>'+
           (a.body?'<div class="annb">'+esc(a.body)+'</div>':'')+
@@ -896,6 +934,9 @@
         bar.querySelectorAll('[data-invite]').forEach(function(inv){
           inv.addEventListener('click',function(ev){ev.preventDefault();openInvite()});
         });
+        bar.querySelectorAll('[data-register]').forEach(function(inv){
+          inv.addEventListener('click',function(ev){ev.preventDefault();openAuth();setMode('register')});
+        });
       }else{bar.hidden=true}
       $('soonList').innerHTML=((r.favSoon&&r.favSoon.length)?'<li class="favwarn">你收藏的要截止了：'+r.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
         (soon.map(function(e){var d=daysLeft(e);
@@ -911,7 +952,9 @@
     Promise.all([api('/api/activity'),api('/api/leaderboard')]).then(function(rs){
       var a=rs[0],lb=rs[1];
       $('freshList').innerHTML=a.fresh.map(function(e){return'<li><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a> <span class="dim">核验 '+fmtDate(e.verified)+'</span></li>'}).join('')||'<li class="dim">暂无</li>';
-      $('leaderList').innerHTML=lb.leaders.length?lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+lvlHtml(l)+' <span class="dim">'+l.points+' 分 · 投稿 '+l.count+' 条</span></li>'}).join(''):'<li class="dim">暂无</li>';
+      $('leaderCol').hidden=!lb.leaders.length;
+      $('board').classList.toggle('single',!lb.leaders.length);
+      if(lb.leaders.length)$('leaderList').innerHTML=lb.leaders.map(function(l,i){return'<li>'+(i+1)+'. '+esc(l.name)+lvlHtml(l)+' <span class="dim">'+l.points+' 分 · 投稿 '+l.count+' 条</span></li>'}).join('');
       $('board').hidden=false;
       bindEntryActions($('board'));
     }).catch(function(){});
@@ -1283,7 +1326,7 @@
     $('codeField').hidden=m!=='reset';
     $('capField').hidden=!(m==='register'||m==='forgot');
     $('btnForgot').hidden=m!=='login';
-    $('authSub').textContent=m==='forgot'?'验证码将发到注册邮箱。':m==='reset'?'填验证码和新密码。':(m==='register'&&$('authInvite').value?'受邀注册，验证邮箱后邀请人得永久会员。':'');
+    $('authSub').textContent=m==='forgot'?'验证码将发到注册邮箱。':m==='reset'?'填验证码和新密码。':m==='register'?('注册后可收藏羊毛、截止前站内提醒、投稿上线 +200 分。'+($('authInvite').value?'受邀注册，验证邮箱后邀请人得永久会员。':'')):'';
     $('authErr').textContent='';
     if(m==='register'||m==='forgot')refreshCaptcha();
   }
