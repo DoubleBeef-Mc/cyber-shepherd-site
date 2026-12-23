@@ -675,7 +675,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v11-annbar-20261223';
+const CACHE='cyber-shepherd-v12-invite-modal-20261223';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -1089,6 +1089,15 @@ const server = http.createServer(async (req, res) => {
       if (!checkCaptcha(b.captchaId, b.captchaAns)) return send(req, res, 400, { error: '验证码不对，换一题再试' });
       db.prepare('INSERT INTO submissions(user_id,title,url,note,created) VALUES(?,?,?,?,?)').run(u.id, title, link, note, now());
       return send(req, res, 201, { status: 'pending' });
+    }
+    if (p === '/api/invite' && req.method === 'GET') {
+      const meRow = db.prepare('SELECT invite_code,member,member_since FROM users WHERE id=?').get(u.id);
+      return send(req, res, 200, { invite: {
+        code: meRow.invite_code, link: SITE_ORIGIN + '/?invite=' + meRow.invite_code,
+        invited: db.prepare('SELECT COUNT(*) AS n FROM users WHERE invited_by=?').get(u.id).n,
+        rewarded: db.prepare('SELECT COUNT(*) AS n FROM users WHERE invited_by=? AND invite_rewarded=1').get(u.id).n,
+        member: meRow.member === 1, memberSince: meRow.member_since || null,
+      } });
     }
     if (p === '/api/my' && req.method === 'GET') {
       const comments = db.prepare('SELECT id,entry_id,body,status,created FROM comments WHERE user_id=? ORDER BY created DESC LIMIT 50').all(u.id);

@@ -283,6 +283,20 @@
     box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07)}
   .sheet h2{font-family:var(--serif);font-size:24px;color:var(--bright);margin-bottom:4px}
   .sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  /* ---- 邀请弹窗 ---- */
+  .sheet.invite{max-width:480px;border-color:rgba(201,168,106,.45)}
+  .sheet.invite h2 .gold{color:var(--gold2)}
+  .invstats{display:flex;gap:12px;margin:4px 0 18px}
+  .invstats div{flex:1;text-align:center;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:14px;padding:12px 6px}
+  .invstats b{display:block;font-family:var(--mono);font-size:24px;line-height:1.2;color:var(--bright)}
+  .invstats b.gold{font-family:var(--serif);font-size:17px;color:var(--gold2);padding:3px 0;white-space:nowrap}
+  @media(max-width:560px){.invstats b.gold{font-size:14.5px}.invstats{gap:8px}}
+  .invstats span{font-size:12px;color:var(--faint);letter-spacing:.18em}
+  .copyrow{display:flex;gap:8px}
+  .copyrow input{flex:1;min-width:0}
+  .copyrow .ubtn{flex:none}
+  .invnote{font-size:13px;color:var(--amber);margin:-4px 0 14px}
   .field{margin-bottom:12px}
   .field label{display:block;font-size:13px;color:var(--muted);letter-spacing:.1em;margin-bottom:5px}
   .tabs{display:flex;gap:8px;margin-bottom:16px}
@@ -457,7 +471,7 @@
   <div class="field"><label>公告标题</label><input id="annTitle" maxlength="60" placeholder="如 邀请好友注册，你得永久会员"></div>
   <div class="field"><label>说明（可空）</label><input id="annBody" maxlength="200"></div>
   <div class="grid2">
-    <div class="field"><label>链接（可空，#invite 跳邀请）</label><input id="annLink" maxlength="500" placeholder="https://… 或 #invite"></div>
+    <div class="field"><label>链接（可空，#invite 打开邀请弹窗）</label><input id="annLink" maxlength="500" placeholder="https://… 或 #invite"></div>
     <div class="field"><label>排序（小在前）</label><input id="annSort" type="number" value="0"></div>
   </div>
   <div class="actions">
@@ -532,6 +546,27 @@
     <button class="ubtn solid" id="authGo" type="button">登录</button>
     <button class="ubtn" id="authClose" type="button">关掉</button>
     <p style="margin-top:12px"><button class="linkbtn" id="btnForgot" type="button">忘记密码，用邮箱找回</button></p>
+  </div>
+</div>
+
+<div class="modal" id="inviteModal">
+  <div class="sheet invite" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <h2 id="inviteTitle">邀请好友，你得<span class="gold">永久会员</span></h2>
+    <p class="sub">好友通过你的链接注册并验证邮箱，你得永久会员。</p>
+    <div class="invstats">
+      <div><b id="invInvited">–</b><span>已邀人数</span></div>
+      <div><b id="invRewarded">–</b><span>成功人数</span></div>
+      <div><b class="gold" id="invMember">–</b><span>会员状态</span></div>
+    </div>
+    <div class="field"><label>你的邀请链接</label>
+      <div class="copyrow"><input id="invLink" readonly placeholder="加载中…"><button class="ubtn solid" id="invLinkCopy" type="button">复制链接</button></div>
+    </div>
+    <div class="field"><label>邀请码</label>
+      <div class="copyrow"><input id="invCode" readonly placeholder="加载中…"><button class="ubtn" id="invCodeCopy" type="button">复制邀请码</button></div>
+    </div>
+    <p class="invnote" id="invNote" hidden>你先验证邮箱，好友注册后才能结算会员。</p>
+    <p class="err" id="invErr"></p>
+    <button class="ubtn" id="inviteClose" type="button">关掉</button>
   </div>
 </div>
 
@@ -852,8 +887,7 @@
           bar.hidden=true;
         });
         bar.querySelectorAll('[data-invite]').forEach(function(inv){
-          inv.addEventListener('click',function(ev){ev.preventDefault();
-            if(user){renderProfile()}else{openAuth();setMode('register')}});
+          inv.addEventListener('click',function(ev){ev.preventDefault();openInvite()});
         });
       }else{bar.hidden=true}
       $('soonList').innerHTML=((r.favSoon&&r.favSoon.length)?'<li class="favwarn">你收藏的要截止了：'+r.favSoon.map(function(e){return esc(e.title.split('：')[0])}).join('、')+'</li>':'')+
@@ -1187,6 +1221,45 @@
       .catch(function(e){$('edErr').textContent=e.message});
   });
 
+  // ---- 邀请弹窗：公告「去邀请」点开；未登录先登录/注册，成功后自动打开 ----
+  var pendingInvite=false;
+  function copyText(text,msg){
+    function done(){toast(msg)}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()});
+    else{fallbackCopy(text);done()}
+  }
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();
+  }
+  function openInvite(){
+    if(!user){
+      pendingInvite=true;openAuth();setMode('register');
+      $('authSub').textContent='登录或注册后就能拿到你的邀请链接。';
+      return;
+    }
+    $('invErr').textContent='';
+    $('invLink').value='';$('invCode').value='';
+    $('invInvited').textContent='–';$('invRewarded').textContent='–';$('invMember').textContent='–';
+    $('invNote').hidden=!!user.verified||!verifyEnforced;
+    $('inviteModal').classList.add('open');
+    api('/api/invite').then(function(r){
+      var inv=r.invite||{};
+      $('invLink').value=inv.link||'';
+      $('invCode').value=inv.code||'';
+      $('invInvited').textContent=inv.invited||0;
+      $('invRewarded').textContent=inv.rewarded||0;
+      $('invMember').textContent=inv.member?'永久会员':'还不是会员';
+      $('invLinkCopy').focus();
+    }).catch(function(e){$('invErr').textContent=e.message});
+  }
+  function closeInvite(){$('inviteModal').classList.remove('open')}
+  $('inviteClose').addEventListener('click',closeInvite);
+  $('inviteModal').addEventListener('click',function(e){if(e.target===this)closeInvite()});
+  $('invLinkCopy').addEventListener('click',function(){if($('invLink').value)copyText($('invLink').value,'邀请链接已复制')});
+  $('invCodeCopy').addEventListener('click',function(){if($('invCode').value)copyText($('invCode').value,'邀请码已复制')});
+
   // ---- 登录弹窗 ----
   function setMode(m){
     mode=m;
@@ -1208,9 +1281,14 @@
     if(m==='register'||m==='forgot')refreshCaptcha();
   }
   function openAuth(){$('authModal').classList.add('open');setMode('login')}
+  function afterAuth(){
+    loadMe().then(function(){
+      if(pendingInvite&&user){pendingInvite=false;openInvite()}
+    });
+  }
   $('btnAuth').addEventListener('click',openAuth);
-  $('authClose').addEventListener('click',function(){$('authModal').classList.remove('open')});
-  $('authModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+  $('authClose').addEventListener('click',function(){pendingInvite=false;$('authModal').classList.remove('open')});
+  $('authModal').addEventListener('click',function(e){if(e.target===this){pendingInvite=false;this.classList.remove('open')}});
   $('tabLogin').addEventListener('click',function(){setMode('login')});
   $('tabRegister').addEventListener('click',function(){setMode('register')});
   $('btnForgot').addEventListener('click',function(){setMode('forgot')});
@@ -1224,7 +1302,7 @@
     }
     if(mode==='reset'){
       api('/api/password/reset',{method:'POST',body:JSON.stringify({email:email,code:$('authCode').value,newPassword:$('authPass').value})})
-        .then(function(){$('authModal').classList.remove('open');toast('密码已重置，已登录');loadMe()})
+        .then(function(){$('authModal').classList.remove('open');toast('密码已重置，已登录');afterAuth()})
         .catch(function(e){$('authErr').textContent=e.message});
       return;
     }
@@ -1235,12 +1313,12 @@
         $('authModal').classList.remove('open');
         if(mode==='register')toast(r.warning||'注册成功，验证码已发到邮箱，填上方验证框');
         else toast((r.verified||r.verifyEnforced===false)?'登录成功':'登录成功，邮箱还没验证');
-        loadMe();
+        afterAuth();
       })
       .catch(function(e){$('authErr').textContent=e.message;if(mode==='register')refreshCaptcha()});
   });
   $('authModal').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('authGo').click()}});
-  addEventListener('keydown',function(e){if(e.key==='Escape')$('authModal').classList.remove('open')});
+  addEventListener('keydown',function(e){if(e.key==='Escape'){$('authModal').classList.remove('open');closeInvite()}});
   $('verifyCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('btnVerify').click()});
   $('btnVerify').addEventListener('click',function(){
     api('/api/verify',{method:'POST',body:JSON.stringify({code:$('verifyCode').value})})
