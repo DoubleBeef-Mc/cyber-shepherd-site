@@ -1009,7 +1009,9 @@
         '<li>投稿 '+r.submissions.length+' 条，上线 '+r.approvedSubmissions+' 条</li></ul>'+
         '<p class="dimnote">投稿上线 +200 · 举报确认 +20 · 打卡 +2 · 评论获赞 +1 · 每日登录 +1。积分上线前的不追溯。</p>'+
         '<div class="field" style="margin-top:10px"><label>改昵称</label><input id="nickInput" maxlength="20" value="'+esc(user.rawNickname||'')+'" placeholder="评论区显示的名字"></div>'+
-        '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button></div></div>';
+        '<button class="ubtn solid" id="nickSave" type="button">保存昵称</button> '+
+        '<button class="ubtn" id="btnLogoutAll" type="button">退出所有设备</button>'+
+        '<p class="dimnote">登录状态保持 7 天。怀疑账号在别的设备上没退，就点退出所有设备，当前这台也会一起退。</p></div></div>';
       var inv=r.invite||{};
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">邀请好友</h3><div class="board"><div class="col">'+
         '<p style="margin:0 0 8px">'+(inv.member?'你是永久会员。':'邀请好友注册并验证邮箱，你得永久会员。')+'</p>'+
@@ -1039,6 +1041,10 @@
         var inp=$('inviteLink');inp.select();
         if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(function(){toast('邀请链接已复制')},function(){document.execCommand('copy');toast('邀请链接已复制')});
         else{document.execCommand('copy');toast('邀请链接已复制')}
+      });
+      $('btnLogoutAll').addEventListener('click',function(){
+        if(!confirm('退出所有设备？当前这台也会退出，需要重新登录。'))return;
+        api('/api/logout-all',{method:'POST',body:'{}'}).then(function(){user=null;favs=new Set();claims=new Set();myReports=new Set();favOnly=false;showView('home');renderAuth();toast('已退出所有设备')}).catch(function(e){toast(e.message)});
       });
       $('nickSave').addEventListener('click',function(){
         api('/api/me',{method:'PATCH',body:JSON.stringify({nickname:$('nickInput').value})}).then(function(rr){

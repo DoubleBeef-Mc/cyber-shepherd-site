@@ -23,6 +23,10 @@ const IMPORT_TOKEN = process.env.IMPORT_TOKEN || '';
 const STATS_TOKEN = process.env.STATS_TOKEN || ''; // 站长台只读统计接口 Bearer 密钥，未配置时接口禁用返回 503
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://cyber-shepherd.com').replace(/\/$/, '');
 const MAIL_CONFIGURED = !!(RESEND_API_KEY && MAIL_FROM);
+const MAIL_DAILY_CAP = Math.max(1, parseInt(process.env.MAIL_DAILY_CAP || '90', 10) || 90); // 全站每日发信上限，留余量给 Resend 免费 100/天
+const PUBLIC_READ_MAX = Math.max(1, parseInt(process.env.PUBLIC_READ_MAX || '300', 10) || 300); // 公开读接口每 IP 每小时上限
+const SESSION_TTL = 7 * 864e5; // 会话 7 天（原 30 天收紧）
+const CANONICAL_HOST = (() => { try { return new URL(SITE_ORIGIN).hostname.toLowerCase(); } catch { return 'cyber-shepherd.com'; } })();
 const VERIFY_ENFORCED = MAIL_CONFIGURED || !IS_PROD;
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -45,6 +49,7 @@ CREATE INDEX IF NOT EXISTS page_views_day_idx ON page_views(day);
 CREATE INDEX IF NOT EXISTS page_views_path_day_idx ON page_views(path, day);
 CREATE UNIQUE INDEX IF NOT EXISTS points_log_dedupe ON points_log(user_id, dedupe_key) WHERE dedupe_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS points_log_user ON points_log(user_id, created DESC);
+CREATE TABLE IF NOT EXISTS mail_sends(day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS announcements(id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', pinned INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, updated INTEGER NOT NULL);
 `);
 // 公告栏首条：邀请活动（只给邀请方，不承诺福利）；仅建表时种一次，删光不复活
@@ -176,6 +181,7 @@ for (const r of db.prepare('SELECT slug,deck,pit,src FROM entries').all()) {
 }
 // 启动清扫：过期会话与旧验证码不留着占库
 db.prepare('DELETE FROM sessions WHERE expires<=?').run(Date.now());
+db.prepare('UPDATE sessions SET expires=? WHERE expires>?').run(Date.now() + SESSION_TTL, Date.now() + SESSION_TTL); // 老 30 天会话压到 7 天内
 db.prepare('DELETE FROM email_codes WHERE expires<?').run(Date.now() - 7 * 864e5);
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -190,18 +196,32 @@ function rateLimit(key, max, windowMs) {
   if (arr.length >= max) return false;
   arr.push(t); hits.set(key, arr); return true;
 }
-function hashPass(pw) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  return salt + ':' + crypto.scryptSync(pw, salt, 64).toString('hex');
+// 只查不记 / 记一次 / 清零：登录限频只数失败，成功清零
+function ratePeek(key, max, windowMs) {
+  const t = now();
+  const arr = (hits.get(key) || []).filter(x => t - x < windowMs);
+  if (arr.length) hits.set(key, arr); else hits.delete(key);
+  return arr.length < max;
 }
-function verifyPass(pw, stored) {
+function rateHit(key) { const arr = hits.get(key) || []; arr.push(now()); hits.set(key, arr); }
+function rateClear(key) { hits.delete(key); }
+// scrypt 异步版（不阻塞单线程）；哈希格式与旧版一致，老密码/验证码照常验
+const scryptAsync = (pw, salt) => new Promise((resolve, reject) =>
+  crypto.scrypt(String(pw), salt, 64, (e, k) => e ? reject(e) : resolve(k)));
+async function hashPass(pw) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  return salt + ':' + (await scryptAsync(pw, salt)).toString('hex');
+}
+async function verifyPass(pw, stored) {
   const [salt, hash] = String(stored).split(':');
   if (!salt || !hash) return false;
-  try { return crypto.timingSafeEqual(crypto.scryptSync(pw, salt, 64), Buffer.from(hash, 'hex')); } catch { return false; }
+  try { return crypto.timingSafeEqual(await scryptAsync(pw, salt), Buffer.from(hash, 'hex')); } catch { return false; }
 }
+// 账号不存在时也跑一次假校验，抹平登录响应时间差（防枚举注册邮箱）
+const DUMMY_HASH = '1e47d0a1d19056ec2a442e1558581a6b:e06ef5de50f3134e32a3f20f69dc66df2ba00804e88099e39e87c16262f852c532c37c79937ee272ff0e972d9e9967d355d8781e632df8954f5069b465542d63';
 function makeSession(userId) {
   const token = crypto.randomBytes(32).toString('hex');
-  db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(crypto.createHash('sha256').update(token).digest('hex'), userId, now() + 30 * 864e5);
+  db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(crypto.createHash('sha256').update(token).digest('hex'), userId, now() + SESSION_TTL);
   return token;
 }
 function sessionUser(req) {
@@ -274,8 +294,18 @@ const POINTS_DAILY_CAP = { claim: 10, like: 20 };
 const shanghaiDay = (t = now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date(t));
 
 // ---- 自建访客统计（零第三方）：只记路径/上海日期/来源域名/设备粗分类/IP 哈希，不存 IP 明文与完整 UA ----
-// 已知爬虫与脚本不记；管理员自己登录状态下访问不记，避免自刷。原始记录保留 180 天，启动时清扫。
-try { db.prepare('DELETE FROM page_views WHERE created<?').run(now() - 180 * 864e5); } catch {}
+// 已知爬虫与脚本不记；管理员自己登录状态下访问不记，避免自刷。原始记录保留 180 天。
+// 写入先攒批（5 秒或 50 条落库，队列上限 5000 条防刷爆内存），清理改定时跑，不只靠启动。
+function cleanupOld() {
+  try {
+    db.prepare('DELETE FROM page_views WHERE created<?').run(now() - 180 * 864e5);
+    db.prepare('DELETE FROM sessions WHERE expires<=?').run(now());
+    db.prepare('DELETE FROM email_codes WHERE expires<?').run(now() - 7 * 864e5);
+    db.prepare('DELETE FROM mail_sends WHERE day<?').run(shanghaiDay(now() - 30 * 864e5));
+  } catch {}
+}
+cleanupOld();
+setInterval(cleanupOld, 36e5).unref(); // 每小时清扫
 const BOT_UA_RE = /bot|spider|crawler|slurp|headless|curl|wget|python-requests|python-urllib|go-http|java\/|okhttp|scrapy|ahrefs|semrush|mj12|dotbot|bingpreview|facebookexternalhit|twitterbot|telegrambot|discordbot|whatsapp|preview/i;
 function deviceOf(ua) {
   const u = String(ua || '');
@@ -294,18 +324,33 @@ function refererHost(req) {
   } catch { return ''; }
 }
 const insertView = db.prepare('INSERT INTO page_views(path,day,created,referer_host,device,ip_hash) VALUES(?,?,?,?,?,?)');
+const viewQueue = [];
+function flushViews() {
+  if (!viewQueue.length) return;
+  const batch = viewQueue.splice(0, viewQueue.length);
+  try {
+    db.exec('BEGIN');
+    for (const v of batch) insertView.run(...v);
+    db.exec('COMMIT');
+  } catch { try { db.exec('ROLLBACK'); } catch {} }
+}
+setInterval(flushViews, 5000).unref();
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { flushViews(); process.exit(0); });
 function recordView(req, ip, pathName, refererOverride) {
   try {
     const ua = String(req.headers['user-agent'] || '');
     if (!ua || BOT_UA_RE.test(ua)) return;
     if (isAdmin(sessionUser(req))) return;
+    if (viewQueue.length >= 5000) return; // 洪水时丢统计保服务
     const salt = process.env.ANALYTICS_SALT || ADMIN_EMAIL || 'cyber-shepherd';
     const ipHash = crypto.createHash('sha256').update(salt + '|' + String(ip || '')).digest('hex').slice(0, 32);
     const t = now();
-    insertView.run(pathName, shanghaiDay(t), t, refererOverride !== undefined ? refererOverride : refererHost(req), deviceOf(ua), ipHash);
+    viewQueue.push([pathName, shanghaiDay(t), t, refererOverride !== undefined ? refererOverride : refererHost(req), deviceOf(ua), ipHash]);
+    if (viewQueue.length >= 50) flushViews();
   } catch {}
 }
 function viewStats() {
+  flushViews(); // 看统计前先落库，数字不滞后
   const today = shanghaiDay(), yesterday = shanghaiDay(now() - 864e5), weekStart = shanghaiDay(now() - 6 * 864e5);
   const agg = (from, to) => {
     const r = db.prepare('SELECT COUNT(*) AS pv, COUNT(DISTINCT ip_hash) AS uv FROM page_views WHERE day>=? AND day<=?').get(from, to);
@@ -386,6 +431,12 @@ function badgesOf(userId) {
 }
 
 async function sendMail(to, subject, text) {
+  if (MAIL_CONFIGURED) {
+    // 全站每日发信上限（落库计数，重启不清零）：防分布式刷注册打满 Resend 额度/拖累域名信誉
+    const day = shanghaiDay();
+    const r = db.prepare('INSERT INTO mail_sends(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1 RETURNING n').get(day);
+    if (r.n > MAIL_DAILY_CAP) { console.error('[mail] daily cap reached ' + day); return { sent: false, configured: true, capped: true }; }
+  }
   if (!MAIL_CONFIGURED) {
     if (IS_PROD) return { sent: false, configured: false };
     console.log('[mail-dev] to=' + to + ' subject=' + subject + '\n' + text);
@@ -402,23 +453,23 @@ async function sendMail(to, subject, text) {
     return { sent: true, configured: true };
   } catch (e) { console.error('[mail] send failed: ' + e.message); return { sent: false, configured: true }; }
 }
-function issueCode(user, purpose) {
+async function issueCode(user, purpose) {
   db.prepare('UPDATE email_codes SET used=1 WHERE user_id=? AND purpose=? AND used=0').run(user.id, purpose);
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-  db.prepare('INSERT INTO email_codes(user_id,purpose,code_hash,expires,created) VALUES(?,?,?,?,?)').run(user.id, purpose, hashPass(code), now() + CODE_TTL, now());
+  db.prepare('INSERT INTO email_codes(user_id,purpose,code_hash,expires,created) VALUES(?,?,?,?,?)').run(user.id, purpose, await hashPass(code), now() + CODE_TTL, now());
   return code;
 }
 async function mailCode(user, purpose) {
-  const code = issueCode(user, purpose);
+  const code = await issueCode(user, purpose);
   const what = purpose === 'verify' ? '验证邮箱' : '找回密码';
   return sendMail(user.email, what + '验证码 ' + code, '你的赛博牧羊人' + what + '验证码是：' + code + '\n15 分钟内有效。不是你本人操作就忽略这封。');
 }
-function checkCode(userId, purpose, code) {
+async function checkCode(userId, purpose, code) {
   const row = db.prepare('SELECT * FROM email_codes WHERE user_id=? AND purpose=? AND used=0 ORDER BY id DESC LIMIT 1').get(userId, purpose);
   if (!row) return { ok: false, error: '没有可用的验证码，先点重发' };
   if (row.expires <= now()) { db.prepare('UPDATE email_codes SET used=1 WHERE id=?').run(row.id); return { ok: false, error: '验证码过期了，点重发' }; }
   if (row.attempts >= CODE_MAX_ATTEMPTS) { db.prepare('UPDATE email_codes SET used=1 WHERE id=?').run(row.id); return { ok: false, error: '输错太多次，验证码已作废，点重发' }; }
-  if (!/^\d{6}$/.test(String(code || '')) || !verifyPass(String(code), row.code_hash)) {
+  if (!/^\d{6}$/.test(String(code || '')) || !(await verifyPass(String(code), row.code_hash))) {
     db.prepare('UPDATE email_codes SET attempts=attempts+1 WHERE id=?').run(row.id);
     return { ok: false, error: '验证码不对' };
   }
@@ -445,6 +496,7 @@ function checkCaptcha(id, ans) {
   return c.exp > now() && Number(ans) === c.ans;
 }
 const SEC_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000', // 不带 includeSubDomains：www 的 https 证书未确认前不强制子域
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
@@ -474,7 +526,7 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
-const cookieFor = token => `sid=${token}; HttpOnly; Path=/; Max-Age=${30 * 86400}; SameSite=Lax` + (IS_PROD ? '; Secure' : '');
+const cookieFor = token => `sid=${token}; HttpOnly; Path=/; Max-Age=${7 * 86400}; SameSite=Lax` + (IS_PROD ? '; Secure' : '');
 const MAIL_NOT_CONFIGURED_MSG = '邮箱验证还没配置好（站长未配发信），暂时收不到验证码';
 let _indexCache = null, _indexMtime = 0;
 const indexHtml = () => {
@@ -633,7 +685,19 @@ function prerenderList(entry) {
     (e.src ? '<p>' + escXml(e.src) + '</p>' : '') +
     (e.url ? '<p><a href="' + escXml(e.url) + '" rel="noopener">官方页面</a></p>' : '') + '</article>').join('\n');
 }
+let _homeCache = null, _homeCacheAt = 0, _homeCacheMtime = 0;
+function invalidateHomeCache() { _homeCache = null; }
 function renderIndex(entry) {
+  if (!entry) { // 首页预渲染短缓存 60 秒，条目增改时主动失效
+    const m = fs.statSync(path.join(__dirname, 'index.html')).mtimeMs;
+    if (_homeCache && m === _homeCacheMtime && now() - _homeCacheAt < 6e4) return _homeCache;
+    const html = renderIndexHtml(null);
+    _homeCache = html; _homeCacheAt = now(); _homeCacheMtime = m;
+    return html;
+  }
+  return renderIndexHtml(entry);
+}
+function renderIndexHtml(entry) {
   let html = indexHtml().toString('utf8');
   const title = entry ? entry.title + ' · 赛博牧羊人' : SITE_TITLE;
   const desc = entry ? (entry.deck || SITE_DESC).slice(0, 140) : SITE_DESC;
@@ -697,7 +761,7 @@ const MANIFEST = JSON.stringify({
   ],
 });
 const SW_JS = `
-const CACHE='cyber-shepherd-v14-fix-20261223';
+const CACHE='cyber-shepherd-v15-security-20261223';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -719,8 +783,13 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  if ((req.headers.host || '').toLowerCase().startsWith('www.')) {
-    res.writeHead(301, { Location: SITE_ORIGIN + req.url });
+  // Host 白名单：只认正式域名，其余（www、Railway 默认域名、反代镜像域名）一律 301 回根域名，
+  // 防镜像站钓鱼收密码。例外：/healthz 给平台健康检查；非 production 允许本机调试。
+  const reqHost = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/\.$/, '');
+  const hostOk = reqHost === CANONICAL_HOST || p === '/healthz'
+    || (!IS_PROD && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(reqHost));
+  if (!hostOk) {
+    res.writeHead(301, { Location: SITE_ORIGIN + url.pathname + url.search, ...SEC_HEADERS });
     return res.end();
   }
   if (p === '/og.jpg') return sendRaw(req, res, 200, Buffer.from(OG_JPG_B64, 'base64'), { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' });
@@ -771,8 +840,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET') {
       const origin = req.headers.origin;
       if (origin) {
-        let oh = ''; try { oh = new URL(origin).host; } catch {}
-        if (oh !== req.headers.host) return send(req, res, 403, { error: '跨站请求已拦截' });
+        let oh = ''; try { oh = new URL(origin).hostname.toLowerCase(); } catch {}
+        if (oh !== CANONICAL_HOST && (IS_PROD || !['localhost', '127.0.0.1'].includes(oh)))
+          return send(req, res, 403, { error: '跨站请求已拦截' });
       }
     }
 
@@ -854,10 +924,12 @@ const server = http.createServer(async (req, res) => {
 
     // ---- 条目公开读 ----
     if (p === '/api/entries' && req.method === 'GET') {
+      if (!rateLimit('read:/api/entries:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const rows = db.prepare('SELECT * FROM entries WHERE published=1 ORDER BY sort, created').all();
       return send(req, res, 200, { entries: rows.map(entryOut) });
     }
     if (p === '/api/leaderboard' && req.method === 'GET') {
+      if (!rateLimit('read:/api/leaderboard:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       // 贡献榜按积分排，投稿数只算已上线条目
       const rows = db.prepare(`SELECT u.id,u.nickname,COALESCE(SUM(pl.delta),0) AS points,
         (SELECT COUNT(*) FROM entries e WHERE e.contributor_id=u.id AND e.published=1) AS n
@@ -866,6 +938,7 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, { leaders: rows.map(r => { const st = userStanding(r.id); return { name: displayName(r), count: r.n, points: st.points, level: st.level, levelName: st.name, member: st.member }; }) });
     }
     if (p === '/api/announcements' && req.method === 'GET') {
+      if (!rateLimit('read:/api/announcements:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const announcements = db.prepare('SELECT id,title,body,link,pinned,created FROM announcements WHERE active=1 ORDER BY pinned DESC, sort, created DESC LIMIT 5').all();
       const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
       const soon = all.filter(isSoonEntry).sort((a, b) => a.deadline < b.deadline ? -1 : 1).slice(0, 5);
@@ -878,6 +951,7 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, { announcements, soon, favSoon });
     }
     if (p === '/api/activity' && req.method === 'GET') {
+      if (!rateLimit('read:/api/activity:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const all = db.prepare('SELECT * FROM entries WHERE published=1').all().map(entryOut);
       const soon = all.filter(isSoonEntry).sort((a, b) => a.deadline < b.deadline ? -1 : 1);
       const fresh = all.filter(e => isLiveEntry(e))
@@ -908,7 +982,7 @@ const server = http.createServer(async (req, res) => {
       }
       const myCode = newInviteCode();
       const info = db.prepare('INSERT INTO users(email,pass,created,verified,nickname,invite_code,invited_by,reg_ip_hash) VALUES(?,?,?,0,?,?,?,?)')
-        .run(email, hashPass(b.password), now(), nickname, myCode, inviter ? inviter.id : null, ipHashOf(ip));
+        .run(email, await hashPass(b.password), now(), nickname, myCode, inviter ? inviter.id : null, ipHashOf(ip));
       const user = { id: Number(info.lastInsertRowid), email, verified: 0, nickname };
       if (inviter && !VERIFY_ENFORCED) settleInvite(user.id); // 验证暂缓时注册即结算；强制验证时等验证成功
       awardDailyLogin(user.id);
@@ -920,12 +994,15 @@ const server = http.createServer(async (req, res) => {
       }, { 'Set-Cookie': cookieFor(makeSession(user.id)) });
     }
     if (p === '/api/login' && req.method === 'POST') {
-      if (!rateLimit('login:' + ip, 20, 36e5)) return send(req, res, 429, { error: '尝试太多次，稍后再试' });
       const b = await readBody(req);
       const email = String(b.email || '').trim().toLowerCase();
-      if (!rateLimit('loginmail:' + email, 10, 36e5)) return send(req, res, 429, { error: '这个邮箱尝试太多次，一小时后再试' });
+      // 只数失败：成功登录不清零前不占额度，也不会被别人故意输错锁死太久（失败上限仍在）
+      if (!ratePeek('login:' + ip, 20, 36e5)) return send(req, res, 429, { error: '尝试太多次，稍后再试' });
+      if (!ratePeek('loginmail:' + email, 10, 36e5)) return send(req, res, 429, { error: '这个邮箱尝试太多次，一小时后再试' });
       const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
-      if (!u || !verifyPass(String(b.password || ''), u.pass)) return send(req, res, 401, { error: '邮箱或密码不对' });
+      const passOk = await verifyPass(String(b.password || ''), u ? u.pass : DUMMY_HASH); // 无此账号也跑假校验抹时间差
+      if (!u || !passOk) { rateHit('login:' + ip); rateHit('loginmail:' + email); return send(req, res, 401, { error: '邮箱或密码不对' }); }
+      rateClear('login:' + ip); rateClear('loginmail:' + email);
       awardDailyLogin(u.id);
       return send(req, res, 200, { email, nickname: displayName(u), admin: isAdmin(u), verified: isVerified(u), standing: userStanding(u.id), mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED }, { 'Set-Cookie': cookieFor(makeSession(u.id)) });
     }
@@ -933,6 +1010,12 @@ const server = http.createServer(async (req, res) => {
       const m = (req.headers.cookie || '').match(/(?:^|;\s*)sid=([a-f0-9]{64})/);
       if (m) db.prepare('DELETE FROM sessions WHERE token_hash=?').run(crypto.createHash('sha256').update(m[1]).digest('hex'));
       return send(req, res, 200, { ok: true }, { 'Set-Cookie': 'sid=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax' });
+    }
+    if (p === '/api/logout-all' && req.method === 'POST') {
+      const me = sessionUser(req);
+      if (!me) return send(req, res, 401, { error: '先登录' });
+      db.prepare('DELETE FROM sessions WHERE user_id=?').run(me.id); // 所有设备会话全清，含当前
+      return send(req, res, 200, { ok: true }, { 'Set-Cookie': 'sid=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax' + (IS_PROD ? '; Secure' : '') });
     }
     if (p === '/api/password/forgot' && req.method === 'POST') {
       if (!rateLimit('forgot:' + ip, 5, 36e5)) return send(req, res, 429, { error: '太频繁，稍后再试' });
@@ -951,15 +1034,16 @@ const server = http.createServer(async (req, res) => {
       if (String(b.newPassword || '').length < 8) return send(req, res, 400, { error: '新密码至少 8 位' });
       const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
       if (!u) return send(req, res, 400, { error: '验证码不对或已过期' });
-      const chk = checkCode(u.id, 'reset', b.code);
+      const chk = await checkCode(u.id, 'reset', b.code);
       if (!chk.ok) return send(req, res, 400, { error: chk.error });
-      db.prepare('UPDATE users SET pass=?, verified=1 WHERE id=?').run(hashPass(b.newPassword), u.id);
+      db.prepare('UPDATE users SET pass=?, verified=1 WHERE id=?').run(await hashPass(b.newPassword), u.id);
       settleInvite(u.id); settleInvitesOf(u.id);
       db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
       awardDailyLogin(u.id);
       return send(req, res, 200, { email, admin: isAdmin(u), verified: true, standing: userStanding(u.id) }, { 'Set-Cookie': cookieFor(makeSession(u.id)) });
     }
     if (p === '/api/me' && req.method === 'GET') {
+      if (!rateLimit('read:/api/me:' + ip, PUBLIC_READ_MAX * 2, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const u = sessionUser(req);
       if (!u) return send(req, res, 200, { user: null, mailConfigured: MAIL_CONFIGURED, verifyEnforced: VERIFY_ENFORCED });
       const favs = db.prepare('SELECT entry_id FROM favorites WHERE user_id=?').all(u.id).map(r => r.entry_id);
@@ -969,6 +1053,7 @@ const server = http.createServer(async (req, res) => {
     }
     // 评论公开读（只显示已审核），含点赞数与本人是否点过
     if (p === '/api/comments' && req.method === 'GET') {
+      if (!rateLimit('read:/api/comments:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const entry = url.searchParams.get('entry') || '';
       const entryRow = SLUG_RE.test(entry) ? getEntry(entry) : null;
       if (!entryRow || entryRow.published !== 1) return send(req, res, 404, { error: '条目不存在' });
@@ -999,7 +1084,7 @@ const server = http.createServer(async (req, res) => {
       if (isVerified(u)) return send(req, res, 200, { verified: true });
       if (!rateLimit('verifytry:' + u.id, 10, 36e5)) return send(req, res, 429, { error: '尝试太多次，稍后再试' });
       const b = await readBody(req);
-      const chk = checkCode(u.id, 'verify', b.code);
+      const chk = await checkCode(u.id, 'verify', b.code);
       if (!chk.ok) return send(req, res, 400, { error: chk.error });
       db.prepare('UPDATE users SET verified=1 WHERE id=?').run(u.id);
       settleInvite(u.id); settleInvitesOf(u.id);
@@ -1159,7 +1244,7 @@ const server = http.createServer(async (req, res) => {
         const body = String(b.body || '').trim().slice(0, 200);
         const link = String(b.link || '').trim().slice(0, 500);
         if (!title) return send(req, res, 400, { error: '公告标题不能为空' });
-        if (link && !/^(https?:\/\/|\/|#)/.test(link)) return send(req, res, 400, { error: '链接要以 https://、/ 或 # 开头' });
+        if (link && !/^(https?:\/\/|\/(?![\/\\])|#)/.test(link)) return send(req, res, 400, { error: '链接要以 https://、站内路径 / 或 # 开头，不能用 // 开头' });
         const pinned = b.pinned ? 1 : 0, active = b.active === false || b.active === 0 ? 0 : 1;
         const sort = Number.isFinite(+b.sort) ? Math.trunc(+b.sort) : 0;
         if (b.id) {
@@ -1212,6 +1297,7 @@ const server = http.createServer(async (req, res) => {
           for (const r of db.prepare("SELECT id,user_id FROM reports WHERE entry_id=? AND status='pending'").all(b.entry))
             award(r.user_id, 20, 'report', '举报确认：' + entry.title, 'report:' + r.id, 'report:' + r.id);
           db.prepare("UPDATE entries SET status='expired', updated=? WHERE slug=?").run(now(), b.entry);
+          invalidateHomeCache();
           db.prepare("UPDATE reports SET status='confirmed', resolved=? WHERE entry_id=? AND status='pending'").run(now(), b.entry);
         } else {
           db.prepare("UPDATE reports SET status='rejected', resolved=? WHERE entry_id=? AND status='pending'").run(now(), b.entry);
@@ -1249,6 +1335,7 @@ const server = http.createServer(async (req, res) => {
         db.prepare('INSERT INTO entries(slug,title,deck,facts,pit,pit_label,src,url,status,deadline,deadline_type,verified,types,gates,usage,sort,published,contributor_id,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
           .run(slug, e.title, e.deck || '', JSON.stringify(e.facts || []), e.pit || '', e.pitLabel || '坑', e.src || '', e.url || '', e.status || 'open', e.deadline || '', e.deadlineType || '', e.verified || '', JSON.stringify(e.types || []), JSON.stringify(e.gates || []), e.usage || '', e.sort || 0, e.published === undefined ? 1 : e.published, b.contributorId ? Number(b.contributorId) : null, now(), now());
         awardEntryPublished(getEntry(slug));
+        invalidateHomeCache();
         return send(req, res, 201, { entry: entryOut(getEntry(slug)) });
       }
       const importReview = p.match(/^\/api\/admin\/import-entries\/([a-z0-9-]+)\/(approve|reject)$/);
@@ -1258,6 +1345,7 @@ const server = http.createServer(async (req, res) => {
         if (row.review_state !== 'pending') return send(req, res, 400, { error: '这条不在待审队列里' });
         if (importReview[2] === 'approve') { db.prepare("UPDATE entries SET published=1, review_state='', updated=? WHERE slug=?").run(now(), row.slug); awardEntryPublished(getEntry(row.slug)); }
         else db.prepare("UPDATE entries SET published=0, review_state='rejected', updated=? WHERE slug=?").run(now(), row.slug);
+        invalidateHomeCache();
         return send(req, res, 200, { ok: true, entry: entryOut(getEntry(row.slug)) });
       }
       const entryMatch = p.match(/^\/api\/admin\/entries\/([a-z0-9-]+)$/);
@@ -1278,6 +1366,7 @@ const server = http.createServer(async (req, res) => {
         if (e.published === 1) sets.push("review_state=''"); // 编辑后勾上线 = 通过待审
         sets.push('updated=?'); vals.push(now(), slug);
         db.prepare(`UPDATE entries SET ${sets.join(',')} WHERE slug=?`).run(...vals);
+        invalidateHomeCache();
         if (e.published === 1) awardEntryPublished(getEntry(slug));
         return send(req, res, 200, { entry: entryOut(getEntry(slug)) });
       }
@@ -1290,6 +1379,7 @@ const server = http.createServer(async (req, res) => {
         for (const t of ['favorites', 'claims', 'reports', 'comments'])
           db.prepare(`DELETE FROM ${t} WHERE entry_id=?`).run(slug);
         db.prepare('DELETE FROM entries WHERE slug=?').run(slug);
+        invalidateHomeCache();
         return send(req, res, 200, { ok: true });
       }
       const toEntry = p.match(/^\/api\/admin\/submissions\/(\d+)\/to-entry$/);

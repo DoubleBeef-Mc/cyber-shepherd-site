@@ -2,6 +2,10 @@
   "name": "cyber-shepherd-site",
   "private": true,
   "version": "1.0.0",
-  "engines": { "node": ">=22" },
-  "scripts": { "start": "node server.js" }
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
 }
