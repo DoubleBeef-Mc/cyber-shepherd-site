@@ -479,6 +479,13 @@ def load_seen(outdir):
         except Exception: pass
     return seen
 
+SOURCES += [
+    # ---- 2026-12-24 用户转发漏检补源: 聚合渠道小厂 + 创业计划页 ----
+    ("MegaSeek定价", "A官方·聚合API", "https://megaseek.dev/pricing", "page"),
+    ("Grok创业计划", "A官方·计划页", "https://x.ai/startups", "page"),
+    ("xAI新闻", "A官方", "https://x.ai/news", "page"),
+]
+
 def main():
     outdir = Path(sys.argv[sys.argv.index("--out")+1]) if "--out" in sys.argv else Path(__file__).parent
     now = datetime.now(timezone(timedelta(hours=8)))
