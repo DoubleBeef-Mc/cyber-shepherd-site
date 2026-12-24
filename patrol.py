@@ -51,6 +51,7 @@ def round_once():
         log(f"model fail {e}")
 
 if __name__ == "__main__":
+    time.sleep(30)
     while True:
         round_once()
         time.sleep(3600)
