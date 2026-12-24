@@ -40,6 +40,15 @@ def round_once():
         log(f"entries {len(entries)} backup ok, deadline<=3d {[e['slug']+':'+e['deadline'] for e in soon]}, past-deadline-open {[e['slug']+':'+e['deadline'] for e in past]}")
     except Exception as e:
         log(f"MAIN DOWN entries {e}")
+    # 3. 小模型初筛测试: 总结一条条目
+    try:
+        payload=json.dumps({"model":"qwen","messages":[{"role":"user","content":"用一句话总结: Render 新用户绑卡可领15美元额度,2027年1月2日前兑换,超额自动扣卡。"}],"max_tokens":80}).encode()
+        req=urllib.request.Request("http://127.0.0.1:8081/v1/chat/completions",data=payload,headers={"Content-Type":"application/json"})
+        with urllib.request.urlopen(req,timeout=120) as r:
+            ans=json.loads(r.read())["choices"][0]["message"]["content"]
+        log(f"model ok: {ans[:120]}")
+    except Exception as e:
+        log(f"model fail {e}")
 
 if __name__ == "__main__":
     while True:
