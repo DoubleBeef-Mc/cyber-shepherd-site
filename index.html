@@ -478,6 +478,7 @@
   </div>
   <nav class="mainnav">
     <a id="navHome">全部羊毛</a>
+    <a id="navEarn">放羊赚钱</a>
     <a id="navBoard">站内动态</a>
     <a id="navSubmit">投稿</a>
   </nav>
@@ -513,6 +514,8 @@
   </section>
   <div class="sechead"><h2>本周精选</h2><div class="rule"></div><p>按在册顺序和截止紧迫度排。点卡片看详情，领取链接登录后看。</p></div>
   <div class="bento" id="picks"></div>
+  <div class="sechead" id="earnSec"><h2>放羊赚钱</h2><div class="rule"></div><p>羊毛是省钱，这里是赚钱：接单平台、比赛奖金、悬赏任务、API 变现。抽成、提现和竞争强度写在前面，不承诺稳赚。</p></div>
+  <div class="bento" id="earnPicks"></div>
   <div class="sechead"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
   <section class="notice" id="notice" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
@@ -705,9 +708,12 @@
   function fmtDate(s){if(!s)return'';var p=String(s).split('-');if(p.length!==3)return s;var y=+p[0];return (y===today.getFullYear()?'':y+'年')+(+p[1])+'月'+(+p[2])+'日'}
   function statusOf(e){if(isExpired(e))return'expired';if(isClaimClosed(e))return'claimclosed';return e.status}
   var STATUS_LABEL={open:'可领',pitfall:'避坑',expired:'已失效',soon:'即将截止',claimclosed:'领取已截止'};
+  var EARN_TYPES=['接单平台','比赛奖金','悬赏任务','API变现'];
+  function isEarn(e){return e.types.some(function(t){return EARN_TYPES.indexOf(t)>=0})}
+  function statusLabel(e){var st=statusOf(e);return (isEarn(e)&&st==='open')?'可参与':STATUS_LABEL[st]}
   function lvlHtml(st){return st?'<span class="lvl lv'+st.level+'">Lv'+st.level+' '+esc(st.levelName||st.name)+'</span>'+(st.member?'<span class="lvl member">永久会员</span>':''):''}
   // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
-  var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署'],
+  var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署','接单平台','比赛奖金','悬赏任务','API变现'],
     gate:['免绑卡','需绑卡','需实名','需邀请','新人专属','限时'],
     usage:['有API Key','仅客户端内','网页直接用','需自己部署']};
 
@@ -739,7 +745,7 @@
     if(e.url)h+=' <button class="copy" data-copy="'+esc(e.url)+'" type="button">复制官网链接</button>';
     if(!e.locked)h+=' <button class="copy" data-copy="'+esc(location.origin+'/deal/'+e.slug)+'" type="button">复制本条链接</button></p>';
     h+='<div class="actions"><button class="ubtn favbtn'+(favs.has(e.slug)?' faved':'')+'" data-fav="'+esc(e.slug)+'" type="button">'+(favs.has(e.slug)?'已收藏':'收藏')+'</button>';
-    h+='<button class="ubtn'+(claims.has(e.slug)?' claimed':'')+'" data-claim="'+esc(e.slug)+'" type="button">'+(claims.has(e.slug)?'领过了 ✓':'我领了')+'</button>';
+    h+='<button class="ubtn'+(claims.has(e.slug)?' claimed':'')+'" data-claim="'+esc(e.slug)+'" type="button">'+(isEarn(e)?(claims.has(e.slug)?'参与过了 ✓':'我参与了'):(claims.has(e.slug)?'领过了 ✓':'我领了'))+'</button>';
     h+='<span class="claimcount" data-claimcount="'+esc(e.slug)+'"'+((e.claimCount||0)>0?'':' hidden')+'>'+(e.claimCount||0)+' 人领过</span>';
     if(!detail)h+='<a class="ubtn" style="text-decoration:none" href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">详情与评论</a>';
     if(st!=='expired')h+=myReports.has(e.slug)
@@ -775,7 +781,7 @@
         if(r.claimed)claims.add(slug);else claims.delete(slug);
         var e=entries.filter(function(x){return x.slug===slug})[0];if(e)e.claimCount=r.count;
         document.querySelectorAll('[data-claim="'+slug+'"]').forEach(function(x){
-          x.classList.toggle('claimed',r.claimed);x.textContent=r.claimed?'领过了 ✓':'我领了';
+          x.classList.toggle('claimed',r.claimed);var ee=entries.filter(function(y){return y.slug===slug})[0];x.textContent=ee&&isEarn(ee)?(r.claimed?'参与过了 ✓':'我参与了'):(r.claimed?'领过了 ✓':'我领了');
         });
         document.querySelectorAll('[data-claimcount="'+slug+'"]').forEach(function(x){x.textContent=r.count+' 人领过';x.hidden=!(r.count>0)});
         if(r.standing&&user)user.standing=r.standing;
@@ -871,7 +877,7 @@
     $('count').textContent='显示 '+shown.length+' / '+entries.length+' 条';
     var anyFilter=$('q').value.trim()||sel.status.size||sel.type.size||sel.gate.size||sel.usage.size||favOnly;
     $('clear').hidden=!anyFilter;
-    var n=function(f){return entries.filter(f).length};
+    var wool=entries.filter(function(e){return !isEarn(e)});var n=function(f){return wool.filter(f).length};
     $('stats').innerHTML=
       '<div><b>'+entries.length+'</b><span>在册条目</span></div>'+
       '<div><b>'+n(function(e){return statusOf(e)==='open'})+'</b><span>现在可领</span></div>'+
@@ -884,17 +890,25 @@
     $('metaLine').textContent='最近核验 / 更新：'+(lastDay?fmtDate(lastDay):'—')+' · 每日巡查 · 共 '+entries.length+' 条';
     $('heroCta').textContent='看现在可领的 '+n(function(e){return statusOf(e)==='open'})+' 条 ↓';
     $('dateline').innerHTML='<span><b>'+entries.length+'</b> 条已核验</span><span><b>'+n(function(e){return statusOf(e)==='open'})+'</b> 条现在可领</span><span><b>'+n(function(e){return statusOf(e)==='pitfall'})+'</b> 条标了避坑</span><span>官方源每日扫描</span>';
-    var soon=entries.filter(isSoon).sort(function(a,b){return daysLeft(a)-daysLeft(b)}).slice(0,6);
+    var soon=wool.filter(isSoon).sort(function(a,b){return daysLeft(a)-daysLeft(b)}).slice(0,6);
     var ticks=soon.map(function(e){return [daysLeft(e)+' 天',e.title.split('：')[0]+' 截止',daysLeft(e)<=2?'warn':'']});
     ticks.push([n(function(e){return statusOf(e)==='open'})+' 条','现在可领','']);
     $('tickTrack').innerHTML=ticks.concat(ticks).map(function(t){return '<span class="tick"><b class="'+t[2]+'">'+esc(t[0])+'</b>'+esc(t[1])+'</span>'}).join('');
-    var picks=entries.filter(function(e){return statusOf(e)==='open'}).slice(0,6);
+    var picks=wool.filter(function(e){return statusOf(e)==='open'}).slice(0,6);
     $('picks').innerHTML=picks.map(function(e,i){
       var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:e.deck;
       if(q.length>26)q=q.slice(0,26)+'…';
       return '<article class="cell c'+i+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
     document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    var earn=entries.filter(isEarn);
+    $('earnSec').style.display=earn.length?'':'none';$('earnPicks').style.display=earn.length?'':'none';
+    $('earnPicks').innerHTML=earn.slice(0,6).map(function(e,i){
+      var q=(e.facts&&e.facts[1])?e.facts[1][1].split(/[，。；]/)[0]:e.deck;
+      if(q.length>26)q=q.slice(0,26)+'…';
+      return '<article class="cell c'+i+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.types.filter(function(t){return EARN_TYPES.indexOf(t)>=0})[0]||'放羊赚钱')+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+    }).join('');
+    $('earnPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
   }
   $('q').addEventListener('input',renderList);
   $('sort').addEventListener('change',renderList);
@@ -1192,6 +1206,7 @@
     showView('home');$('submitBox').scrollIntoView({behavior:'smooth'});
   });
   $('navHome').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home');window.scrollTo({top:0,behavior:'smooth'})});
+  $('navEarn').addEventListener('click',function(){showView('home');$('earnSec').scrollIntoView({behavior:'smooth'})});
   $('navBoard').addEventListener('click',function(){showView('home');var b=$('board');(b.hidden?$('list'):b).scrollIntoView({behavior:'smooth'})});
   $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}showView('home');$('submitBox').scrollIntoView({behavior:'smooth'})});
   $('subSend').addEventListener('click',function(){
