@@ -395,6 +395,76 @@
     article{scroll-margin-top:16px}
   }
   @media print{.toolbar,#top,#toast,.copy,.userbar,.board,.notice,nav.mainnav{display:none!important}}
+
+  /* ==== v3 夜巡号外：编辑式头版（prototype-v3 落站） ==== */
+  :root{--bg:#05080f;--gold:#e8c476;--gold2:#e8c476;--cyan:#2ee6d6;--line:#22304a;--line2:#16213a;--panel:#0b1220}
+  body{background:radial-gradient(900px 560px at 85% 0,rgba(18,59,61,.55),transparent 62%),radial-gradient(700px 500px at 5% 30%,rgba(29,24,48,.6),transparent 60%),#05080f;padding:0 0 64px}
+  .wrap{max-width:1360px;padding:0 48px}
+  .annbar{margin:0}
+  header.topbar{height:76px;padding:0}
+  .logo{width:44px;height:44px}
+  .wordmark .name{font-size:22px;letter-spacing:.14em}
+  .hero{min-height:760px;padding:72px 0 0;overflow:hidden;border-bottom:1px solid var(--line)}
+  .hero .avatar{right:-10px;top:0;width:auto;height:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 50%;opacity:1;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 12%);
+    -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 12%);mask-composite:intersect;
+    animation:drift 9s cubic-bezier(.16,1,.3,1) infinite alternate}
+  @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.06) translateY(-14px)}}
+  .dateline{display:flex;gap:22px;flex-wrap:wrap;color:#a9b4c4;font-size:14px;border-bottom:1px solid var(--line2);padding-bottom:18px;max-width:760px;position:relative;z-index:1}
+  .dateline b{color:var(--gold);font-family:var(--serif);font-size:17px}
+  .hero h1{font-size:118px;line-height:1.08;margin-top:44px;max-width:none}
+  .hero h1 .l2{display:block;margin-left:1.6em}
+  .hero h1 .l3{display:block}
+  .hero h1 .out{color:transparent;-webkit-text-stroke:2px var(--gold)}
+  .hero .lede{font-size:19px;max-width:560px;margin-top:38px;color:#a9b4c4}
+  .herocta{min-height:56px;padding:14px 34px;font-size:17px;background:var(--gold);color:#05080f}
+  .stats{margin-top:26px}
+  .ticker{position:relative;z-index:3;margin:64px -48px 0;border-top:1px solid #8a6a2f;border-bottom:1px solid #8a6a2f;background:#0a101d;overflow:hidden}
+  .ticker-track{display:flex;width:max-content;animation:tick 36s linear infinite}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  @keyframes tick{to{transform:translateX(-50%)}}
+  .tick{display:flex;align-items:center;gap:14px;padding:16px 34px;white-space:nowrap;font-size:16px;color:#a9b4c4;border-right:1px solid var(--line2)}
+  .tick b{font-family:var(--serif);font-size:22px;color:var(--gold)}
+  .tick .warn{color:#ff7a5c}
+  .sechead{display:flex;align-items:flex-end;gap:34px;margin:100px 0 44px}
+  .sechead h2{font-family:var(--serif);font-size:64px;font-weight:900;line-height:1.1;color:#f2ead8}
+  .sechead h2::after{content:"";display:block;width:72px;height:3px;margin-top:14px;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+  .sechead .rule{flex:1;height:1px;background:var(--line);margin-bottom:22px}
+  .sechead p{color:#a9b4c4;max-width:420px;padding-bottom:10px}
+  .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+  .cell{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:36px;position:relative;overflow:hidden;cursor:pointer;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .35s}
+  .cell:hover{transform:translateY(-5px);border-color:#123b3d}
+  .cell::before{content:"";position:absolute;inset:auto -60px -90px auto;width:340px;height:240px;pointer-events:none;opacity:.16;
+    background:repeating-radial-gradient(ellipse at 70% 100%,transparent 0 13px,var(--cyan) 13px 14px,transparent 14px 27px);
+    -webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent)}
+  .cell .badge{display:flex;align-items:center;gap:10px;font-size:14px;color:#a9b4c4}
+  .mono{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:19px;background:#123b3d;color:var(--cyan);flex:none;position:relative;border:1px solid #123b3d;box-shadow:0 0 14px -4px var(--cyan)}
+  .mono::after{content:"";position:absolute;right:-4px;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  .cell .quota{font-family:var(--serif);font-weight:900;line-height:1.05;margin:28px 0 6px;color:#f2ead8}
+  .cell h3{font-family:var(--serif);font-size:28px;line-height:1.35;margin-top:14px;color:#f2ead8}
+  .cell p{color:#a9b4c4;margin-top:10px;font-size:16px}
+  .c0{grid-column:span 7;background:linear-gradient(140deg,#0d2130,var(--panel) 62%)}.c0 .quota{font-size:110px}
+  .c1{grid-column:span 5;grid-row:span 2;background:linear-gradient(200deg,#14261c,var(--panel) 60%)}.c1 .quota{font-size:96px;color:var(--cyan)}
+  .c2{grid-column:span 7}.c2 .quota{font-size:72px}
+  .c3,.c4,.c5{grid-column:span 4}.c3 .quota,.c4 .quota,.c5 .quota{font-size:56px}
+  #list{grid-template-columns:1fr;gap:0;margin-top:10px}
+  #list article{background:transparent;border:0;border-bottom:1px solid var(--line2);border-radius:0;box-shadow:none;padding:30px 18px;position:relative;transition:background .3s}
+  #list article:hover{background:var(--panel)}
+  #list article h2{font-size:30px}
+  .notice{margin-top:100px;background:var(--gold);background-image:repeating-radial-gradient(ellipse at 96% -10%,transparent 0 26px,rgba(138,106,47,.35) 26px 27px,transparent 27px 53px);color:#05080f;border:0;border-radius:0;padding:56px 48px;margin-left:-48px;margin-right:-48px}
+  .notice h3{color:#05080f;font-size:54px}
+  .notice .soonrow a{color:#05080f}
+  .notice .left{color:#05080f}
+  .notice li{border-top:2px solid rgba(5,8,15,.25)}
+  .toolbar{background:rgba(5,8,15,.94)}
+  .searchrow input[type=search]{border-radius:16px}
+  footer{display:block}
+  .foot-mast{font-family:var(--serif);font-weight:900;font-size:92px;letter-spacing:.06em;line-height:1;color:#0e1729;-webkit-text-stroke:1px var(--line)}
+  .pixsheep{display:inline-flex;gap:10px;vertical-align:middle;margin-left:16px}
+  .pixsheep i{width:26px;height:18px;background:var(--cyan);clip-path:polygon(0 35%,12% 35%,12% 20%,70% 20%,82% 8%,100% 8%,100% 35%,88% 35%,88% 72%,76% 72%,76% 100%,64% 100%,64% 72%,30% 72%,30% 100%,18% 100%,18% 72%,0 72%);filter:drop-shadow(0 0 6px var(--cyan))}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media(max-width:900px){.wrap{padding:0 22px}.hero{min-height:620px}.hero h1{font-size:58px}.hero .avatar{width:100%;opacity:.45}.ticker{margin-left:-22px;margin-right:-22px}.notice{margin-left:-22px;margin-right:-22px;padding:40px 22px}.bento>*{grid-column:span 12!important}.sechead h2{font-size:44px}.foot-mast{font-size:52px}}
+  @media(max-width:560px){.hero h1{font-size:46px}.hero h1 .l2{margin-left:.8em}.hero .avatar{width:100%;height:100%;right:0;top:0;opacity:.38;object-position:65% 20%}.c0 .quota{font-size:64px}.c1 .quota{font-size:56px}}
 </style>
 </head>
 <body>
@@ -432,13 +502,18 @@
 
 <div id="homeView">
   <section class="hero">
-    <img class="avatar" src="/icon-512.png" alt="" width="440" height="440" decoding="async">
-    <h1>免费的 AI <em>额度</em>、<span class="gold">算力</span><br>和工具，都在这</h1>
-    <p class="lede">每条核对官方条款，坑和截止都写清楚。</p>
+    <img class="avatar" src="/hero.webp" alt="牧羊人手持电路羊杖夜巡" decoding="async">
+    <div class="dateline" id="dateline"><span>每日扫描官方源</span><span>坑写在前面</span><span>过期标失效</span></div>
+    <h1>免费的 AI <em>额度</em>、<span class="l2"><span class="out">算力</span>和工具，</span><span class="l3">都在这</span></h1>
+    <p class="lede">每条回官网核对条款。<b>额度多少、要不要绑卡、什么时候截止、坑在哪</b>，写在领取按钮前面。过期就标失效，不删。</p>
     <p class="meta" id="metaLine">加载中…</p>
     <a class="herocta" id="heroCta" href="#toolbar">看现在可领的羊毛 ↓</a>
     <div class="stats" id="stats"></div>
+    <div class="ticker" aria-label="近期截止"><div class="ticker-track" id="tickTrack"></div></div>
   </section>
+  <div class="sechead"><h2>本周精选</h2><div class="rule"></div><p>按在册顺序和截止紧迫度排。点卡片看详情，领取链接登录后看。</p></div>
+  <div class="bento" id="picks"></div>
+  <div class="sechead"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
   <section class="notice" id="notice" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
   </section>
@@ -597,6 +672,7 @@
 </div>
 
 <footer>
+  <div class="foot-mast">赛博牧羊人<span class="pixsheep"><i></i><i></i><i></i></span></div>
   <div class="flinks">赛博牧羊人 · 公众号同名<br>
   额度会变，领取前以官方页面为准。<br><a href="#" id="footFix">发现失效或写错？点这里纠错</a> · 公众号同名<br>
   © 2026 赛博牧羊人 · cyber-shepherd.com</div>
@@ -807,6 +883,18 @@
     var lastDay=[latest,upd].sort().pop()||'';
     $('metaLine').textContent='最近核验 / 更新：'+(lastDay?fmtDate(lastDay):'—')+' · 每日巡查 · 共 '+entries.length+' 条';
     $('heroCta').textContent='看现在可领的 '+n(function(e){return statusOf(e)==='open'})+' 条 ↓';
+    $('dateline').innerHTML='<span><b>'+entries.length+'</b> 条已核验</span><span><b>'+n(function(e){return statusOf(e)==='open'})+'</b> 条现在可领</span><span><b>'+n(function(e){return statusOf(e)==='pitfall'})+'</b> 条标了避坑</span><span>官方源每日扫描</span>';
+    var soon=entries.filter(isSoon).sort(function(a,b){return daysLeft(a)-daysLeft(b)}).slice(0,6);
+    var ticks=soon.map(function(e){return [daysLeft(e)+' 天',e.title.split('：')[0]+' 截止',daysLeft(e)<=2?'warn':'']});
+    ticks.push([n(function(e){return statusOf(e)==='open'})+' 条','现在可领','']);
+    $('tickTrack').innerHTML=ticks.concat(ticks).map(function(t){return '<span class="tick"><b class="'+t[2]+'">'+esc(t[0])+'</b>'+esc(t[1])+'</span>'}).join('');
+    var picks=entries.filter(function(e){return statusOf(e)==='open'}).slice(0,6);
+    $('picks').innerHTML=picks.map(function(e,i){
+      var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:e.deck;
+      if(q.length>26)q=q.slice(0,26)+'…';
+      return '<article class="cell c'+i+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+    }).join('');
+    document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
   }
   $('q').addEventListener('input',renderList);
   $('sort').addEventListener('change',renderList);
