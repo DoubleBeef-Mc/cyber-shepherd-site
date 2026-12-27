@@ -447,6 +447,8 @@
   .c1{grid-column:span 5;grid-row:span 2;background:linear-gradient(200deg,#14261c,var(--panel) 60%)}.c1 .quota{font-size:96px;color:var(--cyan)}
   .c2{grid-column:span 7}.c2 .quota{font-size:72px}
   .c3,.c4,.c5{grid-column:span 4}.c3 .quota,.c4 .quota,.c5 .quota{font-size:56px}
+  .cell.longq .quota{font-size:32px;line-height:1.45;margin-top:22px}
+  .cell.longq h3{font-size:24px}
   #list{grid-template-columns:1fr;gap:0;margin-top:10px}
   #list article{background:transparent;border:0;border-bottom:1px solid var(--line2);border-radius:0;box-shadow:none;padding:30px 18px;position:relative;transition:background .3s}
   #list article:hover{background:var(--panel)}
@@ -464,7 +466,7 @@
   .pixsheep i{width:26px;height:18px;background:var(--cyan);clip-path:polygon(0 35%,12% 35%,12% 20%,70% 20%,82% 8%,100% 8%,100% 35%,88% 35%,88% 72%,76% 72%,76% 100%,64% 100%,64% 72%,30% 72%,30% 100%,18% 100%,18% 72%,0 72%);filter:drop-shadow(0 0 6px var(--cyan))}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media(max-width:900px){.wrap{padding:0 22px}.hero{min-height:620px}.hero h1{font-size:58px}.hero .avatar{width:100%;opacity:.45}.ticker{margin-left:-22px;margin-right:-22px}.notice{margin-left:-22px;margin-right:-22px;padding:40px 22px}.bento>*{grid-column:span 12!important}.sechead h2{font-size:44px}.foot-mast{font-size:52px}}
-  @media(max-width:560px){.hero h1{font-size:46px}.hero h1 .l2{margin-left:.8em}.hero .avatar{width:100%;height:100%;right:0;top:0;opacity:.38;object-position:65% 20%}.c0 .quota{font-size:64px}.c1 .quota{font-size:56px}}
+  @media(max-width:560px){.hero h1{font-size:46px}.hero h1 .l2{margin-left:.8em}.hero .avatar{width:100%;height:100%;right:0;top:0;opacity:.38;object-position:65% 20%}.c0 .quota{font-size:64px}.c1 .quota{font-size:56px}.cell{padding:28px 24px}.cell.longq .quota{font-size:26px;line-height:1.5}.cell.longq h3{font-size:21px}}
 </style>
 </head>
 <body>
@@ -898,7 +900,7 @@
     $('picks').innerHTML=picks.map(function(e,i){
       var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:e.deck;
       if(q.length>26)q=q.slice(0,26)+'…';
-      return '<article class="cell c'+i+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+      return '<article class="cell c'+i+(q.length>12?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
     document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
     var earn=entries.filter(isEarn);
@@ -906,7 +908,7 @@
     $('earnPicks').innerHTML=earn.slice(0,6).map(function(e,i){
       var q=(e.facts&&e.facts[1])?e.facts[1][1].split(/[，。；]/)[0]:e.deck;
       if(q.length>26)q=q.slice(0,26)+'…';
-      return '<article class="cell c'+i+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.types.filter(function(t){return EARN_TYPES.indexOf(t)>=0})[0]||'放羊赚钱')+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+      return '<article class="cell c'+i+(q.length>12?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.types.filter(function(t){return EARN_TYPES.indexOf(t)>=0})[0]||'放羊赚钱')+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
     $('earnPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
   }
