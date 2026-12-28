@@ -467,6 +467,61 @@
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media(max-width:900px){.wrap{padding:0 22px}.hero{min-height:620px}.hero h1{font-size:58px}.hero .avatar{width:100%;opacity:.45}.ticker{margin-left:-22px;margin-right:-22px}.notice{margin-left:-22px;margin-right:-22px;padding:40px 22px}.bento>*{grid-column:span 12!important}.sechead h2{font-size:44px}.foot-mast{font-size:52px}}
   @media(max-width:560px){.hero h1{font-size:46px}.hero h1 .l2{margin-left:.8em}.hero .avatar{width:100%;height:100%;right:0;top:0;opacity:.38;object-position:65% 20%}.c0 .quota{font-size:64px}.c1 .quota{font-size:56px}.cell{padding:28px 24px}.cell.longq .quota{font-size:26px;line-height:1.5}.cell.longq h3{font-size:21px}}
+  /* 2026-12-28 首屏重排:字收左列不压人,算力靠左;放羊赚钱独立金带 */
+  .hero .avatar{right:-56px;aspect-ratio:3/4;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%),linear-gradient(0deg,transparent 0,#000 12%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 42%),linear-gradient(0deg,transparent 0,#000 12%)}
+  .hero h1{font-size:clamp(52px,5.9vw,86px);line-height:1.18;letter-spacing:.02em;max-width:660px;position:relative;z-index:1}
+  .hero h1 .l1{display:block;white-space:nowrap}
+  .hero h1 .l2{margin-left:0;white-space:nowrap}
+  .hero h1 em{white-space:nowrap}
+  .hero .lede,.hero .meta,.hero .stats{position:relative;z-index:1}
+  .earnband{margin:110px -48px 0;padding:70px 48px 76px;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,rgba(232,196,118,.13),rgba(232,196,118,.03) 46%,#0a0d16 78%);
+    border-top:2px solid #8a6a2f;border-bottom:2px solid #8a6a2f}
+  .earnband::before{content:"";position:absolute;inset:auto -120px -160px auto;width:560px;height:380px;pointer-events:none;opacity:.14;
+    background:repeating-radial-gradient(ellipse at 70% 100%,transparent 0 15px,var(--gold) 15px 16px,transparent 16px 31px);
+    -webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent)}
+  .earnband .sechead{margin:0 0 40px;position:relative;z-index:1}
+  .earnband .sechead h2{color:var(--gold)}
+  .earnband .sechead h2::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .earnband .sechead .rule{background:#8a6a2f}
+  .earnkick{font-size:14px;letter-spacing:.34em;color:var(--gold);margin-bottom:16px;position:relative;z-index:1}
+  #earnPicks{position:relative;z-index:1}
+  .earncell{grid-column:span 4;padding:30px 30px 34px;background:rgba(11,15,24,.88);border-color:#3a2f18}
+  .earncell:hover{border-color:#8a6a2f}
+  .earncell::before{background:repeating-radial-gradient(ellipse at 70% 100%,transparent 0 13px,var(--gold) 13px 14px,transparent 14px 27px)}
+  .earncell .badge{width:fit-content;padding-right:18px}
+  .earncell .mono{background:#2a2110;color:var(--gold);border-color:#3a2f18;box-shadow:0 0 14px -4px var(--gold)}
+  .earncell .mono::after{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .earncell .quota{font-size:34px;line-height:1.3;margin:22px 0 4px;color:var(--gold);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .earncell.longq .quota{font-size:25px;line-height:1.45}
+  .earncell h3{font-size:22px;line-height:1.45;margin-top:12px}
+  .earncell p{font-size:15px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  @media(max-width:1100px){
+    .hero .avatar{height:78%;top:auto;bottom:0;right:-90px;opacity:.72}
+    .hero h1{max-width:600px}
+  }
+  @media(max-width:900px){
+    .hero{min-height:560px}
+    .hero .avatar{width:58%;height:100%;right:-70px;top:0;opacity:.5;object-position:62% 18%}
+    .hero h1{font-size:54px;max-width:72%}
+    .hero .lede{max-width:70%}
+    .earnband{margin:80px -22px 0;padding:52px 22px 56px}
+    .earncell{grid-column:span 12}
+  }
+  @media(max-width:560px){
+    .hero{min-height:520px}
+    .hero .avatar{width:64%;right:-80px;opacity:.42;object-position:66% 16%}
+    .hero h1{font-size:43px;max-width:78%}
+    .hero h1 .l1{white-space:normal}
+    .hero .lede{max-width:88%;font-size:16px}
+    .earncell{padding:26px 24px 30px}
+    .earncell .quota{font-size:29px}
+    .earncell.longq .quota{font-size:23px}
+    .earncell h3{font-size:20px}
+  }
 </style>
 </head>
 <body>
@@ -507,7 +562,7 @@
   <section class="hero">
     <img class="avatar" src="/hero.webp" alt="牧羊人手持电路羊杖夜巡" decoding="async">
     <div class="dateline" id="dateline"><span>每日扫描官方源</span><span>坑写在前面</span><span>过期标失效</span></div>
-    <h1>免费的 AI <em>额度</em>、<span class="l2"><span class="out">算力</span>和工具，</span><span class="l3">都在这</span></h1>
+    <h1><span class="l1">免费的 AI <em>额度</em>、</span><span class="l2"><span class="out">算力</span>和工具，</span><span class="l3">都在这</span></h1>
     <p class="lede">每条回官网核对条款。<b>额度多少、要不要绑卡、什么时候截止、坑在哪</b>，写在领取按钮前面。过期就标失效，不删。</p>
     <p class="meta" id="metaLine">加载中…</p>
     <a class="herocta" id="heroCta" href="#toolbar">看现在可领的羊毛 ↓</a>
@@ -516,8 +571,11 @@
   </section>
   <div class="sechead"><h2>本周精选</h2><div class="rule"></div><p>按在册顺序和截止紧迫度排。点卡片看详情，领取链接登录后看。</p></div>
   <div class="bento" id="picks"></div>
-  <div class="sechead" id="earnSec"><h2>放羊赚钱</h2><div class="rule"></div><p>羊毛是省钱，这里是赚钱：接单平台、比赛奖金、悬赏任务、API 变现。抽成、提现和竞争强度写在前面，不承诺稳赚。</p></div>
-  <div class="bento" id="earnPicks"></div>
+  <section class="earnband" id="earnBand" aria-label="放羊赚钱">
+    <div class="earnkick">第二条线 · 赚钱</div>
+    <div class="sechead" id="earnSec"><h2>放羊赚钱</h2><div class="rule"></div><p>羊毛是省钱，这里是赚钱：接单平台、比赛奖金、悬赏任务、API 变现。抽成、提现和竞争强度写在前面，不承诺稳赚。</p></div>
+    <div class="bento" id="earnPicks"></div>
+  </section>
   <div class="sechead"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
   <section class="notice" id="notice" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
@@ -904,11 +962,11 @@
     }).join('');
     document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
     var earn=entries.filter(isEarn);
-    $('earnSec').style.display=earn.length?'':'none';$('earnPicks').style.display=earn.length?'':'none';
+    $('earnBand').style.display=earn.length?'':'none';
     $('earnPicks').innerHTML=earn.slice(0,6).map(function(e,i){
       var q=(e.facts&&e.facts[1])?e.facts[1][1].split(/[，。；]/)[0]:e.deck;
       if(q.length>26)q=q.slice(0,26)+'…';
-      return '<article class="cell c'+i+(q.length>12?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.types.filter(function(t){return EARN_TYPES.indexOf(t)>=0})[0]||'放羊赚钱')+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+      return '<article class="cell earncell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.types.filter(function(t){return EARN_TYPES.indexOf(t)>=0})[0]||'放羊赚钱')+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
     $('earnPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
   }
