@@ -208,6 +208,15 @@ db.prepare("UPDATE entries SET pit='先说地区：Replit 在中国大陆打不�
 db.prepare("UPDATE entries SET gates=?,facts=replace(facts,'注册账号并验证手机号，控制台建 API Key','新用户须邀请码：注册页点「如何获取邀请码」填用途申请，评估后发码；老用户直接登录，控制台建 API Key'),pit=pit||'新用户没邀请码注册不了，别在注册页干等，先点「如何获取邀请码」申请。',verified='2026-12-28' WHERE slug='sensenova-token-plan' AND pit NOT LIKE '%邀请码%'").run(JSON.stringify(['限时','需邀请']));
 db.prepare("UPDATE entries SET pit='今天（12 月 28 日）关窗，要领趁今天。'||pit WHERE slug='alipay-ai-benefits' AND status='open' AND pit NOT LIKE '今天%'").run();
 
+// 2026-12-28 SenseNova 实测口径（幂等）：内测通过、控制台确认双池均 12 万/120 万、建 Key 实测调通
+db.prepare(`UPDATE entries SET title=?,deck=?,facts=?,pit=?,src=?,verified='2026-12-28',gates=?,updated=? WHERE slug='sensenova-token-plan' AND pit NOT LIKE '%实测调通%'`).run(
+  '商汤 SenseNova Token Plan：公测免费档双池各每周 120 万积分，已实测调通',
+  '商汤大模型 API 订阅套餐，公测期 Free 档 0 元，OpenAI 兼容接口，和小浣熊是不同产品。本站内测通过后已建 Key 实测调通。',
+  JSON.stringify([['额度','双积分池：通用池与 Flash-Lite 专属池均为滚动 5 小时 12 万积分、每周 120 万积分（控制台显示）；1 积分=1000 tokens'],['门槛','新用户须邀请码/内测申请：注册页点「如何获取邀请码」填用途申请，评估后发码；通过后登录控制台建 API Key'],['模型','SenseNova 6.9 Flash、6.8 Flash Lite、DeepSeek V4.1 Flash、GLM-5.3 等'],['实测','Free 公测版已开通、自动续费关；6.9 Flash 调用约 12 秒、6.8 Flash Lite 约 4 秒，均已调通']]),
+  '先说门槛：新用户没邀请码注册不了，别在注册页干等，先点「如何获取邀请码」申请内测。额度有个对不上的地方：官方文档写 Flash-Lite 池 5 小时 6 万、每周 60 万，登录后控制台显示 12 万/120 万，本条以控制台为准，但公测权益随时可能调整，付费档上线后以控制台显示为准。同账户所有 Key 共享额度。',
+  '核验 2026年12月28日，内测通过后登录控制台确认 Free 公测版开通、自动续费关，并建 API Key 实测调通（6.9 Flash 约 12 秒、6.8 Flash Lite 约 4 秒）。官方：platform.sensenova.cn',
+  JSON.stringify(['限时','需邀请']),Date.now());
+
 // 2026-12-28 状态迁移（幂等）：Kimi K3.2 Flash 限免与 ZCode 圣诞批已过期翻失效；Simular box 官网复核仍发 5000 credits（30 天口径）保持可领、清截止
 db.prepare("UPDATE entries SET status='expired',deadline_type='' WHERE slug='workbuddy-trae-kimi-k32-flash' AND status='open'").run();
 db.prepare("UPDATE entries SET status='expired' WHERE slug='zcode-christmas-100m' AND status='open'").run();
