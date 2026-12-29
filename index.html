@@ -574,6 +574,83 @@
   .policycell h3{font-size:22px;line-height:1.45;margin-top:12px}
   .policycell p{font-size:15px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   @media(max-width:900px){.policyband{margin:80px -22px 0;padding:52px 22px 56px}.policycell{grid-column:span 12}}
+
+  /* 2026-12-29 生态 E1-E3:截止日历 / 后台巡检队列 / 详情分享(v3 青金) */
+  .calpanel{background:var(--card);border:1px solid rgba(53,224,212,.3);border-radius:18px;padding:24px 26px;margin:14px 0 8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .calpanel p{color:#a9b4c4;font-size:15.5px;line-height:1.8;max-width:760px}
+  .calpanel p b{color:var(--gold2)}
+  .calacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .calacts a.ubtn{text-decoration:none;display:inline-block}
+  .caltoggle{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
+  .caltoggle button{background:rgba(255,255,255,.025);border:1px solid rgba(232,228,218,.18);color:#aeb6c4;
+    padding:7px 20px;font-size:15px;cursor:pointer;border-radius:999px;transition:.15s}
+  .caltoggle button:hover{border-color:rgba(53,224,212,.55);color:var(--cyan)}
+  .caltoggle button.on{background:var(--ink);color:#0b1019;border-color:var(--ink);font-weight:700}
+  .calmonth{font-family:var(--serif);font-size:30px;font-weight:900;letter-spacing:.08em;color:var(--gold2);margin:34px 0 6px}
+  .calmonth::after{content:"";display:block;width:56px;height:3px;margin-top:10px;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+  .calrow{display:flex;gap:20px;align-items:center;padding:16px 14px;border-bottom:1px solid var(--line2);transition:background .25s}
+  .calrow:hover{background:var(--panel)}
+  .caldate{flex:none;width:64px;text-align:center;border:1px solid rgba(53,224,212,.35);border-radius:14px;padding:8px 0 7px;background:rgba(53,224,212,.05)}
+  .caldate b{display:block;font-family:var(--mono);font-size:28px;line-height:1.1;color:var(--cyan)}
+  .caldate span{font-size:12px;color:var(--faint);letter-spacing:.14em}
+  .calrow.urgent .caldate{border-color:rgba(255,122,89,.65);background:rgba(255,122,89,.07)}
+  .calrow.urgent .caldate b{color:var(--orange2)}
+  .calmain{flex:1;min-width:0}
+  .calmain a{color:var(--bright);text-decoration:none;font-size:19px;font-weight:700;line-height:1.5}
+  .calmain a:hover{color:var(--cyan)}
+  .calmeta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .calfav{font-size:13px;color:var(--gold2);border:1px solid rgba(201,168,106,.5);background:rgba(201,168,106,.07);
+    padding:3px 12px;border-radius:999px;letter-spacing:.05em}
+  .calempty{color:var(--muted);padding:36px 0;font-size:16px}
+  .noticeacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .noticeacts a,.noticeacts button{background:#05080f;color:#f2e3bd;border:1px solid #05080f;border-radius:999px;
+    padding:9px 24px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit;letter-spacing:.04em}
+  .noticeacts button{background:transparent;color:#05080f}
+  .noticeacts a:hover,.noticeacts button:hover{filter:brightness(1.15)}
+  .dqnote{color:var(--muted);font-size:14px;margin:6px 0 4px}
+  .dqhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 2px}
+  .dqhead h4{font-family:var(--serif);font-size:21px;font-weight:900;letter-spacing:.06em;color:var(--bright)}
+  .dqcount{font-family:var(--mono);font-size:13px;color:#05080f;background:var(--amber);border-radius:999px;padding:1px 12px;font-weight:700}
+  .dqcount.hot{background:var(--orange);color:#fff}
+  .dqcount.zero{background:rgba(74,222,128,.16);color:var(--green);border:1px solid rgba(74,222,128,.45)}
+  .dqdays{font-family:var(--mono);font-size:13px;color:var(--amber);white-space:nowrap}
+  .dqdays.over{color:var(--orange2);font-weight:700}
+  .ubtn.sharebtn{border-color:rgba(201,168,106,.55);color:var(--gold2)}
+  .ubtn.sharebtn:hover{border-color:var(--gold);color:var(--gold)}
+  @media(max-width:560px){
+    .calpanel{padding:20px}
+    .calrow{gap:14px;padding:14px 4px}
+    .caldate{width:54px}.caldate b{font-size:24px}
+    .calmain a{font-size:17px}
+    .calmonth{font-size:26px}
+  }
+
+  /* 2026-12-29 首屏搜索上移:标题下方左列限宽,不压牧羊人;工具栏只留排序与筛选 */
+  .herosearch{position:relative;z-index:2;display:flex;align-items:center;gap:8px;max-width:620px;margin-top:30px;
+    padding:6px 6px 6px 22px;background:rgba(5,8,15,.82);border:1px solid rgba(46,230,214,.45);border-radius:999px;
+    box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 32px -12px rgba(46,230,214,.55);backdrop-filter:blur(10px);transition:border-color .2s,box-shadow .2s}
+  .herosearch:focus-within{border-color:var(--cyan);box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 3px rgba(46,230,214,.18),0 0 40px -10px rgba(46,230,214,.7)}
+  .herosearch .sicon{flex:none;display:grid;place-items:center;color:var(--cyan)}
+  .herosearch input[type=search]{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);
+    font-family:inherit;font-size:17px;padding:12px 4px;-webkit-appearance:none;appearance:none}
+  .herosearch input[type=search]::placeholder{color:#7d8798}
+  .herosearch input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;cursor:pointer;opacity:.6;
+    background:linear-gradient(45deg,transparent 44%,#aeb6c4 44%,#aeb6c4 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#aeb6c4 44%,#aeb6c4 56%,transparent 56%)}
+  .herosearch button{flex:none;border:0;cursor:pointer;background:var(--gold);color:#05080f;font-family:inherit;
+    font-weight:800;font-size:16px;padding:13px 30px;border-radius:999px;transition:filter .15s}
+  .herosearch button:hover{filter:brightness(1.08)}
+  .herosearch-hint{position:relative;z-index:2;margin-top:12px;font-size:13.5px;color:#8b95a7;letter-spacing:.04em}
+  .searchrow{align-items:center}
+  .searchrow .flabel{width:56px;font-size:14.5px;font-weight:700;letter-spacing:.3em;color:var(--gold);flex:none}
+  #toolbar{scroll-margin-top:8px}
+  @media(max-width:900px){.herosearch{max-width:600px}}
+  @media(max-width:560px){
+    .herosearch{max-width:calc(100% - 48px);margin-top:26px;padding-left:16px}
+    .herosearch input[type=search]{font-size:16px;padding:11px 2px}
+    .herosearch button{padding:12px 22px}
+    .herosearch-hint{max-width:calc(100% - 48px)}
+  }
 </style>
 </head>
 <body>
@@ -591,6 +668,7 @@
     <a id="navContest">比赛</a>
     <a id="navPolicy">政策资讯</a>
     <a id="navBoard">站内动态</a>
+    <a id="navCalendar" href="/calendar">截止日历</a>
     <a id="navSubmit">投稿</a>
   </nav>
 </header>
@@ -600,6 +678,7 @@
   <span class="uacts">
     <button class="ubtn" id="btnProfile" type="button" hidden>我的主页</button>
     <button class="ubtn" id="btnFavFilter" type="button" hidden>只看我的收藏</button>
+    <button class="ubtn" id="btnCalendar" type="button">截止日历</button>
     <button class="ubtn" id="btnSubmit" type="button">投稿线索 · 上线 +200 分</button>
     <button class="ubtn solid" id="btnAuth" type="button">登录 / 注册</button>
     <button class="ubtn" id="btnLogout" type="button" hidden>退出</button>
@@ -618,6 +697,12 @@
     <div class="dateline" id="dateline"><span>每日扫描官方源</span><span>坑写在前面</span><span>过期标失效</span></div>
     <h1><span class="l1">免费的 AI <em>额度</em>、</span><span class="l2"><span class="out">算力</span>和工具，</span><span class="l3">都在这</span></h1>
     <p class="lede">每条回官网核对条款。<b>额度多少、要不要绑卡、什么时候截止、坑在哪</b>，写在领取按钮前面。过期就标失效，不删。</p>
+    <form class="herosearch" id="heroSearch" role="search">
+      <span class="sicon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+      <input type="search" id="q" placeholder="搜索厂商、额度或工具，如 Token、GPU、免绑卡" aria-label="搜索条目" enterkeyhint="search" autocomplete="off">
+      <button type="submit">搜索</button>
+    </form>
+    <p class="herosearch-hint" id="heroSearchHint" aria-live="polite">输入即过滤全部羊毛 · 回车滚到列表</p>
     <p class="meta" id="metaLine">加载中…</p>
     <a class="herocta" id="heroCta" href="#toolbar">看现在可领的羊毛 ↓</a>
     <div class="stats" id="stats"></div>
@@ -643,6 +728,10 @@
   <div class="sechead"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
   <section class="notice" id="notice" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
+    <div class="noticeacts">
+      <a href="/deadlines.ics" download>下载截止日历 .ics</a>
+      <button id="noticeCal" type="button">看截止日历</button>
+    </div>
   </section>
   <div class="board" id="board" hidden>
     <div class="col" id="freshCol"><h3>最新核验</h3><ul id="freshList"></ul></div>
@@ -650,7 +739,7 @@
   </div>
   <div class="toolbar" id="toolbar">
     <div class="searchrow">
-      <input type="search" id="q" placeholder="搜索厂商、额度或工具，如 Token、GPU、免绑卡" aria-label="搜索条目" enterkeyhint="search" autocomplete="off">
+      <span class="flabel">排序</span>
       <select id="sort" aria-label="排序方式">
         <option value="default">默认排序</option>
         <option value="deadline">截止最近优先</option>
@@ -671,6 +760,11 @@
 <div id="detailView" hidden>
   <div class="viewhead"><button class="ubtn" id="btnBack" type="button">← 回列表</button></div>
   <div id="detailBox"></div>
+</div>
+
+<div id="calendarView" hidden>
+  <div class="viewhead"><h2>截止日历</h2><button class="ubtn" id="btnCalBack" type="button">← 回列表</button></div>
+  <div id="calendarBox"><p class="calempty">加载中…</p></div>
 </div>
 
 <div id="profileView" hidden>
@@ -694,6 +788,10 @@
   <h2>站长后台</h2>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:14px">访客统计</h3>
   <div id="statsBox"><p style="color:var(--muted)">加载中</p></div>
+  <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">截止巡检队列</h3>
+  <p class="dqnote">只提示，不自动翻状态。确认官方情况后点「编辑」手动改状态或截止日；领取型截止过了可能额度还能用，别直接标失效。</p>
+  <div class="actions"><button class="ubtn small" id="btnDeadlineQueue" type="button">刷新巡检队列</button></div>
+  <div id="deadlineQueueBox"><p style="color:var(--muted)">加载中</p></div>
   <h3 style="font-family:'Noto Serif SC',serif;margin-top:22px">公告管理</h3>
   <div id="annAdminList"></div>
   <div class="field"><label>公告标题</label><input id="annTitle" maxlength="60" placeholder="如 邀请好友注册，你得永久会员"></div>
@@ -801,7 +899,7 @@
 <footer>
   <div class="foot-mast">赛博牧羊人<span class="pixsheep"><i></i><i></i><i></i></span></div>
   <div class="flinks">赛博牧羊人 · 公众号同名<br>
-  额度会变，领取前以官方页面为准。<br><a href="#" id="footFix">发现失效或写错？点这里纠错</a><br>
+  额度会变，领取前以官方页面为准。<br><a href="/calendar" id="footCalendar">截止日历（可导出 .ics 提醒）</a> · <a href="#" id="footFix">发现失效或写错？点这里纠错</a><br>
   线索与合作：<a href="mailto:support@cyber-shepherd.com">support@cyber-shepherd.com</a><br>
   © 2026 赛博牧羊人 · cyber-shepherd.com</div>
 </footer>
@@ -876,11 +974,12 @@
     h+='<button class="ubtn'+(claims.has(e.slug)?' claimed':'')+'" data-claim="'+esc(e.slug)+'" type="button">'+((isEarn(e)||isContest(e))?(claims.has(e.slug)?'参与过了 ✓':'我参与了'):(claims.has(e.slug)?'领过了 ✓':'我领了'))+'</button>';
     h+='<span class="claimcount" data-claimcount="'+esc(e.slug)+'"'+((e.claimCount||0)>0?'':' hidden')+'>'+(e.claimCount||0)+' 人领过</span>';
     if(!detail)h+='<a class="ubtn" style="text-decoration:none" href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">详情与评论</a>';
+    if(detail)h+='<button class="ubtn sharebtn" data-share="'+esc(e.slug)+'" type="button">分享这条</button>';
     if(st!=='expired')h+=myReports.has(e.slug)
       ?'<span class="claimcount" data-reportstate="'+esc(e.slug)+'">已举报失效，站长核实中</span>'
       :'<button class="linkbtn" data-report="'+esc(e.slug)+'" type="button">举报失效</button>';
     h+='</div>';
-    if(detail)h+='<p class="favnote">收藏后，截止前会在首页「快过期」区提醒你。</p><div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
+    if(detail)h+='<p class="favnote">收藏后，截止前会在首页「快过期」区提醒你；也能在<a href="/calendar" data-gocalendar="1">截止日历</a>导出 .ics，导入手机日历提前提醒。</p><div class="comments"><h3>评论</h3><div class="clist" id="clist">加载中…</div>'+
       '<div class="cform"><textarea id="cbody" rows="2" maxlength="500" placeholder="写评论"></textarea>'+
       '<button class="ubtn solid" id="csend" type="button">发表</button></div><p class="err" id="cerr"></p></div>';
     return h+'</article>';
@@ -895,11 +994,29 @@
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){toast(text)});
       else toast(text);
     })});
+    root.querySelectorAll('[data-gocalendar]').forEach(function(a){a.addEventListener('click',function(ev){
+      ev.preventDefault();openCalendar();
+    })});
+    root.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener('click',function(){
+      var slug=b.dataset.share;
+      var e=entries.filter(function(x){return x.slug===slug})[0];
+      var title=e?e.title:document.title.replace(/ · 赛博牧羊人$/,'');
+      var url=location.origin+'/deal/'+slug;
+      var when=e&&e.deadline?('（'+fmtDate(e.deadline)+(e.deadlineType==='claim'?'截止领取':'截止')+'）'):'';
+      var text=title+when+' · 赛博牧羊人核过官方条款，坑写在前面';
+      function copyFallback(){copyText(text+' '+url,'分享文案已复制，粘贴发给朋友就行')}
+      if(navigator.share){
+        navigator.share({title:title+' · 赛博牧羊人',text:text,url:url}).catch(function(err){
+          if(err&&err.name==='AbortError')return; // 用户自己取消分享，不再塞剪贴板
+          copyFallback();
+        });
+      }else copyFallback();
+    })});
     root.querySelectorAll('[data-fav]').forEach(function(b){b.addEventListener('click',function(){
       if(!user){openAuth();return}
       api('/api/favorites',{method:'POST',body:JSON.stringify({entry:b.dataset.fav})}).then(function(r){
         if(r.favorited)favs.add(b.dataset.fav);else favs.delete(b.dataset.fav);
-        toast(r.favorited?'已收藏':'已取消收藏');renderList();if(!$('detailView').hidden)renderDetail(currentSlug,false);
+        toast(r.favorited?'已收藏':'已取消收藏');renderList();if(!$('detailView').hidden)renderDetail(currentSlug,false);if(currentView==='calendar')renderCalendar();
       }).catch(function(e){toast(e.message)});
     })});
     root.querySelectorAll('[data-claim]').forEach(function(b){b.addEventListener('click',function(){
@@ -1003,6 +1120,8 @@
     bindEntryActions($('list'));
     $('empty').style.display=shown.length?'none':'block';
     $('count').textContent='显示 '+shown.length+' / '+entries.length+' 条';
+    var heroHint=$('heroSearchHint');
+    if(heroHint)heroHint.textContent=$('q').value.trim()?('找到 '+shown.length+' 条 · 回车滚到列表看结果'):'输入即过滤全部羊毛 · 回车滚到列表';
     var anyFilter=$('q').value.trim()||sel.status.size||sel.type.size||sel.gate.size||sel.usage.size||favOnly;
     $('clear').hidden=!anyFilter;
     var wool=entries.filter(function(e){return !isEarn(e)&&!isContest(e)&&!isPolicy(e)});var n=function(f){return wool.filter(f).length};
@@ -1057,6 +1176,14 @@
   }
   $('emptyClear').addEventListener('click',function(){$('clear').click()});
   $('q').addEventListener('input',renderList);
+  var mqNarrow=window.matchMedia('(max-width:560px)');
+  var setSearchPlaceholder=function(){$('q').placeholder=mqNarrow.matches?'搜索额度或工具':'搜索厂商、额度或工具，如 Token、GPU、免绑卡'};
+  setSearchPlaceholder();
+  if(mqNarrow.addEventListener)mqNarrow.addEventListener('change',setSearchPlaceholder);
+  $('heroSearch').addEventListener('submit',function(ev){
+    ev.preventDefault();renderList();$('q').blur();
+    $('toolbar').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  });
   $('sort').addEventListener('change',renderList);
   $('clear').addEventListener('click',function(){
     $('q').value='';sel={status:new Set(),type:new Set(),gate:new Set(),usage:new Set()};
@@ -1087,8 +1214,68 @@
     $('homeView').hidden=v!=='home';
     $('detailView').hidden=v!=='detail';
     $('profileView').hidden=v!=='profile';
+    $('calendarView').hidden=v!=='calendar';
     applyChrome();
   }
+  // ---- 截止日历（E1）：按月列即将截止；.ics 导出全站公开、收藏须登录，提醒在截止前 3 天/1 天 09:00 ----
+  var calFavOnly=false;
+  function openCalendar(){
+    history.pushState({},'','/calendar');
+    document.title='截止日历 · 赛博牧羊人';
+    renderCalendar();
+    window.scrollTo(0,0);
+  }
+  function renderCalendar(){
+    showView('calendar');
+    var upcoming=entries.filter(function(e){
+      var d=daysLeft(e);return d!==null&&d>=0&&e.status!=='expired';
+    }).sort(function(a,b){return a.deadline<b.deadline?-1:a.deadline>b.deadline?1:a.sort-b.sort});
+    var favUpcoming=upcoming.filter(function(e){return favs.has(e.slug)});
+    var shown=calFavOnly?favUpcoming:upcoming;
+    var h='<div class="calpanel"><p>把截止日导入手机或电脑日历，<b>截止前 3 天和 1 天上午 9 点</b>各提醒一次，不用天天刷站。'+
+      '日历里只有标题、摘要和本站详情链接，领取入口仍登录后看；具体截止时刻以官方页面为准。</p>'+
+      '<div class="calacts"><a class="ubtn solid" href="/deadlines.ics" download>下载全站即将截止 .ics（'+upcoming.length+' 条）</a>';
+    if(user)h+='<a class="ubtn" href="/deadlines.ics?scope=favorites" download>下载我的收藏 .ics（'+favUpcoming.length+' 条有截止）</a>';
+    else h+='<button class="ubtn" id="calLogin" type="button">登录后导出我的收藏 .ics</button>';
+    h+='</div></div>';
+    h+='<div class="caltoggle" role="group" aria-label="日历范围">'+
+      '<button type="button" id="calAll" class="'+(calFavOnly?'':'on')+'">全部即将截止</button>'+
+      '<button type="button" id="calFav" class="'+(calFavOnly?'on':'')+'">只看我的收藏</button></div>';
+    if(!shown.length){
+      h+='<p class="calempty">'+(calFavOnly
+        ?(user?'你收藏的条目里没有即将截止的。去列表收藏带截止日的羊毛，这里就会出现。':'先登录，再看你收藏的截止日。')
+        :'暂时没有即将截止的条目。')+'</p>';
+    }else{
+      var month='';
+      shown.forEach(function(e){
+        var m=e.deadline.slice(0,7);
+        if(m!==month){month=m;var p=m.split('-');h+='<h3 class="calmonth">'+p[0]+' 年 '+(+p[1])+' 月</h3>'}
+        var d=daysLeft(e),dt=new Date(e.deadline+'T00:00:00');
+        var wk='日一二三四五六'.charAt(dt.getDay());
+        h+='<div class="calrow'+(d<=2?' urgent':'')+'"><div class="caldate"><b>'+(+e.deadline.slice(8,10))+'</b><span>周'+wk+'</span></div>'+
+          '<div class="calmain"><a href="/deal/'+esc(e.slug)+'" data-deal="'+esc(e.slug)+'">'+esc(e.title)+'</a>'+
+          '<div class="calmeta"><span class="status st-'+statusOf(e)+'">'+statusLabel(e)+'</span>'+countdownHtml(e)+
+          (e.deadlineType==='claim'?'<span class="calfav">领取截止</span>':'')+
+          (favs.has(e.slug)?'<span class="calfav">已收藏</span>':'')+
+          '</div></div></div>';
+      });
+    }
+    $('calendarBox').innerHTML=h;
+    bindEntryActions($('calendarBox'));
+    $('calAll').addEventListener('click',function(){calFavOnly=false;renderCalendar()});
+    $('calFav').addEventListener('click',function(){
+      if(!user){openAuth();$('authSub').textContent='登录后看你收藏条目的截止日，还能导出收藏 .ics。';return}
+      calFavOnly=true;renderCalendar();
+    });
+    var cl=$('calLogin');if(cl)cl.addEventListener('click',function(){
+      openAuth();$('authSub').textContent='登录后就能导出你收藏条目的截止日历。';
+    });
+  }
+  $('btnCalBack').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home')});
+  $('btnCalendar').addEventListener('click',openCalendar);
+  $('navCalendar').addEventListener('click',function(ev){ev.preventDefault();openCalendar()});
+  $('footCalendar').addEventListener('click',function(ev){ev.preventDefault();openCalendar()});
+  $('noticeCal').addEventListener('click',openCalendar);
   function applyChrome(){
     $('submitBox').hidden=!(user&&currentView==='home');
     $('adminBox').hidden=!(user&&user.admin&&currentView==='home');
@@ -1110,7 +1297,8 @@
   addEventListener('popstate',function(){route()});
   function route(){
     var m=location.pathname.match(/^\/deal\/([a-z0-9-]+)$/);
-    if(m&&entries.length)renderDetail(m[1],false);
+    if(location.pathname==='/calendar'){document.title='截止日历 · 赛博牧羊人';renderCalendar()}
+    else if(m&&entries.length)renderDetail(m[1],false);
     else if(location.hash.indexOf('#e')===0){showView('home')} // 老锚点兼容：回列表
     else showView('home');
   }
@@ -1256,7 +1444,7 @@
       $('who').textContent='已登录：'+user.nickname+(user.standing?' Lv'+user.standing.level+' '+user.standing.name+' · '+user.standing.points+' 分':'')+(user.member?'（永久会员）':'')+(user.admin?'（管理员）':'')+((user.verified||!verifyEnforced)?'':'（邮箱未验证）');
       $('btnAuth').hidden=true;$('btnLogout').hidden=false;$('btnFavFilter').hidden=false;$('btnProfile').hidden=false;
       refreshSubCaptcha();loadMine();
-      if(user.admin){loadStats();loadPending();loadAdminEntries();loadReports();loadImports();loadAnnAdmin()}
+      if(user.admin){loadStats();loadDeadlineQueue();loadPending();loadAdminEntries();loadReports();loadImports();loadAnnAdmin()}
       $('verifyBar').hidden=!!user.verified||!verifyEnforced;
     }else{
       $('who').textContent=!apiOk?'用户功能暂不可用':'';
@@ -1265,6 +1453,7 @@
     }
     applyChrome();
     renderList();loadBoard();loadNotice();
+    if(currentView==='calendar')renderCalendar();
   }
   function loadMe(){
     return api('/api/me').then(function(r){user=r.user;verifyEnforced=r.verifyEnforced!==false;turnstileSiteKey=r.turnstileSiteKey||null;favs=new Set(r.favorites||[]);claims=new Set(r.claims||[]);myReports=new Set(r.reports||[]);renderAuth()})
@@ -1311,6 +1500,9 @@
         return'<li><span>'+esc(x.label||x.reason)+' <span class="dim">'+fmtDate(new Date(x.created).toISOString().slice(0,10))+'</span></span><span class="'+(x.delta>0?'plus':'minus')+'">'+(x.delta>0?'+':'')+x.delta+'</span></li>'}).join('')+'</ul></div></div>'
         :'<p style="color:var(--muted)">暂无积分。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的收藏</h3>';
+      var favCalN=r.favorites.filter(function(e){var d=daysLeft(e);return d!==null&&d>=0&&e.status!=='expired'}).length;
+      h+='<div class="calacts" style="margin:4px 0 12px"><a class="ubtn" href="/deadlines.ics?scope=favorites" download>导出收藏截止日历 .ics（'+favCalN+' 条有截止）</a>'+
+        '<button class="ubtn" data-gocalendar="1" type="button">看截止日历</button></div>';
       h+=r.favorites.length?r.favorites.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">暂无收藏。</p>';
       h+='<h3 style="font-family:\'Noto Serif SC\',serif;margin-top:20px">我的领取打卡</h3>';
       h+=(r.claims&&r.claims.length)?r.claims.map(function(e){return entryHtml(e,false)}).join(''):'<p style="color:var(--muted)">暂无打卡。</p>';
@@ -1364,6 +1556,40 @@
   });
 
   // ---- 后台 ----
+  function loadDeadlineQueue(){
+    api('/api/admin/deadline-queue').then(function(r){
+      var q=r.queue||{overdue:[],soon:[],overdueTotal:0,soonTotal:0};
+      function row(e){
+        var when=e.days<0?'已过 '+(-e.days)+' 天':e.days===0?'今天截止':'还剩 '+e.days+' 天';
+        return '<div class="pendingitem"><b>'+esc(e.title)+'</b> '+
+          '<span style="color:var(--muted);font-size:12px">/'+esc(e.slug)+' · '+(STATUS_LABEL[e.status]||esc(e.status))+
+          (e.published?' · 已上线':' · 未上线')+(e.deadlineType==='claim'?' · 领取型截止':'')+
+          (e.verified?' · 核验 '+esc(e.verified):'')+'</span><br>'+
+          '<span class="dqdays'+(e.days<0?' over':'')+'">截止 '+esc(e.deadline)+' · '+when+'</span>'+
+          (e.days<0&&e.deadlineType==='claim'?'<span style="color:var(--muted);font-size:13px">（领取已截止，额度可能仍可用，确认后再改）</span>':'')+
+          '<div class="actions"><button class="ubtn small solid" data-dqedit="'+esc(e.slug)+'" type="button">编辑这条</button>'+
+          (e.published?'<a class="ubtn small" style="text-decoration:none" href="/deal/'+esc(e.slug)+'" target="_blank" rel="noopener">前台查看</a>':'')+
+          '</div></div>';
+      }
+      function group(title,items,total,empty,hot){
+        return '<div class="dqhead"><h4>'+title+'</h4><span class="dqcount'+(total?(hot?' hot':''):' zero')+'">'+total+' 条</span></div>'+
+          (items.length?items.map(row).join(''):'<p style="color:var(--muted)">'+empty+'</p>')+
+          (total>items.length?'<p class="dqnote">只列前 '+items.length+' 条，共 '+total+' 条。</p>':'');
+      }
+      $('deadlineQueueBox').innerHTML=
+        group('过截止仍未处理（可领/避坑）',q.overdue,q.overdueTotal,'没有过截止还挂着可领/避坑的条目。',true)+
+        group('7 天内截止',q.soon,q.soonTotal,'7 天内没有要截止的条目。',false);
+      $('deadlineQueueBox').querySelectorAll('[data-dqedit]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var slug=b.dataset.dqedit;
+          var open=function(){openEditor(slug)};
+          if(adminEntries.some(function(x){return x.slug===slug}))open();
+          else api('/api/admin/entries').then(function(rr){adminEntries=rr.entries;open()}).catch(function(e){toast(e.message)});
+        });
+      });
+    }).catch(function(){$('deadlineQueueBox').innerHTML='<p style="color:var(--muted)">巡检队列加载不了，点刷新再试。</p>'});
+  }
+  $('btnDeadlineQueue').addEventListener('click',loadDeadlineQueue);
   function loadStats(){
     api('/api/admin/stats').then(function(r){
       var st=r.stats;
@@ -1429,7 +1655,7 @@
         var p=b.dataset.resolve.split(':');
         if(p[0]==='confirm'&&!confirm('确认这条已失效？条目会标「已失效」沉底，举报人会看到已确认。'))return;
         api('/api/admin/reports/resolve',{method:'POST',body:JSON.stringify({entry:p[1],decision:p[0]})})
-          .then(function(){toast(p[0]==='confirm'?'已标失效':'已驳回举报');loadReports();loadAdminEntries();loadEntries()})
+          .then(function(){toast(p[0]==='confirm'?'已标失效':'已驳回举报');loadReports();loadAdminEntries();loadEntries();loadDeadlineQueue()})
           .catch(function(e){toast(e.message)});
       })});
     }).catch(function(){});
@@ -1507,14 +1733,14 @@
         var e=adminEntries.filter(function(x){return x.slug===b.dataset.togglepub})[0];
         if(e.published&&!confirm('下线「'+e.title+'」？读者就看不到了，收藏评论保留。'))return;
         api('/api/admin/entries/'+e.slug,{method:'PUT',body:JSON.stringify({published:!e.published})})
-          .then(function(){toast(e.published?'已下线':'已上线');loadAdminEntries();loadEntries()}).catch(function(err){toast(err.message)});
+          .then(function(){toast(e.published?'已下线':'已上线');loadAdminEntries();loadEntries();loadDeadlineQueue()}).catch(function(err){toast(err.message)});
       })});
       $('entryAdminList').querySelectorAll('[data-delentry]').forEach(function(b){b.addEventListener('click',function(){
         var e=adminEntries.filter(function(x){return x.slug===b.dataset.delentry})[0];
         if(!confirm('删除条目「'+e.title+'」？这一步不可恢复。'))return;
         if(!confirm('再确认一次：真的删？一般下线就够了。'))return;
         api('/api/admin/entries/'+e.slug,{method:'DELETE',body:JSON.stringify({confirm:true})})
-          .then(function(){toast('已删除');loadAdminEntries();loadEntries()}).catch(function(err){toast(err.message)});
+          .then(function(){toast('已删除');loadAdminEntries();loadEntries();loadDeadlineQueue()}).catch(function(err){toast(err.message)});
       })});
     }).catch(function(){});
   }
@@ -1563,7 +1789,7 @@
     var req=editingSlug
       ?api('/api/admin/entries/'+editingSlug,{method:'PUT',body:JSON.stringify(body)})
       :api('/api/admin/entries',{method:'POST',body:JSON.stringify(Object.assign({slug:$('edSlug').value.trim()},body))});
-    req.then(function(){toast('条目已保存');$('entryEditor').hidden=true;loadAdminEntries();loadEntries();loadImports()})
+    req.then(function(){toast('条目已保存');$('entryEditor').hidden=true;loadAdminEntries();loadEntries();loadImports();loadDeadlineQueue()})
       .catch(function(e){$('edErr').textContent=e.message});
   });
 
