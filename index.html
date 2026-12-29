@@ -400,6 +400,23 @@
     nav.filters button{flex:none}
     article{scroll-margin-top:16px}
   }
+  .pathgrid,.reggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 8px}
+  .pathcard,.regcard{border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(255,255,255,.03);cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .pathcard:hover{border-color:var(--cyan)} .pathcard b,.regcard b{display:block;font-size:19px;color:var(--bright);margin-bottom:6px}
+  .pathcard span,.regcard span{color:var(--muted);font-size:14.5px;line-height:1.6}
+  .regband{border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:22px;margin:26px 0;background:linear-gradient(120deg,rgba(0,229,255,.08),rgba(212,175,55,.06))}
+  .regband h2{margin:0 0 6px;color:var(--bright)} .regband p{color:var(--muted);margin:0}
+  .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  .toolcard{border:1px solid var(--line);border-radius:14px;padding:20px;background:rgba(255,255,255,.03)}
+  .toolcard h3{margin:0 0 8px;color:var(--bright)} .toolcard p{color:var(--muted);line-height:1.7}
+  .toolcard label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+  .toolcard input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--bright)}
+  .calcres{font-size:17px;color:var(--bright);line-height:1.8;margin-top:12px}
+  .pickreason{color:var(--gold,#d4af37);font-size:14px;margin-top:8px}
+  .loadmore{display:block;margin:22px auto;padding:12px 34px}
+  .wallrow{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+  @media(max-width:760px){.pathgrid,.reggrid,.toolgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.pathgrid,.reggrid,.toolgrid{grid-template-columns:1fr}}
   @media print{.toolbar,#top,#toast,.copy,.userbar,.board,.notice,nav.mainnav{display:none!important}}
 
   /* ==== v3 夜巡号外：编辑式头版（prototype-v3 落站） ==== */
@@ -708,8 +725,25 @@
     <div class="stats" id="stats"></div>
     <div class="ticker" aria-label="近期截止"><div class="ticker-track" id="tickTrack"></div></div>
   </section>
-  <div class="sechead"><h2>本周精选</h2><div class="rule"></div><p>按在册顺序和截止紧迫度排。点卡片看详情，领取链接登录后看。</p></div>
+  <div class="sechead"><h2>本周精选</h2><div class="rule"></div><p>站长手选，每条写了为什么选它。点卡片看详情，领取链接登录后看。</p></div>
   <div class="bento" id="picks"></div>
+  <div class="sechead"><h2>第一次来？按身份找</h2><div class="rule"></div><p>不用从头翻 100 多条，点你的身份直接筛好。</p></div>
+  <div class="pathgrid" id="pathGrid">
+    <button class="pathcard" type="button" data-path="student"><b>学生</b><span>预算有限，先看免绑卡的 AI 助手和编程工具。</span></button>
+    <button class="pathcard" type="button" data-path="dev"><b>独立开发者</b><span>先看有 API Key 的 Token 额度和免费部署。</span></button>
+    <button class="pathcard" type="button" data-path="video"><b>做视频</b><span>先看 AI 助手和生图生视频的免费积分。</span></button>
+    <button class="pathcard" type="button" data-path="model"><b>跑模型</b><span>先看 GPU 算力和模型训练的免费时长。</span></button>
+  </div>
+  <section class="regband" id="regBand" aria-label="注册能得到什么">
+    <h2>注册后能得到什么</h2><p>列表随便逛不用注册。注册后领取链接、截止提醒、投稿积分和邀请会员集中看，少漏免费资源。</p>
+    <div class="reggrid">
+      <div class="regcard"><b>看领取链接</b><span>完整额度、坑和官方领取入口登录后看。</span></div>
+      <div class="regcard"><b>收藏截止提醒</b><span>收藏带截止日的羊毛，导出日历提前提醒。</span></div>
+      <div class="regcard"><b>投稿 +200 分</b><span>发现新羊毛贴官方链接，核验上线加分。</span></div>
+      <div class="regcard"><b>邀请永久会员</b><span>邀请好友注册验证，你得永久会员徽章。</span></div>
+    </div>
+    <button class="ubtn solid" id="regBandBtn" type="button">免费注册</button>
+  </section>
   <section class="earnband" id="earnBand" aria-label="放羊赚钱">
     <div class="earnkick">第二条线 · 赚钱</div>
     <div class="sechead" id="earnSec"><h2>放羊赚钱</h2><div class="rule"></div><p>羊毛是省钱，这里是赚钱：接单平台、悬赏任务、API 变现。抽成、提现和竞争强度写在前面，不承诺稳赚。</p></div>
@@ -725,6 +759,20 @@
     <div class="sechead" id="policySec"><h2>政策资讯</h2><div class="rule"></div><p>法规、政策和平台规则变化：影响谁、时间表写在前面。只收官方源，草案和现行规则分清。</p></div>
     <div class="bento" id="policyPicks"></div>
   </section>
+  <div class="sechead"><h2>小工具</h2><div class="rule"></div><p>额度够用多久先算一算；开发者可以引用本站公开数据。</p></div>
+  <div class="toolgrid">
+    <section class="toolcard" aria-label="额度计算器"><h3>额度计算器</h3>
+      <p>手里有一份 Token 额度，粗算能用几天。只是估算，各模型计费不同，以官方为准。</p>
+      <label for="calcTotal">额度总数（万 Token）</label><input id="calcTotal" type="number" min="0" value="100">
+      <label for="calcDaily">每天用量（万 Token）</label><input id="calcDaily" type="number" min="0" value="5">
+      <div class="calcres" id="calcRes"></div>
+    </section>
+    <section class="toolcard" aria-label="公开数据接口"><h3>公开只读 API</h3>
+      <p><code>GET /api/entries</code> 返回全部条目（标题、状态、截止、标签）。未登录不下发领取链接。每 IP 每小时 300 次，超限返回 429。引用请署名「赛博牧羊人」并链回详情页。</p>
+      <p><a href="/api-docs" id="apiDocsLink">看 API 文档 →</a></p>
+      <h3 style="margin-top:18px">最近投稿上线</h3><div id="subWall"><p>加载中…</p></div>
+    </section>
+  </div>
   <div class="sechead"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
   <section class="notice" id="notice" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
@@ -754,6 +802,7 @@
     <p class="resultline"><span id="count"></span><button id="compactToggle" type="button">紧凑模式</button><button id="clear" type="button" hidden>清除筛选</button></p>
   </div>
   <main id="list"><p class="empty" style="display:block">加载中…</p></main>
+  <button class="ubtn loadmore" id="loadMore" type="button" hidden>加载更多</button>
   <div class="empty" id="empty"><p>没有符合的条目。换个关键词，或清掉筛选看全部。</p><button class="ubtn" id="emptyClear" type="button" style="margin-top:16px">清除筛选，看全部</button></div>
 </div>
 
@@ -765,6 +814,17 @@
 <div id="calendarView" hidden>
   <div class="viewhead"><h2>截止日历</h2><button class="ubtn" id="btnCalBack" type="button">← 回列表</button></div>
   <div id="calendarBox"><p class="calempty">加载中…</p></div>
+</div>
+
+<div id="apiView" hidden>
+  <div class="viewhead"><h2>公开只读 API 文档</h2><button class="ubtn" id="btnApiBack" type="button">← 回列表</button></div>
+  <div class="toolcard" style="margin-top:18px">
+    <p><code>GET https://cyber-shepherd.com/api/entries</code> 返回 JSON：<code>{entries:[…]}</code>，每条含 slug、title、deck、status（open/pitfall/expired）、deadline、types、gates、usage、verified。</p>
+    <p>未登录调用不下发领取链接（url 为空），完整额度与坑登录后在详情页看。只读，不支持新增、修改、删除。</p>
+    <p>限频：每 IP 每小时 300 次，超限返回 429「请求太频繁，稍后再试」，请缓存结果、别高频刷。</p>
+    <p>引用规则：可以引用，须署名「赛博牧羊人」并链回对应详情页 <code>/deal/&lt;slug&gt;</code>。数据每日核验更新，不保证长期不变，过期条目标 expired 不删除。</p>
+    <p>另有截止日历 <code>GET /deadlines.ics</code> 可直接订阅。</p>
+  </div>
 </div>
 
 <div id="profileView" hidden>
@@ -1106,6 +1166,7 @@
     }
     return true;
   }
+  var listLimit=30;
   function renderList(){
     var mode=$('sort').value;
     var shown=entries.filter(match).sort(function(a,b){
@@ -1116,10 +1177,12 @@
       if(mode==='claims')return (b.claimCount||0)-(a.claimCount||0)||a.sort-b.sort;
       return a.sort-b.sort;
     });
-    $('list').innerHTML=shown.map(function(e){return entryHtml(e,false)}).join('');
+    $('list').innerHTML=shown.slice(0,listLimit).map(function(e){return entryHtml(e,false)}).join('');
+    $('loadMore').hidden=shown.length<=listLimit;
+    $('loadMore').textContent='加载更多（还剩 '+(shown.length-listLimit)+' 条）';
     bindEntryActions($('list'));
     $('empty').style.display=shown.length?'none':'block';
-    $('count').textContent='显示 '+shown.length+' / '+entries.length+' 条';
+    $('count').textContent='显示 '+Math.min(listLimit,shown.length)+' / '+shown.length+' 条（共 '+entries.length+'）';
     var heroHint=$('heroSearchHint');
     if(heroHint)heroHint.textContent=$('q').value.trim()?('找到 '+shown.length+' 条 · 回车滚到列表看结果'):'输入即过滤全部羊毛 · 回车滚到列表';
     var anyFilter=$('q').value.trim()||sel.status.size||sel.type.size||sel.gate.size||sel.usage.size||favOnly;
@@ -1141,11 +1204,13 @@
     var ticks=soon.map(function(e){return [daysLeft(e)+' 天',e.title.split('：')[0]+' 截止',daysLeft(e)<=2?'warn':'']});
     ticks.push([n(function(e){return statusOf(e)==='open'})+' 条','现在可领','']);
     $('tickTrack').innerHTML=ticks.concat(ticks).map(function(t){return '<span class="tick"><b class="'+t[2]+'">'+esc(t[0])+'</b>'+esc(t[1])+'</span>'}).join('');
-    var picks=wool.filter(function(e){return statusOf(e)==='open'}).slice(0,6);
+    var CURATED={'qiniu-conatus':'跨年前抓紧：每天 1 亿，12-31 就结束','modelscope-amd':'192GB 显存免费 100 小时，报名 12-31 关','bailian':'每个模型 100 万，够正经做个小项目','sensenova-token-plan':'双池每周各 120 万分，刚实测能调','kaggle':'每周 30 小时双卡 GPU，学模型够用','railway':'每月 5 美元跑小网站，本站同款路线'};
+    var picks=Object.keys(CURATED).map(function(slug){return wool.filter(function(e){return e.slug===slug&&statusOf(e)==='open'})[0]}).filter(Boolean);
+    if(picks.length<6)picks=picks.concat(wool.filter(function(e){return statusOf(e)==='open'&&picks.indexOf(e)<0}).slice(0,6-picks.length));
     $('picks').innerHTML=picks.map(function(e,i){
       var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:e.deck;
       if(q.length>26)q=q.slice(0,26)+'…';
-      return '<article class="cell c'+i+(q.length>12?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+      return '<article class="cell c'+i+(q.length>12?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p>'+(CURATED[e.slug]?'<div class="pickreason">站长选它：'+esc(CURATED[e.slug])+'</div>':'')+'</article>';
     }).join('');
     document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
     var earn=entries.filter(isEarn);
@@ -1175,7 +1240,8 @@
     $('policyPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
   }
   $('emptyClear').addEventListener('click',function(){$('clear').click()});
-  $('q').addEventListener('input',renderList);
+  $('q').addEventListener('input',function(){listLimit=30;renderList()});
+  $('loadMore').addEventListener('click',function(){listLimit+=30;renderList()});
   var mqNarrow=window.matchMedia('(max-width:560px)');
   var setSearchPlaceholder=function(){$('q').placeholder=mqNarrow.matches?'搜索额度或工具':'搜索厂商、额度或工具，如 Token、GPU、免绑卡'};
   setSearchPlaceholder();
@@ -1206,6 +1272,35 @@
     toast('在投稿线索里写清哪条失效或写错，或在条目下点举报失效');
   });
 
+  // ---- 新手路径 / 注册价值 / 计算器 / 投稿墙 ----
+  var PATHS={student:{q:'',type:['AI助手','编程工具'],gate:['免绑卡'],usage:[]},
+    dev:{q:'',type:['Token额度','部署'],gate:[],usage:['有API Key']},
+    video:{q:'视频',type:['AI助手'],gate:[],usage:[]},
+    model:{q:'',type:['GPU算力','模型训练'],gate:[],usage:[]}};
+  document.querySelectorAll('[data-path]').forEach(function(b){b.addEventListener('click',function(){
+    var p=PATHS[b.dataset.path];$('q').value=p.q;
+    sel={status:new Set(['open']),type:new Set(p.type),gate:new Set(p.gate),usage:new Set(p.usage)};
+    listLimit=30;buildFilters();renderList();
+    $('toolbar').scrollIntoView({behavior:'smooth',block:'start'});
+  })});
+  $('regBandBtn').addEventListener('click',function(){if(user){toast('你已经登录了');return}openAuth();setMode('register')});
+  function calcQuota(){
+    var total=parseFloat($('calcTotal').value)||0,daily=parseFloat($('calcDaily').value)||0;
+    var chars=Math.round(total*10000*0.6),rounds=Math.round(total*10000/2000);
+    $('calcRes').innerHTML=total>0?('约 <b>'+chars.toLocaleString()+'</b> 汉字 · 约 <b>'+rounds.toLocaleString()+'</b> 轮对话'+(daily>0?('<br>按每天 '+daily+' 万算，能用约 <b>'+Math.floor(total/daily)+'</b> 天'):'<br>填每天用量算能用几天')):'填额度总数开始算。';
+  }
+  $('calcTotal').addEventListener('input',calcQuota);$('calcDaily').addEventListener('input',calcQuota);calcQuota();
+  $('apiDocsLink').addEventListener('click',function(ev){ev.preventDefault();history.pushState({},'','/api-docs');document.title='公开 API 文档 · 赛博牧羊人';showView('api');window.scrollTo(0,0)});
+  $('btnApiBack').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home')});
+  function loadSubWall(){
+    api('/api/submissions/recent').then(function(r){
+      $('subWall').innerHTML=r.items.length?r.items.map(function(x){
+        return '<div class="wallrow"><span>'+esc(x.title)+'</span><span>'+esc(x.nickname||'热心用户')+' · '+fmtDate(new Date(x.created).toISOString().slice(0,10))+'</span></div>';
+      }).join(''):'<p>还没有投稿上线，第一个上墙的就是你。投稿上线 +200 分。</p>';
+    }).catch(function(){$('subWall').innerHTML='<p>投稿墙暂时加载不出来。</p>'});
+  }
+  loadSubWall();
+
   // ---- 视图 ----
   var currentSlug=null;
   var currentView='home';
@@ -1215,6 +1310,7 @@
     $('detailView').hidden=v!=='detail';
     $('profileView').hidden=v!=='profile';
     $('calendarView').hidden=v!=='calendar';
+    $('apiView').hidden=v!=='api';
     applyChrome();
   }
   // ---- 截止日历（E1）：按月列即将截止；.ics 导出全站公开、收藏须登录，提醒在截止前 3 天/1 天 09:00 ----
@@ -1297,7 +1393,8 @@
   addEventListener('popstate',function(){route()});
   function route(){
     var m=location.pathname.match(/^\/deal\/([a-z0-9-]+)$/);
-    if(location.pathname==='/calendar'){document.title='截止日历 · 赛博牧羊人';renderCalendar()}
+    if(location.pathname==='/api-docs'){document.title='公开 API 文档 · 赛博牧羊人';showView('api')}
+    else if(location.pathname==='/calendar'){document.title='截止日历 · 赛博牧羊人';renderCalendar()}
     else if(m&&entries.length)renderDetail(m[1],false);
     else if(location.hash.indexOf('#e')===0){showView('home')} // 老锚点兼容：回列表
     else showView('home');

@@ -1108,6 +1108,7 @@ const server = http.createServer(async (req, res) => {
       if (entry && req.method === 'GET') recordView(req, ip, '/deal/' + entry.slug);
       return sendRaw(req, res, entry ? 200 : 404, renderIndex(entry), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     }
+    if (p === '/api-docs') { if (req.method === 'GET') recordView(req, ip, '/api-docs'); const html = renderIndex(null).replace('<div id="homeView">', '<div id="homeView" hidden>').replace('<div id="apiView" hidden>', '<div id="apiView">'); return sendRaw(req, res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); }
     if (p === '/calendar') { // 截止日历视图（前端渲染，条目走 /api/entries 软墙口径）
       if (req.method === 'GET') recordView(req, ip, '/calendar');
       const html = renderIndex(null)
@@ -1257,6 +1258,11 @@ const server = http.createServer(async (req, res) => {
       const rows = db.prepare('SELECT * FROM entries WHERE published=1 ORDER BY sort, created').all();
       const authed = !!sessionUser(req);
       return send(req, res, 200, { entries: rows.map(r => entryPublic(entryOut(r), authed)) });
+    }
+    if (p === '/api/submissions/recent' && req.method === 'GET') {
+      if (!rateLimit('read:/api/submissions/recent:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
+      const items = db.prepare(`SELECT s.title, s.created, u.nickname FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='approved' ORDER BY s.created DESC LIMIT 8`).all();
+      return send(req, res, 200, { items });
     }
     if (p === '/api/leaderboard' && req.method === 'GET') {
       if (!rateLimit('read:/api/leaderboard:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
