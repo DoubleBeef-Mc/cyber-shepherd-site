@@ -869,6 +869,7 @@ function ogBlock(title, desc, urlPath) {
   const url = SITE_ORIGIN + urlPath;
   return [
     '<meta property="og:type" content="website">',
+    '<meta property="og:locale" content="zh_CN">',
     '<meta property="og:site_name" content="赛博牧羊人">',
     '<meta property="og:title" content="' + escXml(title) + '">',
     '<meta property="og:description" content="' + escXml(desc) + '">',
