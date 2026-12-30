@@ -592,6 +592,24 @@
   .policycell p{font-size:15px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   @media(max-width:900px){.policyband{margin:80px -22px 0;padding:52px 22px 56px}.policycell{grid-column:span 12}}
 
+  /* 2026-12-30 创业扶持独立板块:翡翠绿带 */
+  .startupband{margin:110px -48px 0;padding:70px 48px 76px;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(52,211,153,.12),rgba(52,211,153,.03) 46%,#0a0d16 78%);border-top:2px solid #059669;border-bottom:2px solid #059669}
+  .startupband .sechead{margin:0 0 40px;position:relative;z-index:1}
+  .startupband .sechead h2{color:#6ee7b7}
+  .startupband .sechead h2::after{background:linear-gradient(90deg,#34d399,transparent)}
+  .startupband .sechead .rule{background:#059669}
+  .startupkick{font-size:14px;letter-spacing:.34em;color:#6ee7b7;margin-bottom:16px;position:relative;z-index:1}
+  #startupPicks{position:relative;z-index:1}
+  .startupcell{grid-column:span 4;padding:30px 30px 34px;background:rgba(11,15,24,.88);border-color:#1e4d3a}
+  .startupcell:hover{border-color:#059669}
+  .startupcell .badge{width:fit-content;padding-right:18px}
+  .startupcell .mono{background:#0d2b20;color:#6ee7b7;border-color:#1e4d3a;box-shadow:0 0 14px -4px #34d399}
+  .startupcell .quota{font-size:34px;line-height:1.3;margin:22px 0 4px;color:#6ee7b7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .startupcell.longq .quota{font-size:25px;line-height:1.45}
+  .startupcell h3{font-size:22px;line-height:1.45;margin-top:12px}
+  .startupcell p{font-size:15px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  @media(max-width:900px){.startupband{margin:80px -22px 0;padding:52px 22px 56px}.startupcell{grid-column:span 12}}
+
   /* 2026-12-29 生态 E1-E3:截止日历 / 后台巡检队列 / 详情分享(v3 青金) */
   .calpanel{background:var(--card);border:1px solid rgba(53,224,212,.3);border-radius:18px;padding:24px 26px;margin:14px 0 8px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -684,6 +702,7 @@
     <a id="navEarn">放羊赚钱</a>
     <a id="navContest">比赛</a>
     <a id="navPolicy">政策资讯</a>
+    <a id="navStartup">创业扶持</a>
     <a id="navBoard">站内动态</a>
     <a id="navCalendar" href="/calendar">截止日历</a>
     <a id="navSubmit">投稿</a>
@@ -758,6 +777,11 @@
     <div class="policykick">政策与合规</div>
     <div class="sechead" id="policySec"><h2>政策资讯</h2><div class="rule"></div><p>法规、政策和平台规则变化：影响谁、时间表写在前面。只收官方源，草案和现行规则分清。</p></div>
     <div class="bento" id="policyPicks"></div>
+  </section>
+  <section class="startupband" id="startupBand" aria-label="创业扶持">
+    <div class="startupkick">给团队的额度</div>
+    <div class="sechead" id="startupSec"><h2>创业扶持</h2><div class="rule"></div><p>厂商给创业团队的扶持计划：真免费多少、要不要绑卡、审核和地区资格写在前面。宣传大数字先拆匹配额。</p></div>
+    <div class="bento" id="startupPicks"></div>
   </section>
   <div class="sechead"><h2>小工具</h2><div class="rule"></div><p>额度够用多久先算一算；开发者可以引用本站公开数据。</p></div>
   <div class="toolgrid">
@@ -994,11 +1018,12 @@
   var EARN_TYPES=['接单平台','悬赏任务','API变现']; // 比赛奖金单列比赛板块,不混入放羊赚钱
   function isContest(e){return e.types.indexOf('比赛奖金')>=0}
   function isPolicy(e){return e.types.indexOf('政策资讯')>=0}
-  function isEarn(e){return !isContest(e)&&!isPolicy(e)&&e.types.some(function(t){return EARN_TYPES.indexOf(t)>=0})}
-  function statusLabel(e){var st=statusOf(e);if(isPolicy(e)&&st==='open')return'资讯';return ((isEarn(e)||isContest(e))&&st==='open')?'可参与':STATUS_LABEL[st]}
+  function isStartup(e){return e.types.indexOf('创业扶持')>=0}
+  function isEarn(e){return !isContest(e)&&!isPolicy(e)&&!isStartup(e)&&e.types.some(function(t){return EARN_TYPES.indexOf(t)>=0})}
+  function statusLabel(e){var st=statusOf(e);if(isPolicy(e)&&st==='open')return'资讯';if(isStartup(e)&&st==='open')return'可申请';return ((isEarn(e)||isContest(e))&&st==='open')?'可参与':STATUS_LABEL[st]}
   function lvlHtml(st){return st?'<span class="lvl lv'+st.level+'">Lv'+st.level+' '+esc(st.levelName||st.name)+'</span>'+(st.member?'<span class="lvl member">永久会员</span>':''):''}
   // 标签词表锁死（与 server.js TAG_VOCAB 同步）：筛选和后台编辑只能用这些，特殊门槛写正文不做标签
-  var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署','接单平台','比赛奖金','悬赏任务','API变现','政策资讯'],
+  var TAG_VOCAB={type:['Token额度','GPU算力','云主机','存储','编程工具','AI助手','模型训练','部署','接单平台','比赛奖金','悬赏任务','API变现','政策资讯','创业扶持'],
     gate:['免绑卡','需绑卡','需实名','需邀请','新人专属','限时'],
     usage:['有API Key','仅客户端内','网页直接用','需自己部署']};
 
@@ -1187,7 +1212,7 @@
     if(heroHint)heroHint.textContent=$('q').value.trim()?('找到 '+shown.length+' 条 · 回车滚到列表看结果'):'输入即过滤全部羊毛 · 回车滚到列表';
     var anyFilter=$('q').value.trim()||sel.status.size||sel.type.size||sel.gate.size||sel.usage.size||favOnly;
     $('clear').hidden=!anyFilter;
-    var wool=entries.filter(function(e){return !isEarn(e)&&!isContest(e)&&!isPolicy(e)});var n=function(f){return wool.filter(f).length};
+    var wool=entries.filter(function(e){return !isEarn(e)&&!isContest(e)&&!isPolicy(e)&&!isStartup(e)});var n=function(f){return wool.filter(f).length};
     $('stats').innerHTML=
       '<div><b>'+entries.length+'</b><span>在册条目</span></div>'+
       '<div><b>'+n(function(e){return statusOf(e)==='open'})+'</b><span>现在可领</span></div>'+
@@ -1238,6 +1263,14 @@
       return '<article class="cell policycell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>政策资讯</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
     $('policyPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    var startup=entries.filter(isStartup).sort(function(a,b){return a.sort-b.sort});
+    $('startupBand').style.display=startup.length?'':'none';
+    $('startupPicks').innerHTML=startup.slice(0,9).map(function(e){
+      var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:(e.title.split('：')[1]||e.deck);
+      if(q.length>26)q=q.slice(0,26)+'…';
+      return '<article class="cell startupcell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>创业扶持</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
+    }).join('');
+    $('startupPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
   }
   $('emptyClear').addEventListener('click',function(){$('clear').click()});
   $('q').addEventListener('input',function(){listLimit=30;renderList()});
@@ -1644,6 +1677,7 @@
   $('navEarn').addEventListener('click',function(){showView('home');$('earnSec').scrollIntoView({behavior:'smooth'})});
   $('navContest').addEventListener('click',function(){showView('home');$('contestSec').scrollIntoView({behavior:'smooth'})});
   $('navPolicy').addEventListener('click',function(){showView('home');$('policySec').scrollIntoView({behavior:'smooth'})});
+  $('navStartup').addEventListener('click',function(){showView('home');$('startupSec').scrollIntoView({behavior:'smooth'})});
   $('navBoard').addEventListener('click',function(){showView('home');var b=$('board');(b.hidden?$('list'):b).scrollIntoView({behavior:'smooth'})});
   $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}showView('home');$('submitBox').scrollIntoView({behavior:'smooth'})});
   $('subSend').addEventListener('click',function(){
