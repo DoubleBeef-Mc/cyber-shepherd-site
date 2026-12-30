@@ -686,6 +686,28 @@
     .herosearch button{padding:12px 22px}
     .herosearch-hint{max-width:calc(100% - 48px)}
   }
+
+  /* 频道页:一次只看一个板块 */
+  body[data-chan] #homeView [data-chan]{display:none}
+  body[data-chan="home"] #homeView [data-chan="home"],
+  body[data-chan="wool"] #homeView [data-chan="wool"],
+  body[data-chan="earn"] #homeView [data-chan="earn"],
+  body[data-chan="contest"] #homeView [data-chan="contest"],
+  body[data-chan="policy"] #homeView [data-chan="policy"],
+  body[data-chan="startup"] #homeView [data-chan="startup"],
+  body[data-chan="tools"] #homeView [data-chan="tools"]{display:block}
+  body[data-chan="home"] #homeView .bento[data-chan="home"],body[data-chan="home"] #homeView .pathgrid[data-chan="home"],body[data-chan="earn"] #homeView .bento[data-chan="earn"],body[data-chan="contest"] #homeView .bento[data-chan="contest"],body[data-chan="policy"] #homeView .bento[data-chan="policy"],body[data-chan="startup"] #homeView .bento[data-chan="startup"],body[data-chan="tools"] #homeView .toolgrid[data-chan="tools"]{display:grid}
+  body[data-chan="wool"] #homeView .board[data-chan]{display:flex}
+  body[data-chan] #homeView [data-chan][hidden]{display:none!important}
+  body[data-chan="wool"] #homeView #empty[data-chan]{display:none}
+  body[data-chan="wool"] #homeView #empty[data-chan][style*="block"]{display:block}
+  .mainnav a.on{color:var(--cyan);border-bottom:2px solid var(--cyan)}
+  .chanmore{margin:26px 0 8px}
+
+  .chantabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+  .chantabs::-webkit-scrollbar{display:none}
+  .chantabs button{flex:none;background:rgba(255,255,255,.03);border:1px solid rgba(232,228,218,.18);color:#aeb6c4;padding:8px 18px;border-radius:999px;font-size:15px;cursor:pointer;font-family:inherit}
+  .chantabs button.on{background:var(--gold);color:#05080f;border-color:var(--gold);font-weight:800}
 </style>
 </head>
 <body>
@@ -698,17 +720,22 @@
     <div class="en">CYBER SHEPHERD</div>
   </div>
   <nav class="mainnav">
-    <a id="navHome">全部羊毛</a>
+    <a id="navHome">首页</a>
+    <a id="navWool">全部羊毛</a>
     <a id="navEarn">放羊赚钱</a>
     <a id="navContest">比赛</a>
     <a id="navPolicy">政策资讯</a>
     <a id="navStartup">创业扶持</a>
+    <a id="navTools">小工具</a>
     <a id="navBoard">站内动态</a>
     <a id="navCalendar" href="/calendar">截止日历</a>
     <a id="navSubmit">投稿</a>
   </nav>
 </header>
 
+<nav class="chantabs" aria-label="板块">
+  <button type="button" data-chanbtn="home">首页</button><button type="button" data-chanbtn="wool">全部羊毛</button><button type="button" data-chanbtn="earn">放羊赚钱</button><button type="button" data-chanbtn="contest">比赛</button><button type="button" data-chanbtn="policy">政策资讯</button><button type="button" data-chanbtn="startup">创业扶持</button><button type="button" data-chanbtn="tools">小工具</button>
+</nav>
 <div class="userbar" id="userbar">
   <span class="who" id="who"></span>
   <span class="uacts">
@@ -728,7 +755,7 @@
 </div>
 
 <div id="homeView">
-  <section class="hero">
+  <section class="hero" data-chan="home">
     <img class="avatar" src="/hero.webp" alt="牧羊人手持电路羊杖夜巡" decoding="async" fetchpriority="high">
     <div class="dateline" id="dateline"><span>每日扫描官方源</span><span>坑写在前面</span><span>过期标失效</span></div>
     <h1><span class="l1">免费的 AI <em>额度</em>、</span><span class="l2"><span class="out">算力</span>和工具，</span><span class="l3">都在这</span></h1>
@@ -744,16 +771,16 @@
     <div class="stats" id="stats"></div>
     <div class="ticker" aria-label="近期截止"><div class="ticker-track" id="tickTrack"></div></div>
   </section>
-  <div class="sechead"><h2>本周精选</h2><div class="rule"></div><p>站长手选，每条写了为什么选它。点卡片看详情，领取链接登录后看。</p></div>
-  <div class="bento" id="picks"></div>
-  <div class="sechead"><h2>第一次来？按身份找</h2><div class="rule"></div><p>不用从头翻 100 多条，点你的身份直接筛好。</p></div>
-  <div class="pathgrid" id="pathGrid">
+  <div class="sechead" data-chan="home"><h2>本周精选</h2><div class="rule"></div><p>站长手选，每条写了为什么选它。点卡片看详情，领取链接登录后看。</p></div>
+  <div class="bento" id="picks" data-chan="home"></div>
+  <div class="sechead" data-chan="home"><h2>第一次来？按身份找</h2><div class="rule"></div><p>不用从头翻 100 多条，点你的身份直接筛好。</p></div>
+  <div class="pathgrid" id="pathGrid" data-chan="home">
     <button class="pathcard" type="button" data-path="student"><b>学生</b><span>预算有限，先看免绑卡的 AI 助手和编程工具。</span></button>
     <button class="pathcard" type="button" data-path="dev"><b>独立开发者</b><span>先看有 API Key 的 Token 额度和免费部署。</span></button>
     <button class="pathcard" type="button" data-path="video"><b>做视频</b><span>先看 AI 助手和生图生视频的免费积分。</span></button>
     <button class="pathcard" type="button" data-path="model"><b>跑模型</b><span>先看 GPU 算力和模型训练的免费时长。</span></button>
   </div>
-  <section class="regband" id="regBand" aria-label="注册能得到什么">
+  <section class="regband" id="regBand" data-chan="home" aria-label="注册能得到什么">
     <h2>注册后能得到什么</h2><p>列表随便逛不用注册。注册后领取链接、截止提醒、投稿积分和邀请会员集中看，少漏免费资源。</p>
     <div class="reggrid">
       <div class="regcard"><b>看领取链接</b><span>完整额度、坑和官方领取入口登录后看。</span></div>
@@ -763,28 +790,28 @@
     </div>
     <button class="ubtn solid" id="regBandBtn" type="button">免费注册</button>
   </section>
-  <section class="earnband" id="earnBand" aria-label="放羊赚钱">
-    <div class="earnkick">第二条线 · 赚钱</div>
+  <section class="earnband" id="earnBand" data-chan="earn" aria-label="放羊赚钱">
+    <div class="earnkick">用 AI 赚钱</div>
     <div class="sechead" id="earnSec"><h2>放羊赚钱</h2><div class="rule"></div><p>羊毛是省钱，这里是赚钱：接单平台、悬赏任务、API 变现。抽成、提现和竞争强度写在前面，不承诺稳赚。</p></div>
     <div class="bento" id="earnPicks"></div>
   </section>
-  <section class="contestband" id="contestBand" aria-label="比赛">
-    <div class="contestkick">第三条线 · 比赛</div>
+  <section class="contestband" id="contestBand" data-chan="contest" aria-label="比赛">
+    <div class="contestkick">黑客松与创作赛</div>
     <div class="sechead" id="contestSec"><h2>比赛</h2><div class="rule"></div><p>黑客松和 AI 创作比赛：奖金、截止、赛道、地区资格写在前面，按截止从近到远排。只收官方规则可核的，胜算如实标。</p></div>
     <div class="bento" id="contestPicks"></div>
   </section>
-  <section class="policyband" id="policyBand" aria-label="政策资讯">
+  <section class="policyband" id="policyBand" data-chan="policy" aria-label="政策资讯">
     <div class="policykick">政策与合规</div>
     <div class="sechead" id="policySec"><h2>政策资讯</h2><div class="rule"></div><p>法规、政策和平台规则变化：影响谁、时间表写在前面。只收官方源，草案和现行规则分清。</p></div>
     <div class="bento" id="policyPicks"></div>
   </section>
-  <section class="startupband" id="startupBand" aria-label="创业扶持">
+  <section class="startupband" id="startupBand" data-chan="startup" aria-label="创业扶持">
     <div class="startupkick">给团队的额度</div>
     <div class="sechead" id="startupSec"><h2>创业扶持</h2><div class="rule"></div><p>厂商给创业团队的扶持计划：真免费多少、要不要绑卡、审核和地区资格写在前面。宣传大数字先拆匹配额。</p></div>
     <div class="bento" id="startupPicks"></div>
   </section>
-  <div class="sechead"><h2>小工具</h2><div class="rule"></div><p>额度够用多久先算一算；开发者可以引用本站公开数据。</p></div>
-  <div class="toolgrid">
+  <div class="sechead" data-chan="tools"><h2>小工具</h2><div class="rule"></div><p>额度够用多久先算一算；开发者可以引用本站公开数据。</p></div>
+  <div class="toolgrid" data-chan="tools">
     <section class="toolcard" aria-label="额度计算器"><h3>额度计算器</h3>
       <p>手里有一份 Token 额度，粗算能用几天。只是估算，各模型计费不同，以官方为准。</p>
       <label for="calcTotal">额度总数（万 Token）</label><input id="calcTotal" type="number" min="0" value="100">
@@ -797,19 +824,19 @@
       <h3 style="margin-top:18px">最近投稿上线</h3><div id="subWall"><p>加载中…</p></div>
     </section>
   </div>
-  <div class="sechead"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
-  <section class="notice" id="notice" hidden aria-label="快过期">
+  <div class="sechead" data-chan="wool"><h2>全部羊毛</h2><div class="rule"></div><p>列表随便逛。领取链接和完整额度登录后看。</p></div>
+  <section class="notice" id="notice" data-chan="wool" hidden aria-label="快过期">
     <h3>快过期，抓紧领</h3><ul id="soonList"></ul>
     <div class="noticeacts">
       <a href="/deadlines.ics" download>下载截止日历 .ics</a>
       <button id="noticeCal" type="button">看截止日历</button>
     </div>
   </section>
-  <div class="board" id="board" hidden>
+  <div class="board" id="board" data-chan="wool" hidden>
     <div class="col" id="freshCol"><h3>最新核验</h3><ul id="freshList"></ul></div>
     <div class="col" id="leaderCol"><h3>贡献榜</h3><ul id="leaderList"></ul></div>
   </div>
-  <div class="toolbar" id="toolbar">
+  <div class="toolbar" id="toolbar" data-chan="wool">
     <div class="searchrow">
       <span class="flabel">排序</span>
       <select id="sort" aria-label="排序方式">
@@ -825,9 +852,9 @@
     <nav class="filters" id="fUsage"><span class="flabel">用法</span></nav>
     <p class="resultline"><span id="count"></span><button id="compactToggle" type="button">紧凑模式</button><button id="clear" type="button" hidden>清除筛选</button></p>
   </div>
-  <main id="list"><p class="empty" style="display:block">加载中…</p></main>
-  <button class="ubtn loadmore" id="loadMore" type="button" hidden>加载更多</button>
-  <div class="empty" id="empty"><p>没有符合的条目。换个关键词，或清掉筛选看全部。</p><button class="ubtn" id="emptyClear" type="button" style="margin-top:16px">清除筛选，看全部</button></div>
+  <main id="list" data-chan="wool"><p class="empty" style="display:block">加载中…</p></main>
+  <button class="ubtn loadmore" id="loadMore" data-chan="wool" type="button" hidden>加载更多</button>
+  <div class="empty" id="empty" data-chan="wool"><p>没有符合的条目。换个关键词，或清掉筛选看全部。</p><button class="ubtn" id="emptyClear" type="button" style="margin-top:16px">清除筛选，看全部</button></div>
 </div>
 
 <div id="detailView" hidden>
@@ -1135,7 +1162,7 @@
       showView('home');window.scrollTo({top:0,behavior:'smooth'});
     })});
     root.querySelectorAll('[data-deal]').forEach(function(a){a.addEventListener('click',function(ev){
-      ev.preventDefault();history.pushState({},'', '/deal/'+a.dataset.deal);renderDetail(a.dataset.deal,true);
+      ev.preventDefault();openDetail(a.dataset.deal);
       try{fetch('/api/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/deal/'+a.dataset.deal}),keepalive:true}).catch(function(){})}catch(e){}
     })});
   }
@@ -1237,40 +1264,40 @@
       if(q.length>26)q=q.slice(0,26)+'…';
       return '<article class="cell c'+i+(q.length>12?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.title.split('：')[0])+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p>'+(CURATED[e.slug]?'<div class="pickreason">站长选它：'+esc(CURATED[e.slug])+'</div>':'')+'</article>';
     }).join('');
-    document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    document.querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){openDetail(c.dataset.pick)})});
     var earn=entries.filter(isEarn);
     $('earnBand').style.display=earn.length?'':'none';
-    $('earnPicks').innerHTML=earn.slice(0,6).map(function(e,i){
+    $('earnPicks').innerHTML=earn.map(function(e,i){
       var q=(e.facts&&e.facts[1])?e.facts[1][1].split(/[，。；]/)[0]:e.deck;
       if(q.length>26)q=q.slice(0,26)+'…';
       return '<article class="cell earncell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>'+esc(e.types.filter(function(t){return EARN_TYPES.indexOf(t)>=0})[0]||'放羊赚钱')+'</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
-    $('earnPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    $('earnPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){openDetail(c.dataset.pick)})});
     var contest=entries.filter(isContest).sort(function(a,b){var da=a.deadline||'9999',db=b.deadline||'9999';return da<db?-1:da>db?1:a.sort-b.sort});
     $('contestBand').style.display=contest.length?'':'none';
-    $('contestPicks').innerHTML=contest.slice(0,9).map(function(e){
+    $('contestPicks').innerHTML=contest.map(function(e){
       var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:(e.title.split('：')[1]||e.deck);
       if(q.length>26)q=q.slice(0,26)+'…';
       var d=daysLeft(e);var cd=d===null?'':(d<0?'已截止':d===0?'今天截止':'还剩 '+d+' 天 · '+fmtDate(e.deadline)+'截止');
       return '<article class="cell contestcell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>比赛奖金</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p>'+(cd?'<div class="cd'+(d!==null&&d>=0&&d<=7?' hot':'')+'">'+esc(cd)+'</div>':'')+'</article>';
     }).join('');
-    $('contestPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    $('contestPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){openDetail(c.dataset.pick)})});
     var policy=entries.filter(isPolicy).sort(function(a,b){return (a.verified||'')<(b.verified||'')?1:-1});
     $('policyBand').style.display=policy.length?'':'none';
-    $('policyPicks').innerHTML=policy.slice(0,9).map(function(e){
+    $('policyPicks').innerHTML=policy.map(function(e){
       var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:(e.title.split('：')[1]||e.deck);
       if(q.length>26)q=q.slice(0,26)+'…';
       return '<article class="cell policycell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>政策资讯</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
-    $('policyPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    $('policyPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){openDetail(c.dataset.pick)})});
     var startup=entries.filter(isStartup).sort(function(a,b){return a.sort-b.sort});
     $('startupBand').style.display=startup.length?'':'none';
-    $('startupPicks').innerHTML=startup.slice(0,9).map(function(e){
+    $('startupPicks').innerHTML=startup.map(function(e){
       var q=(e.facts&&e.facts[0])?e.facts[0][1].split(/[，。；]/)[0]:(e.title.split('：')[1]||e.deck);
       if(q.length>26)q=q.slice(0,26)+'…';
       return '<article class="cell startupcell'+(q.length>10?' longq':'')+'" data-pick="'+esc(e.slug)+'" tabindex="0"><div class="badge"><span class="mono">'+esc(e.title.charAt(0))+'</span>创业扶持</div><div class="quota">'+esc(q)+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.deck)+'</p></article>';
     }).join('');
-    $('startupPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){renderDetail(c.dataset.pick,true)})});
+    $('startupPicks').querySelectorAll('[data-pick]').forEach(function(c){c.addEventListener('click',function(){openDetail(c.dataset.pick)})});
   }
   $('emptyClear').addEventListener('click',function(){$('clear').click()});
   $('q').addEventListener('input',function(){listLimit=30;renderList()});
@@ -1281,7 +1308,7 @@
   if(mqNarrow.addEventListener)mqNarrow.addEventListener('change',setSearchPlaceholder);
   $('heroSearch').addEventListener('submit',function(ev){
     ev.preventDefault();renderList();$('q').blur();
-    $('toolbar').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    setChan('wool',true);
   });
   $('sort').addEventListener('change',renderList);
   $('clear').addEventListener('click',function(){
@@ -1313,8 +1340,7 @@
   document.querySelectorAll('[data-path]').forEach(function(b){b.addEventListener('click',function(){
     var p=PATHS[b.dataset.path];$('q').value=p.q;
     sel={status:new Set(['open']),type:new Set(p.type),gate:new Set(p.gate),usage:new Set(p.usage)};
-    listLimit=30;buildFilters();renderList();
-    $('toolbar').scrollIntoView({behavior:'smooth',block:'start'});
+    listLimit=30;buildFilters();renderList();setChan('wool',true);
   })});
   $('regBandBtn').addEventListener('click',function(){if(user){toast('你已经登录了');return}openAuth();setMode('register')});
   function calcQuota(){
@@ -1334,6 +1360,35 @@
   }
   loadSubWall();
 
+
+  // ---- 频道页 + 返回恢复 ----
+  var CHANS={home:'首页',wool:'全部羊毛',earn:'放羊赚钱',contest:'比赛',policy:'政策资讯',startup:'创业扶持',tools:'小工具'};
+  var curChan='home';
+  function setChan(c,push){
+    if(!CHANS[c])c='home';curChan=c;document.body.dataset.chan=c;showView('home');
+    document.title=(c==='home'?'赛博牧羊人 · 羊毛汇总':CHANS[c]+' · 赛博牧羊人');
+    [['navHome','home'],['navWool','wool'],['navEarn','earn'],['navContest','contest'],['navPolicy','policy'],['navStartup','startup'],['navTools','tools']].forEach(function(p){var el=$(p[0]);if(el)el.classList.toggle('on',p[1]===c)});
+    document.querySelectorAll('[data-chanbtn]').forEach(function(b){b.classList.toggle('on',b.dataset.chanbtn===c)});
+    if(push)history.pushState({chan:c},'',c==='home'?'/':'/#'+c);
+    window.scrollTo(0,0);
+  }
+  function saveListState(){
+    var st={chan:curChan,y:window.scrollY,q:$('q').value,sort:$('sort').value,limit:listLimit,favOnly:favOnly,
+      sel:{status:[...sel.status],type:[...sel.type],gate:[...sel.gate],usage:[...sel.usage]}};
+    try{sessionStorage.setItem('listState',JSON.stringify(st))}catch(e){}
+    return st;
+  }
+  function restoreListState(){
+    var st=null;try{st=JSON.parse(sessionStorage.getItem('listState')||'null')}catch(e){}
+    if(!st){setChan('wool',false);return}
+    $('q').value=st.q||'';$('sort').value=st.sort||'default';listLimit=st.limit||30;favOnly=!!st.favOnly;
+    sel={status:new Set(st.sel.status),type:new Set(st.sel.type),gate:new Set(st.sel.gate),usage:new Set(st.sel.usage)};
+    buildFilters();renderList();setChan(st.chan||'home',false);
+    requestAnimationFrame(function(){window.scrollTo(0,st.y||0)});
+  }
+  document.querySelectorAll('[data-chanbtn]').forEach(function(b){b.addEventListener('click',function(){setChan(b.dataset.chanbtn,true)})});
+  $('heroCta').addEventListener('click',function(ev){ev.preventDefault();setChan('wool',true)});
+  function openDetail(slug){saveListState();history.pushState({deal:slug},'', '/deal/'+slug);renderDetail(slug,true)}
   // ---- 视图 ----
   var currentSlug=null;
   var currentView='home';
@@ -1421,16 +1476,17 @@
     $('csend').addEventListener('click',function(){postComment(slug,null)});
     if(scroll)window.scrollTo(0,0);
   }
-  $('btnBack').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home')});
+  $('btnBack').addEventListener('click',function(){var st=null;try{st=JSON.parse(sessionStorage.getItem('listState')||'null')}catch(e){}history.pushState({chan:st?st.chan:'home'},'',st&&st.chan!=='home'?'/#'+st.chan:'/');restoreListState()});
   $('homeLink').addEventListener('click',function(ev){ev.preventDefault();history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home')});
-  addEventListener('popstate',function(){route()});
+  addEventListener('popstate',function(){if(location.pathname==='/'&&sessionStorage.getItem('listState')){restoreListState()}else route()});
   function route(){
     var m=location.pathname.match(/^\/deal\/([a-z0-9-]+)$/);
     if(location.pathname==='/api-docs'){document.title='公开 API 文档 · 赛博牧羊人';showView('api')}
     else if(location.pathname==='/calendar'){document.title='截止日历 · 赛博牧羊人';renderCalendar()}
     else if(m&&entries.length)renderDetail(m[1],false);
-    else if(location.hash.indexOf('#e')===0){showView('home')} // 老锚点兼容：回列表
-    else showView('home');
+    else if(CHANS[location.hash.slice(1)])setChan(location.hash.slice(1),false);
+    else if(location.hash.indexOf('#e')===0){showView('home')}
+    else {showView('home');if(!document.body.dataset.chan)setChan('home',false)}
   }
 
   // ---- 评论 ----
@@ -1673,12 +1729,14 @@
     if(!user){openAuth();return}
     showView('home');$('submitBox').scrollIntoView({behavior:'smooth'});
   });
-  $('navHome').addEventListener('click',function(){history.pushState({},'','/');document.title='赛博牧羊人 · 羊毛汇总';showView('home');window.scrollTo({top:0,behavior:'smooth'})});
-  $('navEarn').addEventListener('click',function(){showView('home');$('earnSec').scrollIntoView({behavior:'smooth'})});
-  $('navContest').addEventListener('click',function(){showView('home');$('contestSec').scrollIntoView({behavior:'smooth'})});
-  $('navPolicy').addEventListener('click',function(){showView('home');$('policySec').scrollIntoView({behavior:'smooth'})});
-  $('navStartup').addEventListener('click',function(){showView('home');$('startupSec').scrollIntoView({behavior:'smooth'})});
-  $('navBoard').addEventListener('click',function(){showView('home');var b=$('board');(b.hidden?$('list'):b).scrollIntoView({behavior:'smooth'})});
+  $('navHome').addEventListener('click',function(){setChan('home',true)});
+  $('navWool').addEventListener('click',function(){setChan('wool',true)});
+  $('navEarn').addEventListener('click',function(){setChan('earn',true)});
+  $('navContest').addEventListener('click',function(){setChan('contest',true)});
+  $('navPolicy').addEventListener('click',function(){setChan('policy',true)});
+  $('navStartup').addEventListener('click',function(){setChan('startup',true)});
+  $('navTools').addEventListener('click',function(){setChan('tools',true)});
+  $('navBoard').addEventListener('click',function(){setChan('wool',true);var b=$('board');setTimeout(function(){(b.hidden?$('list'):b).scrollIntoView({behavior:'smooth'})},50)});
   $('navSubmit').addEventListener('click',function(){if(!user){openAuth();return}showView('home');$('submitBox').scrollIntoView({behavior:'smooth'})});
   $('subSend').addEventListener('click',function(){
     api('/api/submissions',{method:'POST',body:JSON.stringify({title:$('subTitle').value,url:$('subUrl').value,note:$('subNote').value,captchaId:subCapId,captchaAns:$('subCapA').value,turnstileToken:subTsToken})})
