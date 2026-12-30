@@ -1125,7 +1125,7 @@ const server = http.createServer(async (req, res) => {
       if (entry && req.method === 'GET') recordView(req, ip, '/deal/' + entry.slug);
       return sendRaw(req, res, entry ? 200 : 404, renderIndex(entry), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     }
-    if (p === '/api-docs') { if (req.method === 'GET') recordView(req, ip, '/api-docs'); const html = renderIndex(null).replace('<div id="homeView">', '<div id="homeView" hidden>').replace('<div id="apiView" hidden>', '<div id="apiView">'); return sendRaw(req, res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); }
+    if (p === '/api-docs') { return send(req, res, 410, { error: '公开 API 已下线' }); }
     if (p === '/calendar') { // 截止日历视图（前端渲染，条目走 /api/entries 软墙口径）
       if (req.method === 'GET') recordView(req, ip, '/calendar');
       const html = renderIndex(null)
@@ -1269,7 +1269,15 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, TURNSTILE_CONFIGURED ? { mode: 'turnstile', siteKey: TURNSTILE_SITE_KEY } : Object.assign({ mode: 'math' }, newCaptcha()));
     }
 
-    // ---- 条目公开读 ----
+
+    // 公开 API 已下线：站内接口只接受本站页面发起的请求（同源标记/Referer），外站直调拒绝
+    const WEB_READ = ['/api/entries','/api/submissions/recent','/api/leaderboard','/api/announcements','/api/activity','/api/comments'];
+    if (req.method === 'GET' && WEB_READ.includes(p)) {
+      const ref = String(req.headers.referer || '');
+      const sameOrigin = req.headers['x-shepherd-web'] === '1' && (!ref || ref.includes('://' + req.headers.host));
+      if (!sameOrigin) return send(req, res, 403, { error: '公开 API 已下线' });
+    }
+    // ---- 条目站内读（登录软墙口径） ----
     if (p === '/api/entries' && req.method === 'GET') {
       if (!rateLimit('read:/api/entries:' + ip, PUBLIC_READ_MAX, 36e5)) return send(req, res, 429, { error: '请求太频繁，稍后再试' });
       const rows = db.prepare('SELECT * FROM entries WHERE published=1 ORDER BY sort, created').all();

@@ -53,7 +53,7 @@
 
 ## 安全全修（2026-12-23，本地，未推）
 - Host 白名单：生产环境只认正式域名（`SITE_ORIGIN` 的域名），www、Railway 默认域名、反代镜像域名一律 301 回根域名同路径，防镜像钓鱼；`/healthz` 豁免给平台健康检查，非 production 允许 localhost 调试。跨站 Origin 检查改比正式域名。
-- 公开读接口限频：`/api/entries`、`/api/leaderboard`、`/api/announcements`、`/api/activity`、`/api/comments` 每 IP 每小时 300 次（`PUBLIC_READ_MAX` 可调），`/api/me` 双倍。
+- 站内读接口（公开 API 已下线，只接受本站页面请求，外站直调 403；`/api-docs` 返回 410）限频：`/api/entries`、`/api/leaderboard`、`/api/announcements`、`/api/activity`、`/api/comments` 每 IP 每小时 300 次（`PUBLIC_READ_MAX` 可调），`/api/me` 双倍。
 - 首页预渲染 60 秒短缓存，条目增/改/删/举报确认失效/导入审核时主动失效。
 - 访客统计攒批落库（5 秒或 50 条，队列上限 5000，关停前刷盘，看统计前先落库）；清理改每小时定时（page_views 180 天、过期会话、旧验证码、旧发信计数）。
 - 人机验证：注册/找回密码/投稿走 Cloudflare Turnstile（`TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`，服务端 siteverify 校验 action 与 hostname，5 秒超时，故障不降级放行）；两个变量没配齐时自动降级算术验证码。`/healthz` 的 `turnstileConfigured` 看是否生效。

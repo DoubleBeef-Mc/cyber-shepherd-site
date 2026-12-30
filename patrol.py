@@ -16,7 +16,7 @@ def log(msg):
         f.write(line + "\n")
 
 def fetch(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "cyber-shepherd-patrol"})
+    req = urllib.request.Request(url, headers={"User-Agent": "cyber-shepherd-patrol", "X-Shepherd-Web": "1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.status, r.read()
 
