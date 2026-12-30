@@ -761,6 +761,97 @@
     .chanrail button .ct{display:none}
   }
   @media(prefers-reduced-motion:reduce){.chanink{transition:none}}
+
+  /* 2026-12-30 首页下半页换骨架:编号账本栏替代同款圆角卡,页脚居中 */
+  .homesec{margin:110px 0 0}
+  #picks,.pathgrid,.reggrid{display:grid}
+  body[data-chan="home"] #homeView .regband[data-chan="home"]{display:grid}
+  .homesec .sechead{margin:0 0 0;align-items:flex-start}
+  .secno{font-family:var(--mono);font-size:13px;letter-spacing:.22em;color:var(--gold);padding-top:16px;white-space:nowrap}
+  .secno i{font-style:normal;color:#5d6879}
+  /* 核验流程带 */
+  .verifyband{margin:96px -48px 0;padding:54px 48px 58px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:linear-gradient(100deg,rgba(46,230,214,.07),transparent 42%,rgba(232,196,118,.06));position:relative;overflow:hidden}
+  .verifyband::before{content:"";position:absolute;inset:-40% auto auto -80px;width:420px;height:420px;pointer-events:none;opacity:.13;
+    background:repeating-radial-gradient(circle at 50% 50%,transparent 0 15px,var(--cyan) 15px 16px,transparent 16px 31px);
+    -webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent)}
+  .verifyhead{display:flex;align-items:baseline;gap:26px;flex-wrap:wrap;position:relative}
+  .verifyhead h2{font-family:var(--serif);font-size:40px;font-weight:900;color:#f2ead8;letter-spacing:.04em}
+  .verifyhead p{color:#a9b4c4;font-size:15.5px}
+  .verifysteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:38px;position:relative}
+  .vstep{padding:26px 34px 6px 0;border-top:2px solid var(--line)}
+  .vstep+.vstep{padding-left:34px;border-left:1px solid var(--line2)}
+  .vstep .vn{font-family:var(--serif);font-size:15px;font-weight:900;letter-spacing:.3em;color:var(--cyan)}
+  .vstep:nth-child(2) .vn{color:var(--gold)} .vstep:nth-child(3) .vn{color:#ff9d7a}
+  .vstep b{display:block;font-family:var(--serif);font-size:27px;font-weight:900;color:#f2ead8;margin:12px 0 8px}
+  .vstep span{color:#a9b4c4;font-size:15.5px;line-height:1.75}
+  /* 按身份:四栏账本 */
+  .pathgrid{gap:0;margin:44px 0 0;border-top:2px solid var(--line)}
+  .pathcard{--acc:var(--cyan);border:0;border-left:1px solid var(--line2);border-radius:0;background:transparent;
+    padding:34px 30px 38px;position:relative;overflow:hidden;transition:background .3s}
+  .pathcard:first-child{border-left:0;padding-left:4px}
+  .pathcard::before{content:"";position:absolute;left:0;right:100%;top:-2px;height:2px;background:var(--acc);transition:right .45s cubic-bezier(.16,1,.3,1)}
+  .pathcard:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 8%,transparent),transparent 72%)}
+  .pathcard:hover::before{right:0}
+  .pathcard:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+  .pathcard .pno{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:#5d6879}
+  .pathcard b{font-family:var(--serif);font-size:34px;font-weight:900;letter-spacing:.06em;color:#f2ead8;margin:16px 0 12px}
+  .pathcard span{font-size:15.5px;line-height:1.8;color:#a9b4c4}
+  .pathcard .go{display:block;margin-top:26px;font-size:14px;letter-spacing:.14em;color:var(--acc)}
+  .pathcard[data-path="dev"]{--acc:var(--gold)} .pathcard[data-path="video"]{--acc:#a78bfa} .pathcard[data-path="model"]{--acc:#34d399}
+  /* 注册:左右分栏账本,去掉卡中卡 */
+  .regband{margin:110px -48px 0;padding:72px 48px;border:0;border-radius:0;border-top:2px solid #8a6a2f;border-bottom:2px solid #8a6a2f;
+    background:linear-gradient(115deg,rgba(232,196,118,.12),rgba(232,196,118,.02) 48%,rgba(46,230,214,.05));position:relative;overflow:hidden;
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px}
+  .regband::before{content:"";position:absolute;inset:auto -120px -180px auto;width:560px;height:400px;pointer-events:none;opacity:.13;
+    background:repeating-radial-gradient(ellipse at 70% 100%,transparent 0 15px,var(--gold) 15px 16px,transparent 16px 31px);
+    -webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent)}
+  .regleft{position:relative}
+  .regleft .secno{padding:0}
+  .regband h2{font-family:var(--serif);font-size:52px;font-weight:900;line-height:1.25;color:#f2ead8;margin:18px 0 16px}
+  .regband h2 em{font-style:normal;color:var(--gold)}
+  .regband p{color:#a9b4c4;font-size:16.5px;line-height:1.85;max-width:420px}
+  .regband #regBandBtn{margin-top:30px;min-height:54px;padding:14px 38px;font-size:16.5px;border-radius:999px}
+  .reggrid{gap:0;margin:0;position:relative;align-content:start;grid-template-columns:1fr 1fr}
+  .regcard{border:0;border-top:1px solid rgba(232,196,118,.28);border-radius:0;background:transparent;padding:26px 28px 26px 0}
+  .regcard:nth-child(even){padding-left:28px;border-left:1px solid var(--line2)}
+  .regcard .rno{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--gold)}
+  .regcard b{font-family:var(--serif);font-size:24px;font-weight:900;color:#f2ead8;margin:10px 0 8px}
+  .regcard span{font-size:15px;line-height:1.75;color:#a9b4c4}
+  /* 精选区与头版的衔接 */
+  #picks{margin-top:44px}
+  .cell .badge{width:fit-content;padding-right:18px}
+  /* 页脚居中 */
+  footer{margin-top:110px;border-top:1px solid var(--line);padding:64px 0 10px;text-align:center}
+  .foot-mast{text-align:center;padding-left:96px}
+  footer .flinks{max-width:none;text-align:center;margin:26px auto 0;line-height:2.2}
+  .footrule{width:72px;height:3px;margin:28px auto 0;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+  @media(max-width:900px){
+    .homesec{margin-top:80px}.verifyband{margin:72px -22px 0;padding:44px 22px}
+    .verifysteps{grid-template-columns:1fr}
+    .vstep{padding:24px 0 4px}.vstep+.vstep{padding-left:0;border-left:0;margin-top:22px}
+    .pathgrid{grid-template-columns:1fr 1fr}
+    .pathcard{padding:28px 22px 30px}.pathcard:first-child{padding-left:22px}
+    .pathcard:nth-child(3){border-left:0}
+    .pathcard b{font-size:28px}
+    .regband{margin:80px -22px 0;padding:52px 22px;grid-template-columns:1fr;gap:40px}
+    .regband h2{font-size:40px}
+    .foot-mast{font-size:46px;padding-left:64px}
+  }
+  @media(max-width:560px){
+    .pathgrid,.reggrid{grid-template-columns:1fr}
+    .pathcard{border-left:0;border-top:1px solid var(--line2)}
+    .pathcard:first-child{border-top:0}
+    .regcard:nth-child(even){padding-left:0;border-left:0}
+    .verifyhead h2{font-size:32px}
+    .homesec .sechead{flex-wrap:wrap;gap:14px 20px}
+    .homesec .sechead .secno{padding-top:10px}
+    .homesec .sechead h2{font-size:38px}
+    .homesec .sechead .rule{display:none}
+    .homesec .sechead p{flex-basis:100%;max-width:none;padding-bottom:0}
+    .foot-mast{font-size:38px;letter-spacing:.02em;padding-left:44px}
+    .pixsheep{margin-left:8px;gap:6px}.pixsheep i{width:20px;height:14px}
+  }
 </style>
 </head>
 <body>
@@ -815,24 +906,40 @@
     <div class="stats" id="stats"></div>
     <div class="ticker" aria-label="近期截止"><div class="ticker-track" id="tickTrack"></div></div>
   </section>
-  <div class="sechead" data-chan="home"><h2>本周精选</h2><div class="rule"></div><p>站长手选，每条写了为什么选它。点卡片看详情，领取链接登录后看。</p></div>
-  <div class="bento" id="picks" data-chan="home"></div>
-  <div class="sechead" data-chan="home"><h2>第一次来？按身份找</h2><div class="rule"></div><p>不用从头翻 100 多条，点你的身份直接筛好。</p></div>
-  <div class="pathgrid" id="pathGrid" data-chan="home">
-    <button class="pathcard" type="button" data-path="student"><b>学生</b><span>预算有限，先看免绑卡的 AI 助手和编程工具。</span></button>
-    <button class="pathcard" type="button" data-path="dev"><b>独立开发者</b><span>先看有 API Key 的 Token 额度和免费部署。</span></button>
-    <button class="pathcard" type="button" data-path="video"><b>做视频</b><span>先看 AI 助手和生图生视频的免费积分。</span></button>
-    <button class="pathcard" type="button" data-path="model"><b>跑模型</b><span>先看 GPU 算力和模型训练的免费时长。</span></button>
-  </div>
-  <section class="regband" id="regBand" data-chan="home" aria-label="注册能得到什么">
-    <h2>注册后能得到什么</h2><p>列表随便逛不用注册。注册后领取链接、截止提醒、投稿积分和邀请会员集中看，少漏免费资源。</p>
-    <div class="reggrid">
-      <div class="regcard"><b>看领取链接</b><span>完整额度、坑和官方领取入口登录后看。</span></div>
-      <div class="regcard"><b>收藏截止提醒</b><span>收藏带截止日的羊毛，导出日历提前提醒。</span></div>
-      <div class="regcard"><b>投稿 +200 分</b><span>发现新羊毛贴官方链接，核验上线加分。</span></div>
-      <div class="regcard"><b>邀请永久会员</b><span>邀请好友注册验证，你得永久会员徽章。</span></div>
+  <section class="homesec" data-chan="home" aria-label="本周精选">
+    <div class="sechead"><span class="secno">No.01 <i>/ 精选</i></span><h2>本周精选</h2><div class="rule"></div><p>站长手选，每条写了为什么选它。点卡片看详情，领取链接登录后看。</p></div>
+    <div class="bento" id="picks"></div>
+  </section>
+  <section class="verifyband" data-chan="home" aria-label="怎么核验">
+    <div class="verifyhead"><h2>每条都这样核</h2><p>不转发标题党。数字对不上官方条款的，不上站。</p></div>
+    <div class="verifysteps">
+      <div class="vstep"><span class="vn">其一</span><b>回官网对条款</b><span>额度、资格、绑卡和截止，以厂商自己的页面为准，标核验日期。</span></div>
+      <div class="vstep"><span class="vn">其二</span><b>坑写在前面</b><span>宣传的大数字先拆开：真免费多少、匹配多少、用完会不会扣卡。</span></div>
+      <div class="vstep"><span class="vn">其三</span><b>过期标失效</b><span>活动结束就翻状态，不删条目。来晚了也能看清它曾经是什么。</span></div>
     </div>
-    <button class="ubtn solid" id="regBandBtn" type="button">免费注册</button>
+  </section>
+  <section class="homesec" data-chan="home" aria-label="按身份找">
+    <div class="sechead"><span class="secno">No.02 <i>/ 入口</i></span><h2>第一次来？按身份找</h2><div class="rule"></div><p>不用从头翻 100 多条，点你的身份直接筛好。</p></div>
+    <div class="pathgrid" id="pathGrid">
+      <button class="pathcard" type="button" data-path="student"><span class="pno">01</span><b>学生</b><span>预算有限，先看免绑卡的 AI 助手和编程工具。</span><span class="go">按这个筛 →</span></button>
+      <button class="pathcard" type="button" data-path="dev"><span class="pno">02</span><b>独立开发者</b><span>先看有 API Key 的 Token 额度和免费部署。</span><span class="go">按这个筛 →</span></button>
+      <button class="pathcard" type="button" data-path="video"><span class="pno">03</span><b>做视频</b><span>先看 AI 助手和生图生视频的免费积分。</span><span class="go">按这个筛 →</span></button>
+      <button class="pathcard" type="button" data-path="model"><span class="pno">04</span><b>跑模型</b><span>先看 GPU 算力和模型训练的免费时长。</span><span class="go">按这个筛 →</span></button>
+    </div>
+  </section>
+  <section class="regband" id="regBand" data-chan="home" aria-label="注册能得到什么">
+    <div class="regleft">
+      <span class="secno">No.03 <i>/ 注册</i></span>
+      <h2>列表随便逛，<br>注册后<em>少漏</em></h2>
+      <p>不用注册也能看全部条目。注册后领取链接、截止提醒、投稿积分和邀请会员集中看。</p>
+      <button class="ubtn solid" id="regBandBtn" type="button">免费注册</button>
+    </div>
+    <div class="reggrid">
+      <div class="regcard"><span class="rno">01</span><b>看领取链接</b><span>完整额度、坑和官方领取入口登录后看。</span></div>
+      <div class="regcard"><span class="rno">02</span><b>收藏截止提醒</b><span>收藏带截止日的羊毛，导出日历提前提醒。</span></div>
+      <div class="regcard"><span class="rno">03</span><b>投稿 +200 分</b><span>发现新羊毛贴官方链接，核验上线加分。</span></div>
+      <div class="regcard"><span class="rno">04</span><b>邀请永久会员</b><span>邀请好友注册验证，你得永久会员徽章。</span></div>
+    </div>
   </section>
   <section class="earnband" id="earnBand" data-chan="earn" aria-label="放羊赚钱">
     <div class="earnkick">用 AI 赚钱</div>
@@ -1053,6 +1160,7 @@
 
 <footer>
   <div class="foot-mast">赛博牧羊人<span class="pixsheep"><i></i><i></i><i></i></span></div>
+  <div class="footrule" aria-hidden="true"></div>
   <div class="flinks">赛博牧羊人 · 公众号同名<br>
   额度会变，领取前以官方页面为准。<br><a href="/calendar" id="footCalendar">截止日历（可导出 .ics 提醒）</a> · <a href="#" id="footFix">发现失效或写错？点这里纠错</a><br>
   线索与合作：<a href="mailto:support@cyber-shepherd.com">support@cyber-shepherd.com</a><br>
