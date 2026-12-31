@@ -11,8 +11,13 @@ from pathlib import Path
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36", "Accept-Encoding": "gzip, br"}
 KEYWORDS = ["免费额度","学生优惠","试用","credits","free tier","限时","首发","邀请码","绑卡",
             "羊毛","0元","赠送","student","startup credits","no credit card","free","免费",
-            "giveaway","launch","beta","waitlist","discount","优惠","活动"]
-STRONG = ["免费额度","student","credits","free tier","no credit card","学生优惠","邀请码","羊毛","0元","赠送","startup credits","always free","免费服务器","免费云服务器"]
+            "giveaway","launch","beta","waitlist","discount","优惠","活动",
+            # 2026-12-31 七类扩围: 比赛/赚钱/创业扶持/开源变现/政策 (此前关键词只围羊毛转, 新类源加了也打不出分)
+            "黑客松","hackathon","大赛","奖金","prize","创业扶持","startup program","accelerator",
+            "孵化","赏金","bounty","grant","资助","征求意见","生成式人工智能","备案","sponsors",
+            "接单","freelance","新模型","模型发布","earn"]
+STRONG = ["免费额度","student","credits","free tier","no credit card","学生优惠","邀请码","羊毛","0元","赠送","startup credits","always free","免费服务器","免费云服务器",
+          "黑客松","hackathon","奖金","赏金","bounty","创业扶持","征求意见","prize pool","grant program"]
 
 def fetch(url, timeout=15):
     t0 = time.time()
@@ -190,7 +195,7 @@ SOURCES += [
     # 2026-12-18 Altare 漏检复盘: 关键词此前全围 AI 转, 免费主机/云服务器这类小厂 Always Free 没覆盖
     ("B站搜索-免费服务器", "B社区", "https://api.bilibili.com/x/web-interface/search/all/v2?keyword=" + urllib.parse.quote("免费服务器"), "bilibili"),
     ("HN Algolia (always free server)", "B社区", "https://hn.algolia.com/api/v1/search_by_date?query=" +
-        urllib.parse.quote("always free server hosting no credit card") + "&tags=story&hitsPerPage=15", "hn"),
+        urllib.parse.quote("free server") + "&tags=story&hitsPerPage=15", "hn"),  # 2026-12-31: 原查询太窄恒 0 命中, 放宽
     # 2026-12-18 小厂发现补源 (Altare 漏检复盘): 清单 diff + 聚合 + 社区收窄, 均免登录低频
     ("Altare定价", "A官方·小厂主机", "https://altare.gg/en/pricing", "page"),
     ("Altare免费档帮助", "A官方·小厂主机", "https://altare.gg/en/help/billing/free-package-limits", "page"),
@@ -250,12 +255,12 @@ SOURCES += [
     ("即梦AI", "A官方·国内模型", "https://jimeng.jianying.com/", "page"),
     ("Gemini概览", "A官方·海外模型", "https://gemini.google/overview/", "page"),
     # 托管平台 changelog (免费档变更先在这里)
-    ("Vercel changelog", "A官方·云厂商", "https://vercel.com/changelog", "page"),
+    ("Vercel changelog RSS", "A官方·云厂商", "https://vercel.com/changelog/rss.xml", "feed10"),  # 2026-12-31: 原页面 JS 空壳 items=0, RSS 实测通
     ("Supabase changelog", "A官方·云厂商", "https://supabase.com/changelog", "page"),
     ("Neon changelog", "A官方·云厂商", "https://neon.tech/changelog", "page"),
     ("Railway changelog", "A官方·云厂商", "https://railway.com/changelog", "page"),
     ("Render changelog", "A官方·云厂商", "https://render.com/changelog", "page"),
-    ("Cloudflare changelog", "A官方·云厂商", "https://developers.cloudflare.com/changelog/", "page"),
+    ("Cloudflare changelog RSS", "A官方·云厂商", "https://developers.cloudflare.com/changelog/rss.xml", "feed10"),  # 2026-12-31: 同上
     ("Deno blog feed", "A官方·云厂商", "https://deno.com/feed", "feed10"),
 ]
 
@@ -288,7 +293,7 @@ SOURCES += [
     ("Reka news", "A官方·海外模型", "https://reka.ai/news", "page"),
     # 海外API聚合/推理平台
     ("Groq changelog", "A官方·聚合平台", "https://console.groq.com/docs/changelog", "page"),
-    ("OpenRouter blog", "A官方·聚合平台", "https://openrouter.ai/blog/", "page"),
+    # 2026-12-31 删除 OpenRouter blog 页面哨兵: JS 空壳恒 items=0, 且已有 OpenRouter blog feed 重复覆盖
     ("Requesty blog RSS", "A官方·聚合平台", "https://www.requesty.ai/blog/rss.xml", "feed"),
     ("Portkey releases", "A官方·聚合平台", "https://github.com/Portkey-AI/gateway/releases.atom", "feed"),
     ("Helicone changelog", "A官方·聚合平台", "https://www.helicone.ai/changelog", "page"),
@@ -361,11 +366,30 @@ SOURCES += [
     ("awesome-ai-tools commits", "C聚合·清单", "https://github.com/mahseema/awesome-ai-tools/commits.atom", "feed10"),
 ]
 
+CAT_KW = ["黑客松","hackathon","大赛","比赛","奖金","prize","创业","startup","扶持","accelerator","孵化",
+          "赏金","bounty","grant","资助","政策","通知","征求意见","人工智能","生成式","备案","合规",
+          "开源","sponsor","接单","freelance","competition","challenge","jam","新模型","模型发布",
+          "奖励","earn","变现","免费","free","credits","优惠","活动"]
+def extract_page_cat(body, url):
+    """2026-12-31 七类新源专用: 类别词优先 (政策/比赛页先抓对症片段, 不是先被 free 填满), 最多 3 条防存量刷屏。"""
+    raw = body.decode("utf-8", "ignore")
+    txt = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S|re.I)
+    txt = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", txt))
+    out, seen = [], set()
+    for kw in CAT_KW:
+        for m in re.finditer(re.escape(kw), txt, re.I):
+            snip = txt[max(0, m.start()-60):m.start()+80].strip()
+            if snip and snip not in seen:
+                seen.add(snip); out.append({"title": snip[:200], "url": url})
+            if len(out) >= 3: return out
+    return out
+
 def extract(kind, body, url=""):
     try:
         if kind == "feed": return parse_feed(body)
         if kind == "feed10": return parse_feed(body)[:10]  # SEO型博客只看最新10条, 防存量刷屏
         if kind == "page": return extract_page(body, url)
+        if kind == "page3": return extract_page_cat(body, url)
         if kind == "telegram":
             # t.me/s/<channel> 公开预览: 每条消息 data-post="channel/id", 正文在 tgme_widget_message_text
             raw = body.decode("utf-8", "ignore")
@@ -430,7 +454,7 @@ def score(item, layer, source=""):
     value = 1 + min(4, len(strong)*2 + (1 if "free" in t or "免费" in t else 0))
     timeliness = 4 if any(k in t for k in ["限时","launch","首发","beta","waitlist"]) else 3
     barrier = 5 if "no credit card" in t else 3
-    credibility = 5 if layer.startswith("A") else 3 if layer.startswith("B") else 2
+    credibility = 5 if layer.startswith(("A","B比赛","C赚钱","D新模型","E创业","F开源","G政策")) else 3 if layer.startswith("B") else 2
     risk = 4
     novelty = 4 if any(k in t for k in ["launch","首发","new","beta"]) else 3
     dims = {"价值":value,"时效":timeliness,"门槛":barrier,"可信度":credibility,"风险":risk,"新颖度":novelty}
@@ -439,7 +463,7 @@ def score(item, layer, source=""):
     # (OpenRouter :free 存量模型、GitHub/PH 泛 free 条目曾整批误报); 厂商官方层除外,
     # 官方 changelog 写 free 本身就是信号。OpenRouter 免费模型是存量清单, 同样封顶,
     # 真新增的 :free 模型靠 seen 去重以清单档露出即可。
-    official = layer.startswith("A官方") or layer == "A一手官方"
+    official = layer.startswith(("A官方","B比赛","C赚钱","D新模型","E创业","F开源","G政策")) or layer == "A一手官方"
     if (not strong and not official) or source == "OpenRouter免费模型API":
         total = min(total, 17)
     return {"hits": hits, "dims": dims, "total": total}
@@ -484,6 +508,96 @@ SOURCES += [
     ("MegaSeek定价", "A官方·聚合API", "https://megaseek.dev/pricing", "page"),
     ("Grok创业计划", "A官方·计划页", "https://x.ai/startups", "page"),
     ("xAI新闻", "A官方", "https://x.ai/news", "page"),
+]
+
+SOURCES += [
+    # ---- 2026-12-31 源审计补源: 七类中 B比赛/C赚钱/D新模型/E创业扶持/F开源变现/G政策 此前近乎空白 ----
+    # 99 候选逐个实测 (状态码+可提取条数), 只保留通的 71 个; 失败清单见 source-audit-20261231.md
+    # page3 = 类别关键词优先提取、每源最多 3 片段, 防政策/活动页存量刷屏; 线索须回官网核验
+    # B比赛
+    ('MLH活动', 'B比赛', 'https://mlh.io/seasons/2026/events', 'page3'),
+    ('Devfolio黑客松', 'B比赛', 'https://devfolio.co/hackathons', 'page3'),
+    ('HackerEarth挑战', 'B比赛', 'https://www.hackerearth.com/challenges/', 'page3'),
+    ('DoraHacks', 'B比赛', 'https://dorahacks.io/hackathon', 'page3'),
+    ('ETHGlobal活动', 'B比赛', 'https://ethglobal.com/events', 'page3'),
+    ('天池竞赛', 'B比赛', 'https://tianchi.aliyun.com/competition', 'page3'),
+    ('讯飞AI开发者大赛', 'B比赛', 'https://challenge.xfyun.cn/', 'page3'),
+    ('HackerRank挑战', 'B比赛', 'https://www.hackerrank.com/contests', 'page3'),
+    ('Devpost blog', 'B比赛', 'https://info.devpost.com/blog', 'page3'),
+    ('MLH blog', 'B比赛', 'https://news.mlh.io/', 'page3'),
+    ('AngelHack', 'B比赛', 'https://angelhack.com/', 'page3'),
+    # C赚钱
+    ('Freelancer blog', 'C赚钱', 'https://www.freelancer.com/community/articles', 'page3'),
+    ('Contra', 'C赚钱', 'https://contra.com/', 'page3'),
+    ('Superteam Earn', 'C赚钱', 'https://earn.superteam.fun/', 'page3'),
+    ('Apify blog RSS', 'C赚钱', 'https://blog.apify.com/feed/', 'feed10'),
+    ('WeWorkRemotely RSS', 'C赚钱', 'https://weworkremotely.com/categories/remote-programming-jobs.rss', 'feed10'),
+    # 电鸭社区 2026-12-31 首测通、正式提取 items=0, 按通的才留剔除
+    ('程序员客栈', 'C赚钱', 'https://www.proginn.com/', 'page3'),
+    ('开源众包OSChina', 'C赚钱', 'https://zb.oschina.net/', 'page3'),
+    ('LemonSqueezy blog', 'C赚钱', 'https://www.lemonsqueezy.com/blog', 'page3'),
+    ('Polar', 'C赚钱', 'https://polar.sh/', 'page3'),
+    # D新模型
+    ('Anthropic news', 'D新模型', 'https://www.anthropic.com/news', 'page3'),
+    ('Qwen blog', 'D新模型', 'https://qwenlm.github.io/blog/', 'page3'),
+    ('DeepSeek GitHub', 'D新模型', 'https://github.com/deepseek-ai/DeepSeek-V3/releases.atom', 'feed10'),
+    ('字节Seed', 'D新模型', 'https://seed.bytedance.com/', 'page3'),
+    ('Moonshot官网', 'D新模型', 'https://www.moonshot.cn/', 'page3'),
+    ('MiniMax官网', 'D新模型', 'https://www.minimaxi.com/', 'page3'),
+    ('Ollama模型库', 'D新模型', 'https://ollama.com/library', 'page3'),
+    ('LMArena blog', 'D新模型', 'https://lmarena.ai/blog', 'page3'),
+    # E创业扶持
+    ('AWS Activate', 'E创业扶持', 'https://aws.amazon.com/activate/', 'page3'),
+    ('Google for Startups Cloud', 'E创业扶持', 'https://cloud.google.com/startup', 'page3'),
+    ('Microsoft for Startups', 'E创业扶持', 'https://www.microsoft.com/en-us/startups', 'page3'),
+    ('NVIDIA Inception', 'E创业扶持', 'https://www.nvidia.com/en-us/startups/', 'page3'),
+    ('Vercel startups', 'E创业扶持', 'https://vercel.com/startups', 'page3'),
+    ('Anthropic startups', 'E创业扶持', 'https://www.anthropic.com/startups', 'page3'),
+    ('Notion startups', 'E创业扶持', 'https://www.notion.com/startups', 'page3'),
+    ('HubSpot startups', 'E创业扶持', 'https://www.hubspot.com/startups', 'page3'),
+    ('Stripe Atlas', 'E创业扶持', 'https://stripe.com/atlas', 'page3'),
+    ('YC blog RSS', 'E创业扶持', 'https://www.ycombinator.com/blog/rss/', 'feed10'),
+    ('Techstars blog', 'E创业扶持', 'https://www.techstars.com/blog', 'page3'),
+    ('华为云创业扶持', 'E创业扶持', 'https://activity.huaweicloud.com/startup.html', 'page3'),
+    ('Perplexity startups', 'E创业扶持', 'https://www.perplexity.ai/startups', 'page3'),
+    ('Supabase startups', 'E创业扶持', 'https://supabase.com/startups', 'page3'),
+    ('DigitalOcean Hatch', 'E创业扶持', 'https://www.digitalocean.com/hatch', 'page3'),
+    ('MongoDB startups', 'E创业扶持', 'https://www.mongodb.com/startups', 'page3'),
+    # F开源变现
+    ('GitHub Sponsors', 'F开源变现', 'https://github.com/sponsors', 'page3'),
+    ('Open Collective blog RSS', 'F开源变现', 'https://blog.opencollective.com/feed/', 'feed10'),
+    ('Algora', 'F开源变现', 'https://algora.io/', 'page3'),
+    ('Sovereign Tech Fund', 'F开源变现', 'https://www.sovereign.tech/', 'page3'),
+    ('NLnet', 'F开源变现', 'https://nlnet.nl/', 'page3'),
+    ('OpenSSF blog RSS', 'F开源变现', 'https://openssf.org/feed/', 'feed10'),
+    ('GSoC', 'F开源变现', 'https://developers.google.com/open-source/gsoc', 'page3'),
+    ('Outreachy', 'F开源变现', 'https://www.outreachy.org/', 'page3'),
+    ('Hacktoberfest', 'F开源变现', 'https://hacktoberfest.com/', 'page3'),
+    ('Liberapay', 'F开源变现', 'https://liberapay.com/', 'page3'),
+    ('腾讯开源', 'F开源变现', 'https://opensource.tencent.com/', 'page3'),
+    ('OSChina资讯RSS', 'F开源变现', 'https://www.oschina.net/news/rss', 'feed10'),
+    ('GitHub Accelerator', 'F开源变现', 'https://accelerator.github.com/', 'page3'),
+    # G政策
+    ('网信办', 'G政策', 'https://www.cac.gov.cn/', 'page3'),
+    ('工信部', 'G政策', 'https://www.miit.gov.cn/', 'page3'),
+    ('发改委', 'G政策', 'https://www.ndrc.gov.cn/', 'page3'),
+    ('市场监管总局', 'G政策', 'https://www.samr.gov.cn/', 'page3'),
+    ('中国政府网政策', 'G政策', 'https://www.gov.cn/zhengce/', 'page3'),
+    ('国家版权局', 'G政策', 'https://www.ncac.gov.cn/', 'page3'),
+    ('EU AI Act', 'G政策', 'https://artificialintelligenceact.eu/', 'page3'),
+    # G政策·平台规则
+    ('Apple开发者新闻RSS', 'G政策·平台规则', 'https://developer.apple.com/news/rss/news.rss', 'feed10'),
+    ('抖音开放平台', 'G政策·平台规则', 'https://developer.open-douyin.com/', 'page3'),
+    ('YouTube blog RSS', 'G政策·平台规则', 'https://blog.youtube/rss/', 'feed10'),
+    ('Meta newsroom RSS', 'G政策·平台规则', 'https://about.fb.com/news/feed/', 'feed10'),
+    # G政策
+    ('上海市经信委', 'G政策', 'https://sheitc.sh.gov.cn/', 'page3'),
+    ('北京市经信局', 'G政策', 'https://jxj.beijing.gov.cn/', 'page3'),
+    # 竞品线索源 (2026-12-31 实测 200; robots 未禁 RSS, /api/ 被禁不抓): 只作线索, 须回官网核验, 不当证据
+    ("竞品AI技术网优惠RSS", "C聚合·竞品线索", "https://ai.jishu5.com/deals/rss.xml", "feed10"),
+    ("竞品AI技术网资讯RSS", "C聚合·竞品线索", "https://ai.jishu5.com/news/rss.xml", "feed10"),
+    # xAI 新闻/创业页 403 的替代哨兵 (实测 200)
+    ("xAI开发者文档", "D新模型", "https://docs.x.ai/", "page3"),
 ]
 
 def main():
